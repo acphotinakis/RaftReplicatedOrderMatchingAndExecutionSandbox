@@ -1,0 +1,40 @@
+{
+    "$schema": "https://repomix.com/schemas/repomix.config.json",
+    "output": {
+        "filePath": "repomix_build/repomix-docs.xml",
+        "style": "xml",
+        "removeComments": false,
+        "removeEmptyLines": true,
+        "topFilesLength": 10,
+        "showLineNumbers": false
+    },
+    "include": [
+        "docs/**/*.md",
+        "README.md",
+        "SUMMARY.md",
+        "AGENTS.md",
+        "Makefile"
+    ],
+    "ignore": {
+        "useGitignore": false,
+        "useDefaultPatterns": true,
+        "customPatterns": [
+            "repomix_build/**",
+            "**/target/**",
+            "**/build/**",
+            "**/results/**",
+            "data/parquet/**",
+            "data/raw/**",
+            "runtime/**",
+            "**/__pycache__/**",
+            "**/*.pyc",
+            "**/.venv/**",
+            "**/.git/**",
+            "**/.DS_Store",
+            "tree.md"
+        ]
+    },
+    "security": {
+        "enableSecurityCheck": true
+    }
+}

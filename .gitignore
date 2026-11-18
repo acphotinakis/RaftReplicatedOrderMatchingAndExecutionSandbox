@@ -24,3 +24,7 @@ data/
 .codex/
 .agents
 .opencode
+
+repomix_build
+repomix.config.json
+repomix-all.md

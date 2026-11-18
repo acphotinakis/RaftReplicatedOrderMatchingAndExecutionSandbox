@@ -1,0 +1,43 @@
+{
+    "$schema": "https://repomix.com/schemas/repomix.config.json",
+    "output": {
+        "filePath": "repomix_build/repomix-agents.xml",
+        "style": "xml",
+        "removeComments": false,
+        "removeEmptyLines": true,
+        "topFilesLength": 10,
+        "showLineNumbers": false
+    },
+    "include": [
+        "AGENTS.md",
+        ".agents/agents/**/*.{md,toml}",
+        ".agents/skills/**/*.{md,json,yaml,yml,toml,py,sh}",
+        ".opencode/agents/**/*.{md,toml}",
+        ".opencode/skills/**/*.{md,json,yaml,yml,toml,py,sh}",
+        ".opencode/opencode.jsonc",
+        ".opencode/plan_prompt.md",
+        "skills-lock.json"
+    ],
+    "ignore": {
+        "useGitignore": false,
+        "useDefaultPatterns": true,
+        "customPatterns": [
+            "repomix_build/**",
+            "**/target/**",
+            "**/build/**",
+            "**/results/**",
+            "data/parquet/**",
+            "data/raw/**",
+            "runtime/**",
+            "**/__pycache__/**",
+            "**/*.pyc",
+            "**/.venv/**",
+            "**/.git/**",
+            "**/.DS_Store",
+            "tree.md"
+        ]
+    },
+    "security": {
+        "enableSecurityCheck": true
+    }
+}

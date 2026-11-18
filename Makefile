@@ -1,5 +1,5 @@
 # ==============================================================================
-# Makefile - SQBM Repomix Context Automation
+# Makefile - Raft Sandbox Repomix Context Automation
 # Pack repository context into structured, AI-friendly XML/Markdown outputs.
 # ==============================================================================
 
@@ -9,24 +9,25 @@ PROJECT_ROOT    := .
 DOCS_DIR        := docs
 CONFIG_FILE     := repomix.config.json
 
-CONFIG_DIR := .repomix
-BUILD_DIR  := repomix_build
+CONFIG_DIR      := .repomix
+BUILD_DIR       := repomix_build
 
-# Default ignores to prevent artifact blowup across ad-hoc targets
-COMMON_IGNORES  := "build/**,results/**,**/*.pyc,**/__pycache__/**,adapters/python/build/**,adapters/python/*.egg-info/**,Cargo.lock,tree.md"
+# Default ignores to prevent artifact and binary data blowup across targets
+COMMON_IGNORES  := "repomix_build/**,target/**,build/**,results/**,data/parquet/**,data/raw/**,runtime/**,**/*.pyc,**/__pycache__/**,Cargo.lock,tree.md"
 
 # Default outputs
 OUT_DEFAULT     := repomix-output.xml
-OUT_BENCHMARKS  := repomix-benchmarks.xml
 OUT_ALL         := repomix-all.md
 OUT_SKELETON    := repomix-skeleton.xml
 OUT_DIFFS       := repomix-diffs.xml
 OUT_DOCS        := repomix-docs.xml
 OUT_RUST        := repomix-rust.xml
-OUT_PYTHON      := repomix-python.xml
+OUT_MARKET      := repomix-market-data.xml
+OUT_SCRIPTS     := repomix-scripts.xml
+OUT_AGENTS      := repomix-agents.xml
 
-.PHONY: help pack pack-benchmarks pack-all pack-copy pack-benchmarks-copy \
-        pack-skeleton pack-diffs pack-docs pack-rust pack-python \
+.PHONY: help pack pack-all pack-copy pack-skeleton pack-diffs \
+        pack-docs pack-rust pack-market-data pack-scripts pack-agents \
         tree-tokens clean pack-all-targets
 
 # Default target
@@ -50,13 +51,10 @@ pack:
 	@echo "==> Packing workspace with $(CONFIG_FILE)..."
 	$(REPOMIX)
 
-## pack-benchmarks: Pack benchmark codebase into repomix-benchmarks.xml
-pack-benchmarks:
-	@echo "==> Packing benchmark codebase..."
-	$(REPOMIX) $(PROJECT_ROOT) \
-		--style xml \
-		--ignore $(COMMON_IGNORES) \
-		--output $(OUT_BENCHMARKS)
+## pack-copy: Pack workspace and copy output directly to macOS clipboard
+pack-copy:
+	@echo "==> Packing workspace and copying to clipboard..."
+	$(REPOMIX) --copy
 
 ## pack-all: Pack entire repository in Markdown format
 pack-all:
@@ -65,19 +63,6 @@ pack-all:
 		--style markdown \
 		--ignore $(COMMON_IGNORES) \
 		--output $(OUT_ALL)
-
-## pack-copy: Pack workspace and copy output directly to macOS clipboard
-pack-copy:
-	@echo "==> Packing workspace and copying to clipboard..."
-	$(REPOMIX) --copy
-
-## pack-benchmarks-copy: Pack benchmark codebase and copy directly to clipboard
-pack-benchmarks-copy:
-	@echo "==> Packing benchmark codebase and copying to clipboard..."
-	$(REPOMIX) $(PROJECT_ROOT) \
-		--ignore $(COMMON_IGNORES) \
-		--copy \
-		--output $(OUT_BENCHMARKS)
 
 # ==============================================================================
 # Specialized Subsystem Targets
@@ -102,86 +87,96 @@ pack-diffs:
 		--ignore $(COMMON_IGNORES) \
 		--output $(OUT_DIFFS)
 
-## pack-docs: Pack only architecture docs, schemas, and specifications
-pack-docs:
-	@echo "==> Packing documentation and specifications..."
-	$(REPOMIX) $(PROJECT_ROOT) \
-		--include "$(DOCS_DIR)/**,benchmarks/**,schemas/**,README.md,API.md" \
-		--ignore $(COMMON_IGNORES) \
-		--output $(OUT_DOCS)
-
-## pack-rust: Pack only Rust crates (sqbm-core, sqbm-cli, sqbm-models)
+## pack-rust: Pack only Rust code, tests, and configuration
 pack-rust:
-	@echo "==> Packing Rust crates..."
+	@echo "==> Packing Rust codebase..."
 	$(REPOMIX) $(PROJECT_ROOT) \
-		--include "crates/**/*.rs,crates/**/Cargo.toml,Cargo.toml" \
+		--include "src/**/*.rs,tests/**/*.rs,config/**/*.toml,Cargo.toml" \
 		--line-numbers \
 		--remove-empty-lines \
 		--ignore $(COMMON_IGNORES) \
 		--output $(OUT_RUST)
 
-## pack-python: Pack only Python adapters and tools
-pack-python:
-	@echo "==> Packing Python adapters and test files..."
+## pack-docs: Pack architecture docs, specifications, and project guides
+pack-docs:
+	@echo "==> Packing documentation and specifications..."
 	$(REPOMIX) $(PROJECT_ROOT) \
-		--include "adapters/python/**/*.py,tools/**/*.py" \
+		--include "$(DOCS_DIR)/**/*.md,README.md,SUMMARY.md,AGENTS.md" \
+		--ignore $(COMMON_IGNORES) \
+		--output $(OUT_DOCS)
+
+## pack-market-data: Pack market data ingestion, schemas, and config
+pack-market-data:
+	@echo "==> Packing market data subsystem..."
+	$(REPOMIX) $(PROJECT_ROOT) \
+		--include "docs/market-data/**/*.md,config/market.toml,src/market/**/*.rs" \
 		--line-numbers \
 		--remove-empty-lines \
 		--ignore $(COMMON_IGNORES) \
-		--output $(OUT_PYTHON)
+		--output $(OUT_MARKET)
 
+## pack-scripts: Pack operational and orchestration shell scripts
+pack-scripts:
+	@echo "==> Packing cluster and experiment scripts..."
+	$(REPOMIX) $(PROJECT_ROOT) \
+		--include "scripts/**/*.{sh,py}" \
+		--line-numbers \
+		--ignore $(COMMON_IGNORES) \
+		--output $(OUT_SCRIPTS)
 
+## pack-agents: Pack AI agent roles, skills, and coordination instructions
+pack-agents:
+	@echo "==> Packing agent and skill definitions..."
+	$(REPOMIX) $(PROJECT_ROOT) \
+		--include "AGENTS.md,.agents/**/*.{md,toml,json,sh,py},.opencode/**/*.{md,toml,json,jsonc,sh,py}" \
+		--ignore $(COMMON_IGNORES) \
+		--output $(OUT_AGENTS)
+
+## pack-all-targets: Build all subsystem contexts (both XML and Markdown) into repomix_build/
 pack-all-targets:
 	@mkdir -p $(BUILD_DIR)
 
-	@echo "==> Building Rust crate context (XML & MD)..."
-	npx repomix --config $(CONFIG_DIR)/rust.config.json
-	npx repomix --config $(CONFIG_DIR)/rust.config.json \
+	@echo "==> Building Rust context (XML & MD)..."
+	$(REPOMIX) --config $(CONFIG_DIR)/rust.config.json
+	$(REPOMIX) --config $(CONFIG_DIR)/rust.config.json \
 		--style markdown \
 		--output $(BUILD_DIR)/repomix-rust.md
 
-	@echo "==> Building Python adapter context (XML & MD)..."
-	npx repomix --config $(CONFIG_DIR)/python.config.json
-	npx repomix --config $(CONFIG_DIR)/python.config.json \
-		--style markdown \
-		--output $(BUILD_DIR)/repomix-python.md
-
-	@echo "==> Building Schemas & Benchmarks context (XML & MD)..."
-	npx repomix --config $(CONFIG_DIR)/schemas-benchmarks.config.json
-	npx repomix --config $(CONFIG_DIR)/schemas-benchmarks.config.json \
-		--style markdown \
-		--output $(BUILD_DIR)/repomix-schemas-and-benchmarks.md
-
 	@echo "==> Building Documentation context (XML & MD)..."
-	npx repomix --config $(CONFIG_DIR)/docs.config.json
-	npx repomix --config $(CONFIG_DIR)/docs.config.json \
+	$(REPOMIX) --config $(CONFIG_DIR)/docs.config.json
+	$(REPOMIX) --config $(CONFIG_DIR)/docs.config.json \
 		--style markdown \
 		--output $(BUILD_DIR)/repomix-docs.md
 
 	@echo "==> Building Agents context (XML & MD)..."
-	npx repomix --config $(CONFIG_DIR)/agents.config.json
-	npx repomix --config $(CONFIG_DIR)/agents.config.json \
+	$(REPOMIX) --config $(CONFIG_DIR)/agents.config.json
+	$(REPOMIX) --config $(CONFIG_DIR)/agents.config.json \
 		--style markdown \
 		--output $(BUILD_DIR)/repomix-agents.md
 
-	@echo "==> Building Tools context (XML & MD)..."
-	npx repomix --config $(CONFIG_DIR)/tools.config.json
-	npx repomix --config $(CONFIG_DIR)/tools.config.json \
+	@echo "==> Building Market Data context (XML & MD)..."
+	$(REPOMIX) --config $(CONFIG_DIR)/market-data.config.json
+	$(REPOMIX) --config $(CONFIG_DIR)/market-data.config.json \
 		--style markdown \
-		--output $(BUILD_DIR)/repomix-tools.md
+		--output $(BUILD_DIR)/repomix-market-data.md
 
 	@echo "==> Building Tests context (XML & MD)..."
-	npx repomix --config $(CONFIG_DIR)/tests.config.json
-	npx repomix --config $(CONFIG_DIR)/tests.config.json \
+	$(REPOMIX) --config $(CONFIG_DIR)/tests.config.json
+	$(REPOMIX) --config $(CONFIG_DIR)/tests.config.json \
 		--style markdown \
 		--output $(BUILD_DIR)/repomix-tests.md
 
+	@echo "==> Building Scripts context (XML & MD)..."
+	$(REPOMIX) --config $(CONFIG_DIR)/scripts.config.json
+	$(REPOMIX) --config $(CONFIG_DIR)/scripts.config.json \
+		--style markdown \
+		--output $(BUILD_DIR)/repomix-scripts.md
 
-# 	@echo "==> Building Research Papers context (XML & MD)..."
-# 	npx repomix --config $(CONFIG_DIR)/research.config.json
-# 	npx repomix --config $(CONFIG_DIR)/research.config.json \
-# 		--style markdown \
-# 		--output $(BUILD_DIR)/repomix-research-papers.md
+	@echo "==> Building Research context (XML & MD)..."
+	$(REPOMIX) --config $(CONFIG_DIR)/research.config.json
+	$(REPOMIX) --config $(CONFIG_DIR)/research.config.json \
+		--style markdown \
+		--output $(BUILD_DIR)/repomix-research.md
 
 	@echo "==> All XML and Markdown outputs successfully generated in $(BUILD_DIR)/"
 
@@ -198,8 +193,9 @@ tree-tokens:
 # Cleanup
 # ==============================================================================
 
-## clean: Remove all generated repomix output artifacts
+## clean: Remove all generated repomix output artifacts and build directory
 clean:
 	@echo "==> Cleaning generated Repomix bundles..."
 	rm -f repomix-output.xml repomix-*.xml repomix-*.md repomix-*.json
+	rm -rf $(BUILD_DIR)
 	@echo "Clean completed."
