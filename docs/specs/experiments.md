@@ -2,8 +2,11 @@
 
 > [!IMPORTANT]
 > **Status: proposed experimental design. No experiments have been conducted yet.**
-> No consensus, matching, storage, or benchmarking implementations currently exist
-> (see [architecture.md §11](architecture.md#11-repository-mapping-and-implementation-status)).
+> No consensus (Raft), matching, simulator, transport, or benchmark implementation
+> exists. Market-data ingestion, Parquet storage, plotting and the CLI do exist
+> (see [architecture.md §11](architecture.md#11-repository-mapping-and-implementation-status)
+> and [BASELINE.md](../milestones/BASELINE.md)); their presence is not evidence for
+> any claim in this document.
 > This document specifies the hypotheses, test workloads, baselines, fault matrix,
 > metrics, seed replay mechanisms, and artifact schema needed to evaluate the
 > project claims once implemented. All references to system guarantees (`G1`–`G5`),
@@ -129,26 +132,26 @@ To separate the intrinsic costs of matching, storage durability, and network con
 
 The fault matrix reconciles the test cases from `rust-tech-scope.md`, `rust-quant-tech-stack-research.md`, and the student guide pitfalls checklist ([raft-design.md §14](raft-design.md#14-implementation-pitfalls-checklist)).
 
-Every scenario defines an explicit injection point, expected behavior, checked invariants, and captured evidence.
+Every scenario defines an explicit injection point, expected behavior, checked invariants, and captured evidence. The project user accepted execution, effect-ordering, recovery and liveness policies on 2026-11-18 in the m00 ADR. Scenarios, their implementations and their observed verdicts remain future task outputs; policy acceptance is not task acceptance or verification.
 
 | Scenario ID | Name | Injection Point | Expected Behavior | Invariant Checked | Captured Artifact Evidence |
 |---|---|---|---|---|---|
 | **F01** | Golden Reference Replay | Clean run; no injected faults. | All 3 nodes process workload W1 to completion; identical state. | R1–R11, A1–A8, G1, G2 | Matching trace digest logs from `n1`, `n2`, `n3`. |
-| **F02** | Crash Before Append | Leader crashes immediately upon receiving client proposal before writing to local WAL buffer. | Proposal lost; client times out and retries on new leader; executed once. | G3, G4, A8 | Client retry trace; single entry logged across all cluster nodes. |
-| **F03** | Crash After Write, Before Sync | Leader writes entry to OS buffer, crashes before `fsync` completes. | Recovered leader truncates un-synced tail on restart; command re-proposed by client on successor. | R8, R11, G4 | Crash recovery log showing torn-tail truncation at restart. |
+| **F02** | Crash Before Append | Leader crashes immediately upon receiving client proposal before writing to local WAL buffer. | Proposal lost; client times out and retries on new leader; executed once. | G3, G4, A8 | Client retry trace; one logical state mutation and cached outcome per key. Identical retries may occupy multiple log entries. |
+| **F03** | Crash After Write, Before Sync | Leader writes entry to OS buffer, crashes before `fsync` completes. | Unsynchronized bytes may survive intact, be absent, or leave an incomplete tail. Validate intact records; recover incomplete tails only under the m00 crash-storage model accepted by the project user on 2026-11-18; retries remain safe. | R8, R11, G4 | Recovery log recording observed intact/absent/incomplete-tail case and one logical execution after retry. |
 | **F04** | Crash After Sync, Before Replication | Leader synchronizes entry locally, crashes before emitting `AppendEntries` to followers. | Entry uncommitted; successor leader overwrites index or commits if re-elected; client retries safely. | R3, R4, G1, G4 | Leader election logs; conflict repair report. |
 | **F05** | Crash After Majority Replication, Before Commit Response | Leader synchronizes, replicates to 1 follower (quorum reached), but crashes before updating volatile `commit_index` or replying. | Successor leader with up-to-date log commits entry (via `Noop`); client retries, gets cached outcome. | R4, R9, G3, G4 | Client retry log with `duplicate=true`; identical state hashes. |
 | **F06** | Crash After Commit & Apply, Before Response | Leader commits and applies entry, updates session table, crashes before sending client response. | Client retries key `(c, s)` against new leader; new leader replicates retry, `apply` recognizes duplicate and returns cached result. | G4, A8 | Session table dump showing `last_seq=s`; no double portfolio deduction. |
 | **F07** | Network Response Loss | RPC layer drops leader response to client; leader remains alive. | Client retransmits identical payload; leader returns cached outcome without re-executing matching. | G4, A8 | Network dropped-packet counter; client receipt of original result. |
-| **F08** | Partitioned Stale Leader Reintegration | Leader partitioned into minority `{n1}`; `{n2, n3}` elect new leader and commit new entries; partition heals. | Old leader rejects writes; steps down on receiving higher term; truncates uncommitted divergent tail and catches up. | R1, R3, R6, G1 | Term step-down log; WAL truncation record on `n1`. |
+| **F08** | Partitioned Stale Leader Reintegration | Leader partitioned into minority `{n1}`; `{n2, n3}` elect new leader and commit new entries; partition heals. | Minority leader may append proposals but cannot commit or acknowledge success; clients time out/retry. It steps down on receiving higher term; truncates uncommitted divergent tail and catches up. | R1, R3, R6, G1 | Term step-down log; WAL truncation record on `n1`. |
 | **F09** | Stale Candidate Re-election Disruptions | Follower partitioned, repeatedly increments term, rejoins cluster. | Stale candidate rejected if log behind; with pre-vote deferred, high term forces election, but safe leader elected. | R1, R4, R6 | Election transcript verifying safety across term jump. |
 | **F10** | Unreliable Transport (Drop, Delay, Reorder) | Network adapter randomly drops (5%), delays (up to 200ms), and reorders `AppendEntries`. | Heartbeats recover dropped packets; reordered entries handled idempotently; logs converge. | R3, R10, G1 | Packet reordering statistics; pairwise log parity verified at convergence. |
 | **F11** | Follower Crash and Catch-Up | Follower crashes during active stream; offline for 100 entries; restarts. | Follower restarts from WAL, rejoins as follower, receives backfilled entries from leader, catches up. | R8, R10, G2 | Follower catch-up metric $T_{\text{catchup}}$; state digest verification. |
 | **F12** | Divergent Uncommitted Suffix Repair | Split leadership across rapid terms creates conflicting uncommitted logs on 2 nodes. | New stable leader forces truncation of conflicting indices via `prev_log_index`/`prev_log_term` backtracking. | R3, R4, G1 | Backtracking trace log; truncation offsets. |
-| **F13** | Torn Tail Recovery | Node crash mid-write leaves incomplete trailing bytes and invalid CRC at EOF. | Recovery parser identifies invalid trailing CRC, truncates corrupted segment at clean boundary, resumes safely. | R8, R11 | Recovery audit log confirming valid partial-tail truncation. |
-| **F14** | Quorum Loss (2 Nodes Dead) | 2 of 3 nodes killed simultaneously. | Remaining node halts progress; no client proposals commit; state machine freezes safely until quorum returns. | G1, G5 | Rejection of proposals with `Retryable(Unavailable)`. |
-| **F15** | Full Cluster Cold Restart | Entire cluster powered off after committing index $N$; restarted simultaneously. | All 3 nodes load WALs, elect leader, append and commit `Noop`, restore $last\_applied = N$. | R6, R8, G1, G2 | Cold restart logs; state hash match at index $N+1$. |
-| **F16** | Mid-Log Corruption Detection | Bit-flip injected into middle of historical synchronized WAL segment. | Node fails CRC check on startup; refuses to boot and halts safely rather than serving corrupted state. | R8, R11 | Process panic log with explicit checksum violation report. |
+| **F13** | Torn Tail Recovery | Node crash mid-write leaves EOF-short trailing header/payload/checksum under the append-only crash assumptions accepted in the m00 ADR on 2026-11-18. | Truncate only the incomplete tail to validated prefix; complete bad CRC/framing refuses startup, including at EOF. | R8, R11 | Recovery audit log confirming valid partial-tail truncation. |
+| **F14** | Quorum Loss (2 Nodes Dead) | 2 of 3 nodes killed simultaneously. | Remaining node halts progress; no client proposals commit; state machine freezes safely until quorum returns. | G1, G5 | No commit or apply-stage success during quorum loss; client timeouts/retries are allowed because check-quorum is deferred. |
+| **F15** | Full Cluster Cold Restart | Entire cluster powered off after committing index $N$; restarted simultaneously. | All 3 nodes load WALs, elect leader, append and commit `Noop`, replay through committed prefix N then the new Noop at N+1 (assuming no additional entries). | R6, R8, G1, G2 | Cold restart logs; state hash match at index $N+1$. |
+| **F16** | Mid-Log Corruption Detection | Bit-flip injected into middle of historical synchronized WAL segment. | Node fails CRC check on startup; refuses to boot and halts safely rather than serving corrupted state. | R8, R11 | Typed startup-refusal log with checksum violation evidence. |
 | **F17** | Interrupted Snapshot Installation *(Deferred)* | Snapshot transfer interrupted by node crash mid-stream. | Partially transferred snapshot discarded; retry restarts transfer cleanly without corrupting base state. | R9, G1 | Snapshot staging directory cleanup trace. |
 
 ---
@@ -161,8 +164,12 @@ An experimental run is deemed passing (`VERDICT: PASS`) if and only if all of th
    $$D_{\text{state}}^{(A)}(i) = D_{\text{state}}^{(B)}(i) = D_{\text{state}}^{(C)}(i)$$
 2. **Zero Invariant Violations:** No run produces a violation of Raft safety invariants `R1`–`R11` or financial invariants `A1`–`A8`.
 3. **No Duplicate Execution:** Under any combination of leader crash and network retry (scenarios `F05`, `F06`, `F07`), the client's observed portfolio reflects exactly one application of each logical order request.
-4. **Clean Recovery:** Any crashed node restarts, validates its WAL CRC, catches up to the current cluster leader, and participates in future quorums without human intervention.
-5. **No Undefined Timing Behaviors:** The cluster successfully elects a leader and processes commands within bounded failover downtime ($T_{\text{failover}} \le 2 \times E_{\max}$) in all scenarios where a communicating majority is restored.
+4. **Clean Recovery:** Nodes with valid synchronized state and recoverable crash tails restart and catch up under the m00 recovery model accepted by the project user on 2026-11-18. Detected corruption refuses startup; no automatic reinitialization or identity reuse is claimed.
+5. **Conditional Liveness:** Require eventual election and command progress after a stable communicating majority with working storage and delivery/processing/sync bounds from raft-design.md §12. Record failover distributions; $T_{\text{failover}} \le 2 \times E_{\max}$ is an empirical hypothesis, not a universal Raft guarantee.
+
+#### 6.5 Conditional liveness: accepted policy
+
+**LIVE-01 — Accepted by the project user on 2026-11-18**, as recorded in the m00 ADR: require eventual election and commitment under the stable-majority, working-storage and bounded delivery/processing/synchronization assumptions of [raft-design.md §12](raft-design.md#12-liveness-assumptions). Report observed failover distributions; no universal two-election-timeout bound or check-quorum behavior is promised. The bound in H5 remains an empirical hypothesis, not a hard PASS threshold. An exceeded empirical bound is reported as a measurement; a failed required progress assertion is FAIL. Missing required runs or unstated scheduling assumptions are BLOCKED. This policy does not mark any campaign or implementation passed.
 
 ---
 
@@ -216,23 +223,31 @@ Performance evaluation runs (`B1`–`B4`) enforce the following hardware and ker
 
 ## 8. Artifact Metadata Schema
 
-Every test execution and benchmark run emits a machine-readable JSON summary alongside its raw data logs in the `results/` directory:
+Every accepted test execution and benchmark run emits a machine-readable JSON summary alongside raw logs in the active task package's `evidence/` directory. The m07 task manifests name these canonical paths. Optional copies under `results/` are exports by an already-authorized coordinator/owner; their existence is not required for task acceptance, and this convention does not expand implementer or verifier edit scope. The JSON schema below is independent of its output directory:
 
 ```json
 {
   "run_id": "run-20261025-f05-seed42",
+  "schema_version": "2.0.0",
   "timestamp": "2026-10-25T20:30:00Z",
-  "git_commit": "791de25",
+  "git_commit": "7d81743",
   "git_dirty": false,
+  "host_arch": "x86_64",
   "config": {
     "cluster_size": 3,
     "election_timeout_ms": [300, 600],
     "heartbeat_interval_ms": 75,
     "storage_mode": "DurableWAL",
-    "fsync_primitive": "fdatasync"
+    "sync_primitive": "fdatasync",
+    "durability_class": "durable"
+  },
+  "config_files": {
+    "config/cluster.toml": { "sha256": "<hex>" },
+    "config/strategy.toml": { "sha256": "<hex>" }
   },
   "workload": {
     "manifest_id": "SPY-2024-01-03-OHLCV-v1",
+    "manifest_sha256": "<hex>",
     "total_commands": 830
   },
   "experiment": {
@@ -241,10 +256,18 @@ Every test execution and benchmark run emits a machine-readable JSON summary alo
     "fault_injected": "LeaderCrashAfterMajorityReplication"
   },
   "environment": {
-    "os": "Linux 6.8.0-45-generic x86_64",
+    "os": "Linux 6.8.0-45-generic",
     "cpu": "AMD EPYC 7763 64-Core Processor",
     "rustc_version": "rustc 1.85.0 (2024-edition)"
   },
+  "artifacts": [
+    {
+      "path": "evidence/correctness/F05/n1-digests.log",
+      "sha256": "<hex>",
+      "revision": "<git revision that produced this artifact>",
+      "kind": "digest-log"
+    }
+  ],
   "validation": {
     "verdict": "PASS",
     "max_common_index": 830,
@@ -264,6 +287,25 @@ Every test execution and benchmark run emits a machine-readable JSON summary alo
 }
 ```
 
+**Required keys.** A manifest is invalid unless every one of these is present:
+`run_id`, `schema_version`, `git_commit`, `git_dirty`, `host_arch`, `config`,
+`config.storage_mode`, `config.sync_primitive`, `config.durability_class`,
+`config_files` (with a `sha256` per file), `workload.manifest_sha256`,
+`experiment.scenario_id`, `experiment.seed`, `environment.os`,
+`environment.rustc_version`, `artifacts` (one entry per retained artifact, each
+carrying its own `sha256`, `revision` and `kind`), and `validation.verdict`.
+
+`host_arch` and `config.sync_primitive` exist because the durability claim depends
+on both: a run on an architecture or primitive that cannot force stable media is
+`durability_class: non-durable` and cannot support `G3`
+([raft-design.md §9.3](raft-design.md#93-durability-primitive)). Per-artifact
+`revision` exists because artifacts may be regenerated after the source revision
+in `git_commit` moved; a claim cites the artifact, not the run's top-level commit.
+
+`tests/artifact_manifest.rs` (owner `m07-t03`) validates these keys and exits
+nonzero on any missing or malformed entry. `scripts/verify_artifacts.sh` checks
+that every path listed in `artifacts` exists with the recorded `sha256`.
+
 ---
 
 ## 9. MVP Tests versus Tests Requiring Deferred Features
@@ -272,12 +314,60 @@ To maintain clear project scoping and avoid conflating core consensus correctnes
 
 ### 9.1 MVP Test Suite (Required for Baseline Completion)
 
-The MVP test suite directly maps to the existing empty test harness files:
-- `tests/raft_election.rs`: Covers `F01`, `F09`, invariants `R1`, `R6`, `R7`, `G5`.
-- `tests/raft_replication.rs`: Covers `F01`, `F08`, `F10`, `F12`, invariants `R2`, `R3`, `R4`, `R8`, `R9`, `R10`, `G1`.
-- `tests/raft_recovery.rs`: Covers `F03`, `F11`, `F13`, `F15`, `F16`, invariants `R8`, `R11`, `G3`.
-- `tests/execution_determinism.rs`: Covers `W1`, invariants `A1`–`A8`, `G2`, `G4`.
-- `tests/end_to_end.rs`: Covers `F02`, `F04`, `F05`, `F06`, `F07`, client retry deduplication, full cluster failover.
+Scenarios are separated into two execution tiers. The table below is the single
+authority for **which task certifies which scenario**. Exactly one task owns
+certification per scenario; a second task may produce supporting evidence, but
+that evidence is labelled *non-certifying* and may never be cited as the
+scenario's verdict.
+
+**Evidence classes.** `Core` = in-process pure-core assertion (no real files, no
+real sockets). `Sim` = seeded deterministic simulation through the adapter ports.
+`Files` = real filesystem crash windows on one node. `Process` = real three-process
+cluster. `Sim` and `Core` evidence never supports `G3`: they carry the label
+**non-durable**.
+
+| Scenario | Certification owner | Test target / driver | Evidence class | Notes |
+|---|---|---|---|---|
+| **F01** | `m06-t03` | `tests/end_to_end.rs`, `scripts/run_failover.sh --scenario F01` | Process | Golden W1 run. `m04-t02` supplies non-certifying simulated parity evidence; `m03-t03` (`tests/raft_commit.rs`) supplies non-certifying commitment evidence. |
+| **F02** | `m06-t03` | `tests/end_to_end.rs`, `scripts/run_failover.sh --scenario F02` | Process | Crash before append requires a real node process; simulation cannot certify it. |
+| **F03** | `m05-t03` | `tests/storage_crashes.rs`, `scripts/test_storage_crashes.sh --scenario F03` | Files | Write-before-sync crash window. `m06-t03` re-observes the retry consequence; non-certifying. |
+| **F04** | `m06-t03` | `tests/end_to_end.rs`, `scripts/run_failover.sh --scenario F04` | Process | Requires replication to a real peer. |
+| **F05** | `m06-t03` | `tests/end_to_end.rs`, `scripts/run_failover.sh --scenario F05` | Process | `G3` scenario; a simulated disk may not certify it. |
+| **F06** | `m06-t03` | `tests/end_to_end.rs`, `scripts/run_failover.sh --scenario F06` | Process | `G3`/`G4` scenario. |
+| **F07** | `m06-t03` | `tests/end_to_end.rs`, `scripts/run_failover.sh --scenario F07` | Process | Response-path loss on a live leader. |
+| **F08** | `m03-t02` | `tests/raft_replication.rs` | Core | Message-level property: higher-term step-down and truncation of an uncommitted divergent tail. `m06-t03` re-observes it under real processes; non-certifying. |
+| **F09** | `m03-t01` | `tests/raft_election.rs` | Core | Log-completeness rejection of a stale candidate. |
+| **F10** | `m04-t02` | `tests/cluster_simulation.rs` | Sim (**non-durable**) | Uses the seeded transport fault model from `m04-t01` (`src/simulator/network.rs`). `m03-t02` must not build a second transport. |
+| **F11** | `m06-t03` | `tests/end_to_end.rs`, `scripts/run_failover.sh --scenario F11` | Process | Catch-up requires leader backfill over a real transport. |
+| **F12** | `m03-t02` | `tests/raft_replication.rs` | Core | Backtracking and suffix repair at message level. |
+| **F13** | `m05-t02` | `tests/raft_recovery.rs` | Files | Torn-tail recovery against a real file image. |
+| **F14** | `m04-t02` | `tests/cluster_simulation.rs` | Sim (**non-durable**) | No commit and no apply-stage success without a majority. `m06-t03` re-observes quorum loss; non-certifying. |
+| **F15** | `m06-t03` | `tests/end_to_end.rs`, `scripts/run_failover.sh --scenario F15` | Process | Cold restart requires durable logs on all three nodes. |
+| **F16** | `m05-t02` | `tests/raft_recovery.rs` | Files | Fail-stop refusal; requires a nonzero-exit diagnostic, not a panic. |
+| **F17** | — | none | — | Deferred with snapshots ([§9.2](#92-tests-requiring-deferred-features-post-mvp)). |
+
+**Supporting, non-certifying evidence.** These targets exist and carry regression
+value, but they are not a scenario verdict:
+
+- `tests/execution_determinism.rs` (owner `m02-t03`): `W1`, `A1`–`A8`, `G2`/`G4`
+  at the application core. Certified end-to-end only by `m06-t03`/`m07-t01`.
+- `tests/raft_commit.rs` (owner `m03-t03`): current-term commitment, leader
+  `Noop`, ordered/contiguous apply. Supports `F01` and `F15`; certification stays
+  with `m06-t03`.
+- `tests/simulation_faults.rs` (owner `m04-t03`): seeded simulations of `F01`,
+  `F05`–`F09`, `F12`, `F14`. All results are **non-durable** and may not close
+  `G3`/`G4` durability claims; the file's acceptance value is the invariant
+  observer output and replayable histories.
+- `m07-t01` owns **no scenario**. It packages and replays the certification
+  evidence produced by `m03`, `m04`, `m05` and `m06` and must fail when a
+  scenario row above has no evidence.
+
+Superseded mapping note: the older one-line mapping of the five placeholder test
+files (`raft_election`, `raft_replication`, `raft_recovery`,
+`execution_determinism`, `end_to_end`) attributed `F01`, `F10` and `F11` to files
+whose owning tasks cannot produce them. That attribution is replaced by the table
+above. The five files still exist; their ownership and contents are defined by the
+task packages, not by their names.
 
 ### 9.2 Tests Requiring Deferred Features (Post-MVP)
 

@@ -10,9 +10,9 @@
 
 | ID | Task | State | Dependencies | Outputs |
 |---|---|---|---|---|
-| [m07-t01](tasks/m07-t01-campaign/TASK.md) | Package reproducible correctness campaign | Proposed | m06 | scripts/run_fault_campaign.sh; tests/fault_campaign.rs; results/correctness/README.md |
-| [m07-t02](tasks/m07-t02-benchmarks/TASK.md) | Measure four controlled baselines and tail latency | Proposed | m07-t01 | benches/matcher.rs; benches/cluster.rs; scripts/run_benchmarks.sh; Cargo.toml; tests/benchmark_contract.rs; results/performance/README.md |
-| [m07-t03](tasks/m07-t03-report/TASK.md) | Deliver scientific report, demo and verified claims | Proposed | m07-t02 | docs/report.md; docs/demo.md; scripts/verify_artifacts.sh; results/manifest.json; tests/artifact_manifest.rs |
+| [m07-t01](tasks/m07-t01-campaign/TASK.md) | Package reproducible correctness campaign | Proposed | m06 | tests/fixtures/digest_history/; scripts/check_digest_history.rs; Cargo.toml; scripts/run_fault_campaign.sh; tests/fault_campaign.rs |
+| [m07-t02](tasks/m07-t02-benchmarks/TASK.md) | Measure four controlled baselines and tail latency | Proposed | m07-t01 | scripts/bench/matcher.rs; scripts/bench/cluster.rs; scripts/run_benchmarks.sh; Cargo.toml; tests/benchmark_contract.rs |
+| [m07-t03](tasks/m07-t03-report/TASK.md) | Deliver scientific report, demo and verified claims | Proposed | m07-t02 | scripts/verify_artifacts.sh; tests/artifact_manifest.rs; docs/report.md; docs/demo.md |
 
 ## Dependency graph and execution phases
 

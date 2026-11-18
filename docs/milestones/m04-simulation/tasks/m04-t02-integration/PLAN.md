@@ -8,9 +8,11 @@ Status: Proposed. [Contract](TASK.md). Dependencies: m04-t01.
 
 ## Architectural assumptions and decisions
 
-execution-model.md §1, §10–11; raft-design.md §8.9. Resolve mandatory ambiguities through the [m00 ADR](../../../m00-contracts/decisions/0001-executable-baseline.md). All economic changes traverse committed commands; integer i64 ticks and integer lots; seeded PRNG; no Tokio/sockets/filesystem/wall clock in pure raft/execution cores. No proposal here silently becomes an accepted decision.
+execution-model.md §1, §10–11; raft-design.md §8.9. Resolve mandatory ambiguities through the [m00 ADR](../../../m00-contracts/decisions/0001-executable-baseline.md). All economic changes traverse committed commands; integer i64 ticks and integer lots; seeded PRNG; no Tokio/sockets/filesystem/wall clock in pure raft/execution cores. No proposal here silently becomes an accepted decision. This task is not eligible to start while any decision it depends on remains Proposed or Unresolved in the m00 ADR or the architecture.md §12 decision register.
 
 ## File changes
+
+- `src/simulator/mod.rs`: prerequisite-created module root to modify; export cluster.
 
 - `src/simulator/cluster.rs`: proposed new file; confirm absence before creation.
 - `src/client/mod.rs`: proposed new file; confirm absence before creation.
@@ -34,7 +36,7 @@ export PATH="$HOME/.cargo/bin:$PATH"
 cargo fmt --check
 cargo check
 cargo clippy --all-targets
-cargo test --test cluster_simulation -- --list
+test "$(cargo test --test cluster_simulation -- --list | grep -c ': test$')" -ge 3   # nonzero listed cases; a zero-test target is never success
 cargo test --test cluster_simulation
 ```
 
@@ -43,3 +45,9 @@ Loopback/process tests require socket permissions. Record environment blocks wit
 ## Residual risks and rollback
 
 Adversarial schedules and incomplete contracts can invalidate apparently correct happy paths. Preserve unrelated working-tree changes. Keep task changes isolated and revert only owned increments if review fails. Do not modify tests to conceal protocol or storage failures.
+
+## Cross-task ownership and acceptance checks
+
+Use the m00-t03 pure effect coordinator for simulated node scheduling and m04-t01 observer for invariant/digest history. Correlate all completion callbacks; the production runtime must reuse this ordering contract. This task certifies non-durable F10 transport faults and F14 no-majority progress prohibition under experiments §9.1.
+
+Compare per-index state/log digests across all simulated nodes; inject deliberate observer mismatches and require failure. Retry after lost apply response produces one logical effect. Preserve the explicit non-durable evidence label.

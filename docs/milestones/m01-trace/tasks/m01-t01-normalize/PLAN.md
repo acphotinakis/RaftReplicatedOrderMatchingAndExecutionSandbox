@@ -8,7 +8,7 @@ Status: Proposed. [Contract](TASK.md). Dependencies: m00.
 
 ## Architectural assumptions and decisions
 
-experiments.md §2.2; execution-model.md §2. Resolve mandatory ambiguities through the [m00 ADR](../../../m00-contracts/decisions/0001-executable-baseline.md). All economic changes traverse committed commands; integer i64 ticks and integer lots; seeded PRNG; no Tokio/sockets/filesystem/wall clock in pure raft/execution cores. No proposal here silently becomes an accepted decision.
+experiments.md §2.2; execution-model.md §2. Resolve mandatory ambiguities through the [m00 ADR](../../../m00-contracts/decisions/0001-executable-baseline.md). All economic changes traverse committed commands; integer i64 ticks and integer lots; seeded PRNG; no Tokio/sockets/filesystem/wall clock in pure raft/execution cores. No proposal here silently becomes an accepted decision. This task is not eligible to start while any decision it depends on remains Proposed or Unresolved in the m00 ADR or the architecture.md §12 decision register.
 
 ## File changes
 
@@ -33,7 +33,7 @@ export PATH="$HOME/.cargo/bin:$PATH"
 cargo fmt --check
 cargo check
 cargo clippy --all-targets
-cargo test --test market_normalization -- --list
+test "$(cargo test --test market_normalization -- --list | grep -c ': test$')" -ge 4   # nonzero listed cases; a zero-test target is never success
 cargo test --test market_normalization
 ```
 
@@ -42,3 +42,9 @@ Loopback/process tests require socket permissions. Record environment blocks wit
 ## Residual risks and rollback
 
 Adversarial schedules and incomplete contracts can invalidate apparently correct happy paths. Preserve unrelated working-tree changes. Keep task changes isolated and revert only owned increments if review fails. Do not modify tests to conceal protocol or storage failures.
+
+## Cross-task ownership and acceptance checks
+
+Parse original JSON decimal tokens or decimal text with checked integer scaling; never normalize from f64 DTOs or round binary floats. Price 470.9605 must map to 4709605 ticks; 9007199.2547 must map exactly to 90071992547; 471.001212 must reject as unrepresentable. Preserve source token precision and reject invalid/nonfinite/overflow quantities and times.
+
+The normalization target must include these adversarial decimal fixtures, integer overflow, malformed timestamps and stable tie ordering.

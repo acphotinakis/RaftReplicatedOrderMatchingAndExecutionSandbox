@@ -201,9 +201,7 @@ It does not match in the MVP. Trade-driven fill models are deferred.
 
 The half-spread `h` and size `z` are trace-builder parameters, recorded in the
 trace manifest. A strategy order submitted after bar `k` closes finds no
-external liquidity, so it rests. It fills only when bar `k+1`'s opening quote is
-applied. This reproduces the MVP's "execute at the next eligible bar's open"
-inside the order book, with no lookahead and no fill against stale prices.
+external liquidity, so it rests. It may fill when a later opening quote is applied, subject to limit eligibility, available size and price-time priority. Synthetic bid/ask prices and resting-price execution do not guarantee the exact next opening price or any fill at the next bar. The project user accepted the CLOB/GTC/partial-fill policy on 2026-11-18, including synthetic quotes without an exact-next-open guarantee (`D-02`, `D-11` in [architecture.md §12](architecture.md#12-decision-register) and the m00 ADR). Half-spread, size, collar and quote/clear/bar-close schedule are explicit per-run manifest inputs; final-close intents without a next bar are NotSubmitted(NoNextBar), while existing pending GTC orders remain in state/digests. These are accepted policies; the adapter, matching implementation, task acceptance and observed verification remain future work.
 
 ### 5.4 Matching algorithm
 
@@ -301,6 +299,8 @@ observable between them.
   Cross-run comparison therefore uses `D_econ` ([§9.2](#92-component-digests)).
 
 ## 9. Canonical state encoding and digests
+
+Accepted policy (project user, 2026-11-18): deterministic configured bounds and versioned fixed-width big-endian canonical bytes; m00-t02 must pin exact tags, bounds and golden vectors before consumers. Sequence exhaustion is typed rejection without wrapping; same-key/different-payload rejects without economic effect. RPC response correlation includes request identity and log range (m00-t03/m03-t02).
 
 ### 9.1 Encoding rules
 
@@ -436,7 +436,7 @@ independently, so log interleaving depends on timing. Replicas must still agree
 (`20 × Σ5 > 5 × Σ20`), with no division or floating point. Orders are marketable
 limits at `close ± collar`. The collar is recorded in the run metadata. An
 order that does not fill on the next open rests (GTC). Without `CancelOrder`,
-its reservation persists. This is an accepted MVP limitation
+its reservation persists. This is a documented MVP limitation
 ([limitations.md §4.5](limitations.md#45-market-and-execution-realism)).
 
 The strategy runs outside replicated state. Its determinism matters for run

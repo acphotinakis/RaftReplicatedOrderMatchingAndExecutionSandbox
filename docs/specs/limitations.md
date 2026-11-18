@@ -159,3 +159,7 @@ from the MVP baseline:
 | **Read-Index / Lease Reads** | All read operations must be routed through the Raft log as committed commands or restricted to non-linearizable inspection. | Read throughput is bound to write throughput; inspection queries at followers may return slightly stale state. |
 | **Order Cancellation** | Clients cannot withdraw resting limit orders. | Portfolios accumulate locked reservations; strategy cannot adapt to rapidly moving markets by pulling stale bids/asks. |
 | **Batched I/O & Pipeline Replication** | Each `AppendEntries` is flushed synchronously before sending responses. | Latency is strictly lower-bounded by sequential disk sync times ($L_{\text{sync}}$); throughput cannot saturate network bandwidth. |
+
+## Planning boundary for raw-price normalization
+
+Exact tick normalization must consume preserved raw decimal JSON tokens or decimal text, not binary-float ingestion DTOs or an already float-rounded Parquet price column. Existing raw f64 datasets remain usable for plotting, but exact replay needs a precision-preserving source or explicit rejection when original decimal precision cannot be established. m01-t01 owns this boundary and its adverse fixtures. This does not change integer-only execution policy.

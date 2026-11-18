@@ -8,7 +8,7 @@ Status: Proposed. [Contract](TASK.md). Dependencies: m01-t02.
 
 ## Architectural assumptions and decisions
 
-execution-model.md §5.3, §11; limitations.md §4.5. Resolve mandatory ambiguities through the [m00 ADR](../../../m00-contracts/decisions/0001-executable-baseline.md). All economic changes traverse committed commands; integer i64 ticks and integer lots; seeded PRNG; no Tokio/sockets/filesystem/wall clock in pure raft/execution cores. No proposal here silently becomes an accepted decision.
+execution-model.md §5.3, §11; limitations.md §4.5. Resolve mandatory ambiguities through the [m00 ADR](../../../m00-contracts/decisions/0001-executable-baseline.md). All economic changes traverse committed commands; integer i64 ticks and integer lots; seeded PRNG; no Tokio/sockets/filesystem/wall clock in pure raft/execution cores. No proposal here silently becomes an accepted decision. This task is not eligible to start while any decision it depends on remains Proposed or Unresolved in the m00 ADR or the architecture.md §12 decision register.
 
 ## File changes
 
@@ -34,7 +34,7 @@ export PATH="$HOME/.cargo/bin:$PATH"
 cargo fmt --check
 cargo check
 cargo clippy --all-targets
-cargo test --test bar_adapter -- --list
+test "$(cargo test --test bar_adapter -- --list | grep -c ': test$')" -ge 3   # nonzero listed cases; a zero-test target is never success
 cargo test --test bar_adapter
 ```
 
@@ -43,3 +43,9 @@ Loopback/process tests require socket permissions. Record environment blocks wit
 ## Residual risks and rollback
 
 Adversarial schedules and incomplete contracts can invalidate apparently correct happy paths. Preserve unrelated working-tree changes. Keep task changes isolated and revert only owned increments if review fails. Do not modify tests to conceal protocol or storage failures.
+
+## Cross-task ownership and acceptance checks
+
+Freeze `StrategyCallback` and the observation schedule in `market/bar_adapter.rs`. `market/replay.rs` owns only pure trace iteration/bar reveal scheduling, not cluster submission. m06-t02 implements this exact callback with the SMA strategy and owns the production driver. Final close intents are NotSubmitted(NoNextBar); pre-existing GTC orders remain in state/digests.
+
+A recording callback must observe only closed bars; prove the next open is unavailable until the prior decision is complete. Test final-bar policy and parameterized spread/size/collar.

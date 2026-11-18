@@ -1,6 +1,6 @@
 # Planning baseline
 
-Reviewed: 2026-11-18. Revision: `1ddd700` (`fixing file structure for agents`).
+Reviewed: 2026-11-18. **Code revision:** `1ddd700` (`fixing file structure for agents`). **Repository HEAD:** `7d81743` (`7d81743eb6a10d9ceee6e9e34c58431d59133b1b`). The delta between them is `.vscode/settings.json` plus planning documents; no product source, test, config or script file differs. Every task PLAN pins `1ddd700`; an implementer must re-check the live tree rather than trusting either hash.
 This records observations, not acceptance of the proposed distributed system.
 
 ## Code and tests
@@ -48,3 +48,20 @@ or performance study was run. None of those claims follows from the above checks
 
 Product code, tests, and agent configuration were not changed during this
 planning pass.
+
+## Audit reinspection (2026-11-18)
+
+The earlier HEAD `1ddd700` is a historical planning snapshot, not the current working-tree identity. The independent review reinspected HEAD `7d81743eb6a10d9ceee6e9e34c58431d59133b1b` plus uncommitted changes. Existing plans retain their historical baseline paragraphs; implementers must recheck current prerequisites, source files and reports before starting. Empty core files and one-byte integration targets provide no Raft/execution behavioral evidence. See the deepseek-prefixed review artifacts in reviews/ for current observations.
+
+## Revision delta
+
+| Item | `1ddd700` (code baseline) | `7d81743` (HEAD at review) | Consequence |
+|---|---|---|---|
+| `.vscode/settings.json` | previous content | modified | None for builds. |
+| `docs/milestones/**` | earlier revisions | all eight milestone packages plus review artifacts | Tier-4 planning text moved; code observations unchanged. |
+| `.repomix/**`, `AGENTS.md`, `Makefile`, `.gitignore` | earlier | modified/added | None for product behavior. |
+| `src/**`, `tests/**`, `config/**`, `scripts/**`, `Cargo.toml` | as observed | **identical** | The "Code and tests" observations above still hold. |
+
+A PLAN that says "HEAD `1ddd700`" names the code baseline; it does not claim the
+repository has not moved. The authoritative statement of current file state is the
+live working tree.

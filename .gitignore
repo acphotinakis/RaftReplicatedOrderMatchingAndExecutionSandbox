@@ -24,6 +24,7 @@ data/
 .codex/
 .agents
 .opencode
+.github
 
 repomix_build
 repomix.config.json

@@ -8,7 +8,7 @@ Status: Proposed. [Contract](TASK.md). Dependencies: m00.
 
 ## Architectural assumptions and decisions
 
-raft-design.md §3–4, §8.1–8.4. Resolve mandatory ambiguities through the [m00 ADR](../../../m00-contracts/decisions/0001-executable-baseline.md). All economic changes traverse committed commands; integer i64 ticks and integer lots; seeded PRNG; no Tokio/sockets/filesystem/wall clock in pure raft/execution cores. No proposal here silently becomes an accepted decision.
+raft-design.md §3–4, §8.1–8.4. Resolve mandatory ambiguities through the [m00 ADR](../../../m00-contracts/decisions/0001-executable-baseline.md). All economic changes traverse committed commands; integer i64 ticks and integer lots; seeded PRNG; no Tokio/sockets/filesystem/wall clock in pure raft/execution cores. No proposal here silently becomes an accepted decision. This task is not eligible to start while any decision it depends on remains Proposed or Unresolved in the m00 ADR or the architecture.md §12 decision register.
 
 ## File changes
 
@@ -35,7 +35,7 @@ export PATH="$HOME/.cargo/bin:$PATH"
 cargo fmt --check
 cargo check
 cargo clippy --all-targets
-cargo test --test raft_election -- --list
+test "$(cargo test --test raft_election -- --list | grep -c ': test$')" -ge 4   # nonzero listed cases; a zero-test target is never success
 cargo test --test raft_election
 ```
 
@@ -44,3 +44,9 @@ Loopback/process tests require socket permissions. Record environment blocks wit
 ## Residual risks and rollback
 
 Adversarial schedules and incomplete contracts can invalidate apparently correct happy paths. Preserve unrelated working-tree changes. Keep task changes isolated and revert only owned increments if review fails. Do not modify tests to conceal protocol or storage failures.
+
+## Cross-task ownership and acceptance checks
+
+Use the constructor `rng_seed: u64` and PRNG algorithm/location frozen in m00-t03; pin the required crate/version in Cargo.toml if selected there. Do not reseed from clocks. Implement and review state construction first, term/vote persistence gates second, randomized logical timers/elections third.
+
+Include F09 stale-candidate log-up-to-date rejection and high-term disruption, duplicate vote counting, denied/stale-message timer behavior, and deterministic seed replay. G5 is conditional progress, not a fixed two-timeout bound.

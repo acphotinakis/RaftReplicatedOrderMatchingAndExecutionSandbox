@@ -10,9 +10,9 @@
 
 | ID | Task | State | Dependencies | Outputs |
 |---|---|---|---|---|
-| [m02-t01](tasks/m02-t01-book/TASK.md) | Implement limit-order book and quote liquidity | Proposed | m00, m01 | src/execution/book.rs; src/execution/mod.rs; tests/execution_matching.rs |
-| [m02-t02](tasks/m02-t02-accounting/TASK.md) | Apply reservations and settlement atomically | Proposed | m02-t01 | src/execution/portfolio.rs; src/execution/validation.rs; src/execution/state.rs; tests/execution_accounting.rs |
-| [m02-t03](tasks/m02-t03-sessions-digests/TASK.md) | Add replicated sessions and canonical state digests | Proposed | m02-t02 | src/execution/sessions.rs; src/execution/digest.rs; src/execution/mod.rs; tests/execution_determinism.rs; Cargo.toml |
+| [m02-t01](tasks/m02-t01-book/TASK.md) | Implement limit-order book and quote liquidity | Proposed | m00, m01 | tests/fixtures/golden/matching.json; src/execution/book.rs; src/execution/mod.rs; tests/execution_matching.rs |
+| [m02-t02](tasks/m02-t02-accounting/TASK.md) | Apply reservations and settlement atomically | Proposed | m02-t01 | src/execution/mod.rs; src/execution/portfolio.rs; src/execution/validation.rs; src/execution/state.rs; tests/execution_accounting.rs |
+| [m02-t03](tasks/m02-t03-sessions-digests/TASK.md) | Add replicated sessions and canonical state digests | Proposed | m02-t02 | src/execution/state.rs; src/execution/sessions.rs; src/execution/digest.rs; src/execution/mod.rs; tests/execution_determinism.rs; Cargo.toml |
 
 ## Dependency graph and execution phases
 

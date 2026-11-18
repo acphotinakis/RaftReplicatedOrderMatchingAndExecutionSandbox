@@ -302,6 +302,8 @@ Each externally visible action may rely only on **synchronized** state:
 
 ### 9.2 Effect ordering contract
 
+The project user accepted this policy on 2026-11-18 in the m00 ADR: one outstanding persistence token; durable completion before dependent vote/append messages; current-term majority commitment; ordered apply and matching apply completion before client success; fail-stop persistence errors. The accepted single FIFO owner queues ordinary inputs while persistence is pending, drains older eligible effects before callback-generated batches, and tracks separate delivered/applied cursors with one application in flight. Exact Rust interfaces and fixtures remain unimplemented m00-t03 outputs, and no task is accepted by the policy decision.
+
 Persistence and network effects appearing together in one `Ready` does **not**
 order them. The driver enforces this order:
 
@@ -322,7 +324,7 @@ for each Ready, in the order produced:
   disk. A truncation becomes durable before any entry written at or after the
   truncation point.
 - A failed write or sync is **fatal**: the node crashes without sending anything
-  that depends on the batch (`F18`). Retrying an `fsync` after an error cannot be
+  that depends on the batch (storage-error failpoint in m05-t03). Retrying an `fsync` after an error cannot be
   assumed to persist the earlier data.
 - The MVP production driver performs step 1 synchronously on the node's single
   logical owner. Inputs queue meanwhile. This is simple and correct. Its latency
@@ -381,19 +383,13 @@ in which new records are followed by surviving old records.
 ### 10.4 Recovery procedure
 
 1. If neither `hardstate` nor a WAL exists, start fresh (`current_term = 0`).
-   If exactly one exists, or `hardstate` fails its CRC, **refuse to start**.
+   Fresh initialization uses the accepted staged-directory transaction: synchronize initial hardstate/empty WAL and staging directory, atomically publish final node directory and synchronize its parent before any networking. Final state is always validated; staging-only fresh creation can retry; precreated empty final paths require explicit init. See the m00 ADR for the complete crash-window policy. Existing initialized identity with exactly one component, or `hardstate` CRC failure, must refuse startup; never silently start fresh.
    Atomic replacement means `hardstate` cannot be torn by a crash, so damage is
    outside the failure model.
 2. Scan WAL records in order. Each must have valid magic, a bounded length, a
    valid CRC, `index = previous + 1` (starting at 1), a non-decreasing term, and
    `term ≤ current_term`.
-3. At the first invalid record:
-   - If no further valid record can be found after it, treat it as a **torn tail**.
-     Truncate to the end of the last valid record and synchronize. This is safe
-     because nothing after the last sync was ever relied on externally
-     ([§9.1](#91-requirements)).
-   - If a valid record follows, this is **mid-log corruption** of synchronized
-     data. **Refuse to start.** The cluster continues with two nodes (`F17`).
+3. Apply the project-user tail policy accepted 2026-11-18 in the m00 ADR: under append-only crash behavior, successful required synchronization survives, and synchronized bytes are not mutated later. Only an EOF-short trailing header/payload/checksum may be truncated to the complete validated prefix and synchronized. Complete invalid CRC/framing, schema, index or term records refuse startup, even at EOF. Do not scan for a later valid record to infer durability. Valid unsynchronized records may survive; their presence never establishes commitment. Broader post-sync corruption is detected fail-closed, not repaired.
 4. Start as follower with `commit_index = last_applied = 0` and an empty
    application state.
 

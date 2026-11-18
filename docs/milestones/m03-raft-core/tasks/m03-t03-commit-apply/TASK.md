@@ -26,3 +26,9 @@ Paths that do not yet exist are proposed output locations, not current implement
 Self counts only after persistence completion; direct commitment requires current term; leader no-op advances prior prefix; applies remain contiguous without duplicate in-flight delivery.
 
 Guarantee traceability: G1, G5. Use the exact commands and inspection gates in [PLAN.md](PLAN.md); retain revision, nonzero test listing and outputs in REPORT.md/evidence. Reviewer READY and verifier PASS are prerequisites for acceptance. All dependencies must already be accepted.
+
+## Cross-task ownership and acceptance checks
+
+Reuse m00-t03's pure effect coordinator. `tests/raft_commit.rs` supplies deterministic PersistCompleted/failure and ApplyCompleted inputs; no real disk adapter is required at this stage.
+
+Assert no dependent send/self-quorum credit before matching persistence completion; current-term commitment rule, leader Noop, delayed apply and step-down success suppression. This is non-durable protocol evidence and cannot certify G3.

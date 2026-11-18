@@ -11,7 +11,7 @@
 | ID | Task | State | Dependencies | Outputs |
 |---|---|---|---|---|
 | [m03-t01](tasks/m03-t01-election/TASK.md) | Implement terms, voting, and logical elections | Proposed | m00 | src/raft/core.rs; src/raft/election.rs; src/raft/timer.rs; tests/raft_election.rs; Cargo.toml |
-| [m03-t02](tasks/m03-t02-replication/TASK.md) | Implement append, heartbeat checks, and suffix repair | Proposed | m03-t01 | src/raft/log.rs; src/raft/replication.rs; src/raft/rpc.rs; tests/raft_replication.rs |
+| [m03-t02](tasks/m03-t02-replication/TASK.md) | Implement append, heartbeat checks, and suffix repair | Proposed | m03-t01 | src/raft/core.rs; src/raft/log.rs; src/raft/replication.rs; src/raft/rpc.rs; tests/raft_replication.rs |
 | [m03-t03](tasks/m03-t03-commit-apply/TASK.md) | Implement safe commitment, no-op and ordered delivery | Proposed | m03-t02 | src/raft/core.rs; src/raft/replication.rs; tests/raft_commit.rs |
 
 ## Dependency graph and execution phases

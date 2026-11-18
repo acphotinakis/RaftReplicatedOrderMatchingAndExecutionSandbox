@@ -3,6 +3,9 @@
 > [!IMPORTANT]
 > **Status: proposed design.** No consensus, matching, storage, simulator, or
 > transport behavior is implemented yet (see [§11](#11-repository-mapping-and-implementation-status)).
+> Market-data ingestion, Parquet storage, plotting and the CLI *are* implemented;
+> [BASELINE.md](../milestones/BASELINE.md) records the observed state and §11
+> summarizes it. Implemented ingestion is not evidence for any guarantee here.
 > This document is the canonical home of the project vocabulary
 > ([§3](#3-vocabulary)), the system guarantees `G1`–`G5`
 > ([§4](#4-guarantees)), and the decision register `D-01`… ([§12](#12-decision-register)).
@@ -208,6 +211,12 @@ The full input/effect contract and its ordering rules are in
 [raft-design.md §7](raft-design.md#7-core-interface) and
 [§9](raft-design.md#9-persistence-before-response-and-effect-ordering).
 
+`rng_seed: u64` is the core's **only** randomness source. The core never reads
+system entropy, a wall clock, a process ID, or an address as a seed. The PRNG type
+and module are frozen by `m00-t03` (a no-dependency implementation is preferred);
+the simulator scheduler and the core draw from the same seeded type so a single
+seed reproduces both election timeouts and fault scheduling.
+
 ### 8.2 Application core
 
 ```text
@@ -249,8 +258,68 @@ same key and payload ([execution-model.md §10](execution-model.md#10-client-res
 
 `Status() -> {node, incarnation, role, term, leader_hint, last_log_index,
 last_log_term, commit_index, last_applied, match_index[], digests@last_applied}`.
-Inspection reads are **not linearizable** and must never be used as client
-reads. Linearizable reads are deferred ([raft-design.md §13](raft-design.md#13-mvp-versus-deferred-features)).
+
+`DigestsFrom(index, count) -> [DigestRecord]` returns retained per-applied-index
+records. `DigestHistory() -> {first_index, last_index, incarnation, sink_path}`
+describes what the node retained.
+
+```text
+DigestRecord = { node: u64, incarnation: u64, index: u64, term: u64,
+                 d_log: [u8;32], d_state: [u8;32],
+                 component_digests: canonical ordered component-name/hash pairs }
+```
+
+**Digest-history contract.** A single `Status()` poll yields one trivially equal
+index and cannot support `G1`/`G2`, which require equality at *every* common
+applied index ([experiments.md §7.2](experiments.md#72-comparison-at-common-applied-indexes)).
+Every node therefore emits one record per applied index, by exactly one of two
+equivalent mechanisms:
+
+1. a file-based append-only sink `runtime/node-N/digest-<incarnation>.log`, one
+   canonical record per applied index, flushed after the record is complete; or
+2. an in-memory ring buffer exposed by `DigestsFrom`, retained for the whole run.
+
+Rules:
+
+- A record is written **after** the index is applied and the digests are computed,
+  and **before** the next index is applied. Missing indexes are a contract
+  violation, not an empty range.
+- Records carry `term` so a checker can distinguish "same index, different term"
+  from "same index, same term, different state".
+- Evidence is collected and compared **post-quiescence or offline**. Inspection
+  reads are **not linearizable**, are never used as client reads, and must not be
+  sampled concurrently with an active apply loop as proof of anything.
+- `D_log` and `D_state` are defined in
+  [execution-model.md §9.2](execution-model.md#92-component-digests). The sink
+  stores digests only; it never stores application state.
+- The offline checker (owner `m07-t01`) consumes two or three histories and fails
+  on the first `i ∈ I_common` where `d_state` differs, printing `i`, both terms
+  and both digests.
+- Retention policy: the MVP retains the full history for a run. Compaction and
+  checkpoint-only digest sampling are performance-only and must be labelled as
+  such; a performance run may sample, a correctness run may not.
+
+Linearizable reads are deferred ([raft-design.md §13](raft-design.md#13-mvp-versus-deferred-features)).
+
+### 8.6 Storage crash model (simulated and real)
+
+This subsection is the single description of what a crash may destroy. Both the
+simulator ([§8.3](#83-ports-implemented-by-adapters) `Storage`) and the real
+adapter implement it; `m04` and `m05` packages cite it rather than restating it.
+
+| Concept | Meaning | Crash behaviour |
+|---|---|---|
+| *Written* | A `write` returned; bytes may live in a process or OS buffer. | May be lost entirely, may survive intact, or may survive as a torn trailing suffix. Survival does **not** imply the write was synchronized. |
+| *Synchronized* | The platform primitive ([raft-design.md §9.3](raft-design.md#93-durability-primitive)) reported success for the file, and the parent directory where a create or rename occurred. | Survives the modeled crash. |
+| Torn tail | An incomplete final record (short header, payload or checksum). | Detectable by record framing plus CRC32C; truncatable to the last complete valid record under the accepted policy. |
+| Complete invalid record | A full-length record whose CRC or framing is wrong. | Not attributable to a crash. Refuse startup ([raft-design.md §10.4](raft-design.md#104-recovery-procedure)); the policy for a *final* complete invalid record is undecided (ADR row 6). |
+| Modeled crash | The simulator's `Lifecycle.crash` | Drops all volatile state and every unsynchronized byte; the synchronized image is reloaded. |
+
+Out of scope for this model: post-sync bit rot, media that lies about flush
+completion, and disk replacement. Those are documented as evidence boundaries in
+[limitations.md §1](limitations.md#1-failure-model-assumptions), not modeled.
+A run on a host or primitive that cannot force stable media is
+`durability_class: non-durable` and supports no `G3` claim.
 
 ## 9. Command and data flow
 
@@ -315,10 +384,10 @@ only in the adapters behind the ports in [§8.3](#83-ports-implemented-by-adapte
 loop:
     input  := environment.next_input()          -- network, timer, storage callback, client
     ready  := raft.step(input)
-    driver.execute(ready)                       -- ordering per raft-design §9.2
-    for entry in ready.apply:                   -- strictly in index order
-        (app, result) := apply(app, entry...)
-        raft.step(Applied(entry.index)); maybe respond(result)
+    driver.enqueue_ready(ready)
+    driver.drain_effects_once()                 -- sole apply owner; ordering per raft-design §9.2
+        -- enqueue every Ready returned by PersistCompleted / Applied callbacks
+        -- application is executed only here, never again in the outer loop
 ```
 
 | Requirement | Why |
@@ -336,19 +405,21 @@ substitutes for the other ([limitations.md §3](limitations.md#3-what-the-eviden
 
 ## 11. Repository mapping and implementation status
 
-**Status as reviewed (HEAD `791de25` plus uncommitted edits in progress):**
+**Current observed baseline (2026-11-18):** HEAD `7d81743eb6a10d9ceee6e9e34c58431d59133b1b` plus uncommitted changes. Historical `791de25` scaffold observations are superseded by this reinspection.
 
-- Every file under `src/raft/`, `src/execution/`, `src/market/`,
-  `src/strategy/`, `src/common/`, `tests/`, `config/`, and `scripts/` is
-  **empty**. No protocol, matching, storage, simulator, or experiment code exists.
-- `Cargo.toml` (edition 2024) depends only on `clap`. The uncommitted
-  `src/main.rs`, `src/lib.rs`, and new `src/handler/` are being edited
-  concurrently. They reference benchmark-spec concepts (`spec.yaml`,
-  `benchmarks/`, `adapters/`, `compiler`) that are unrelated to this project, and
-  the crate did not compile at review time. These documents do not depend on
-  that code.
-- No `experiments/`, `results/`, `data/`, `spec/tla/`, simulator, or benchmark
-  artifacts exist. **No experiment has been run.**
+Ingestion, HTTP retry/rate limiting, CSV/Parquet storage and Plotters charts are implemented. Cargo.toml contains the dependencies for those modules; it is not a clap-only manifest. Raft, execution, strategy and common source files remain empty; distributed integration test files are placeholders. The crate exports args, market, plots and utils. No cluster safety, crash durability, TLC campaign or benchmark result follows from scaffolds. See [baseline](../milestones/BASELINE.md) and the deepseek-prefixed review artifacts in [milestones/reviews/](../milestones/reviews/) for exact evidence.
+
+Exact observed facts an implementer must re-check before starting:
+
+- `src/raft/**`, `src/execution/**`, `src/strategy/**`, `src/common/**`: 0 bytes.
+- `config/{cluster,market,strategy}.toml`: exist, 0 bytes. They are not new files.
+- `scripts/{start_cluster,stop_cluster,fetch_spy,run_experiment}.sh`: exist, 0 bytes.
+- `tests/{raft_election,raft_replication,raft_recovery,execution_determinism,end_to_end}.rs`:
+  1 byte each. `--list` prints zero tests and exits 0.
+- `results/` exists (`logs/`, `metrics/`, `validation/` empty; no artifacts);
+  `data/` exists. `benches/`, `proto/`, `build.rs`, `scripts/tla/` and any
+  `.github/workflows` CI do not exist.
+- `Cargo.toml` declares no hashing, CRC, PRNG or benchmark crate.
 
 Proposed mapping of components onto the existing skeleton (single crate, per
 `D-04`):
@@ -359,35 +430,34 @@ Proposed mapping of components onto the existing skeleton (single crate, per
 | Raft adapters | `src/raft/{transport,storage,timer}.rs` | These are effectful adapters inside the core's module. Recommend a separate `runtime`/`adapters` module so the purity boundary is visible. |
 | Application core | `src/execution/{command,validation}.rs` | Missing `order`, `book`, `portfolio`, `session`, `digest`, `state_machine` files that [../archive/scoping/initial-structure.md](../archive/scoping/initial-structure.md) proposes. |
 | Harness concerns | `src/execution/{faults,metrics}.rs` | [../archive/scoping/initial-structure.md](../archive/scoping/initial-structure.md) places these in `experiments/`. Inside `execution/` they blur the "no I/O in apply" rule. Recommend moving. |
-| Trace builder / replay | `src/market/{alpaca,bar,replay}.rs`, `scripts/fetch_spy.sh` | Bars only; quotes/trades adapters absent (`D-02`). |
+| Trace builder / replay | `src/market/{alpaca,bar,replay}.rs`, `scripts/fetch_spy.sh` | Ingestion supports bars, quotes and trades; normalized committed-event replay remains proposed (`D-02`). |
 | Strategy | `src/strategy/sma_crossover.rs` | 5/20 SMA per [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md). |
 | Simulator | none | A primary deliverable per the scope docs; needs a module. |
 | Tests | `tests/raft_{election,replication,recovery}.rs`, `tests/execution_determinism.rs`, `tests/end_to_end.rs` | Empty; mapped to experiments in [experiments.md §9](experiments.md#9-mvp-tests-versus-tests-requiring-deferred-features). |
 
 ## 12. Decision register
 
-Status values: **Unresolved** (needs an owner decision), **Proposed** (this
-design adopts it pending objection), **Accepted** (explicitly agreed in the
-repository). No decision is currently *Accepted*.
+Status values: **Unresolved** (needs an owner decision), **Proposed** (requires explicit owner acceptance; silence is not acceptance), **Accepted** (explicitly agreed in the
+repository). Project-user policy acceptances on 2026-11-18 are recorded in the [m00 ADR](../milestones/m00-contracts/decisions/0001-executable-baseline.md); detailed successor schemas/configurations remain gated, and task packages remain Proposed.
 
 | ID | Decision | Conflict / gap | Consequence if left open | Recommended resolution | Status |
 |---|---|---|---|---|---|
-| **D-01** | Implementation language | Rust research says "Decision: Rust"; deleted C++ research says "Decision: C++23". No ADR ratifies either. The skeleton, [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md), and [../README.md](../README.md) assume Rust. | Toolchain-specific evidence (sanitizers vs. Loom/Miri, CI) and adapter libraries cannot be fixed. Core design is unaffected. | Write a one-page ADR. The existing Cargo skeleton and Rust-based MVP plan lower switching cost for Rust. If C++ is chosen instead, remove the Cargo scaffold and restore the C++ documents. | **Unresolved** |
-| **D-02** | Execution model and market data | Charter: trades/quotes trace + matching. Scope: CLOB, limit orders, price-time priority. [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md): OHLCV bars, market orders, next-bar-open fills, no partial fills, "not a full order-matching engine". | Without a CLOB, the charter's "matching" claim and price-time determinism (`RQ2`) go untested. Without a bars path, the simplest MVP data source is unusable. | Adopt a minimal one-instrument CLOB. Committed `Quote` events become external-counterparty liquidity. Bars are converted to quotes **upstream** of the log, which keeps the MVP's bar data and next-bar semantics ([execution-model.md §5.3](execution-model.md#53-external-liquidity-from-market-events)). | **Proposed** |
-| **D-03** | What enters the log | Scope: every state-changing input enters the log. [api_combinations.md](../archive/scoping/ideas/api_combinations.md) proposes an "orders-only" baseline. | Orders-only leaves market state outside consensus, so `G2` cannot be claimed. | Full-event replication for all correctness experiments. Orders-only is at most a labeled performance comparison and is not part of the MVP. | **Proposed** |
-| **D-04** | Code organization | Scope/research: multi-crate workspace (or CMake targets). [../archive/scoping/initial-structure.md](../archive/scoping/initial-structure.md) and the skeleton: single crate. | Purity is enforced by review rather than by the dependency graph. | Keep the single crate for the MVP. Enforce "cores import no runtime/file/clock" with a lint or CI grep. Split into crates when the simulator lands. | **Proposed** |
-| **D-05** | Wire format and transport | Scope: Tonic + Prost (Rust) or Protobuf over framed TCP (C++). Ideas doc: serde JSON/bincode. Structure doc: serde derives. | Affects only adapters. The log payload is canonical bytes regardless ([execution-model.md §9](execution-model.md#9-canonical-state-encoding-and-digests)). | Carry log payloads as opaque canonical bytes inside any envelope. Pick the transport with the least adapter code. Never hash or persist transport-encoded bytes as state. | **Unresolved** |
-| **D-06** | Persistence technology and layout | Scope: project-owned WAL. Ideas doc: "SQLite or file-based WAL". Layout of hard state vs. entries is unspecified. | SQLite would hide the durability semantics the project studies. | Project-owned WAL for entries and truncation. Separate hard-state file replaced atomically ([raft-design.md §10](raft-design.md#10-storage-format-and-crash-recovery)). | **Proposed** |
-| **D-07** | Digest and checksum algorithms | Scope: CRC32C for WAL records. [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md) and structure: SHA-256 state hash. | None if roles stay distinct. | CRC32C per WAL record (corruption detection). SHA-256 over canonical encodings (state comparison). | **Proposed** |
-| **D-08** | Price and cash units | Scope: "integer ticks and lots", unit unspecified. Alpaca samples have 4-decimal prices. [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md) uses `cash_cents`. | Cents cannot represent `470.9605` exactly, forcing rounding inside the trace builder. | 1 price tick = 1 cash unit = 0.0001 USD. 1 lot = 1 share. Recorded in `Genesis`. Reject trace values not exactly representable. | **Proposed** |
-| **D-09** | Client identity and sessions | Not specified. Ongaro's dissertation (§6.3) uses explicit client registration and session expiry. | Unbounded or ambiguous session tables; a crashed client may reuse keys. | MVP: client IDs are pre-assigned in `Genesis`; one outstanding request per client; no expiry. Registration and expiry are deferred. | **Proposed** |
-| **D-10** | Per-client pipelining | One-outstanding-request clients (`D-09`) conflict with open-loop load. | Open-loop generators need many client IDs or queue at the client. | Use a pool of client IDs sized for the target rate, and measure latency from the *intended* send time ([experiments.md §7.3](experiments.md#73-open-loop-load-generation)). Windowed sessions are deferred. | **Proposed** |
-| **D-11** | Order types | Scope: limit orders; cancellation after stable submission. [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md): market orders. | Market orders without a book are the bar-fill model in `D-02`. | MVP: GTC limit orders only. A marketable limit emulates a market order. IOC and `CancelOrder` are deferred. | **Proposed** |
-| **D-12** | Initial state | [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md): $100,000 cash, implicit. | If each node reads initial balances from local config, misconfiguration diverges state outside the log. | Initial state is set only by a committed `Genesis` command. The $100,000 default lives in the replay driver's config. | **Proposed** |
-| **D-13** | Leader no-op entry | Not in any project document. Standard in Ongaro's dissertation §6.4. | Without it, a new leader cannot commit earlier-term entries (or resolve pending retries) until new client traffic arrives. After a full-cluster restart, `commit_index` stays 0 until then. | Leader appends a `Noop` entry on election (MVP). | **Proposed** |
-| **D-14** | Fault matrix contents | Scope list includes "stale-term messages"; research list includes "repeated elections then stability" instead. Both list snapshot installation. | Two subtly different acceptance sets. | Use the union ([experiments.md §5](experiments.md#5-fault-matrix)). Snapshot scenario is deferred. | **Proposed** |
-| **D-15** | Durability primitive on development hosts | Not addressed. On macOS, `fsync` does not force the drive cache; `F_FULLFSYNC` does. | Crash-durability claims made from macOS runs would be unsupported. | Linux is the reference platform for durability and performance evidence. The macOS adapter uses `F_FULLFSYNC`, or its runs are labeled non-durable. | **Proposed** |
-| **D-16** | CLI surface | [../archive/scoping/initial-structure.md](../archive/scoping/initial-structure.md): `node`, `fetch`, `replay`, `validate`. Current uncommitted CLI: `list`, `fetch`, `validate <spec.yaml>`, `compile`, `verify-compiler`. | Scripts and experiment docs cannot reference stable commands. | Adopt the structure-doc command set plus `simulate` and `check`. Treat the current handler as unrelated work in progress. | **Unresolved** |
+| **D-01** | Implementation language | Rust research says "Decision: Rust"; deleted C++ research says "Decision: C++23". No ADR ratifies either. The skeleton, [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md), and [../README.md](../README.md) assume Rust. | Toolchain-specific evidence (sanitizers vs. Loom/Miri, CI) and adapter libraries cannot be fixed. Core design is unaffected. | Write a one-page ADR. The existing Cargo skeleton and Rust-based MVP plan lower switching cost for Rust. If C++ is chosen instead, remove the Cargo scaffold and restore the C++ documents. | **Fixed by AGENTS.md:** Rust edition 2024; changing language is outside this roadmap. |
+| **D-02** | Execution model and market data | Charter: trades/quotes trace + matching. Scope: CLOB, limit orders, price-time priority. [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md): OHLCV bars, market orders, next-bar-open fills, no partial fills, "not a full order-matching engine". | Without a CLOB, the charter's "matching" claim and price-time determinism (`RQ2`) go untested. Without a bars path, the simplest MVP data source is unusable. | Adopt a minimal one-instrument CLOB with quote-driven external liquidity. Convert bars upstream; fill eligibility, finite liquidity and resting-price execution do not guarantee the next open price or any next-bar fill. | **Partially Accepted 2026-11-18:** CLOB, synthetic quotes, GTC limits and partial fills; no exact-next-open guarantee. Explicit per-run bar parameters/schedule and final NoNextBar handling accepted; exact run values remain manifest inputs; see m00 ADR. |
+| **D-03** | What enters the log | Scope: every state-changing input enters the log. [api_combinations.md](../archive/scoping/ideas/api_combinations.md) proposes an "orders-only" baseline. | Orders-only leaves market state outside consensus, so `G2` cannot be claimed. | Full-event replication for all correctness experiments. Orders-only is at most a labeled performance comparison and is not part of the MVP. | **Required by AGENTS.md:** all state-changing market inputs enter the committed log. |
+| **D-04** | Code organization | Scope/research: multi-crate workspace (or CMake targets). [../archive/scoping/initial-structure.md](../archive/scoping/initial-structure.md) and the skeleton: single crate. | Purity is enforced by review rather than by the dependency graph. | Keep the single crate for the MVP. Enforce "cores import no runtime/file/clock" with a lint or CI grep. Split into crates when the simulator lands. | **Current implementation baseline:** one Cargo crate with explicit pure-core boundaries; a workspace split is not an MVP requirement. |
+| **D-05** | Wire format and transport | Scope: Tonic + Prost (Rust) or Protobuf over framed TCP (C++). Ideas doc: serde JSON/bincode. Structure doc: serde derives. | Affects only adapters. The log payload is canonical bytes regardless ([execution-model.md §9](execution-model.md#9-canonical-state-encoding-and-digests)). | Carry log payloads as opaque canonical bytes inside any envelope. Pick the transport with the least adapter code. Never hash or persist transport-encoded bytes as state. **Interim default until accepted:** length-prefixed frames carrying opaque canonical bytes in `src/transport/wire.rs`; no Protobuf, no `build.rs`, no codegen. Any codegen choice requires an accepted row first. | **Unresolved** |
+| **D-06** | Persistence technology and layout | Scope: project-owned WAL. Ideas doc: "SQLite or file-based WAL". Layout of hard state vs. entries is unspecified. | SQLite would hide the durability semantics the project studies. | Project-owned WAL for entries and truncation. Separate hard-state file replaced atomically ([raft-design.md §10](raft-design.md#10-storage-format-and-crash-recovery)). | **Accepted policy baseline:** project-owned WAL plus synchronized hardstate and staged node initialization; format and implementation freeze in m05. |
+| **D-07** | Digest and checksum algorithms | Scope: CRC32C for WAL records. [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md) and structure: SHA-256 state hash. | None if roles stay distinct. | CRC32C per WAL record (corruption detection). SHA-256 over canonical encodings (state comparison). | **Technical baseline for implementation:** SHA-256 canonical state digests and CRC32C WAL checksums. m00-t02 pins SHA-256 dependency/schema/goldens; m05-t01 pins CRC32C dependency/format. These are technical exit gates, not reopened owner policy questions. |
+| **D-08** | Price and cash units | Scope: "integer ticks and lots", unit unspecified. Alpaca samples have 4-decimal prices. [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md) uses `cash_cents`. | Cents cannot represent `470.9605` exactly, forcing rounding inside the trace builder. | 1 price tick = 1 cash unit = 0.0001 USD. 1 lot = 1 share. Recorded in `Genesis`. Reject trace values not exactly representable. | **Accepted policy 2026-11-18:** 10⁻⁴ USD per price/cash tick; 1 share per integer lot. Bounds/golden vectors freeze in m00-t02. |
+| **D-09** | Client identity and sessions | Not specified. Ongaro's dissertation (§6.3) uses explicit client registration and session expiry. | Unbounded or ambiguous session tables; a crashed client may reuse keys. | MVP: client IDs are pre-assigned in `Genesis`; one outstanding request per client; no expiry. Registration and expiry are deferred. | **Accepted ADR policy:** predeclared clients, latest-result deduplication, one outstanding request per client and no expiry; exact schema/tests freeze in m00-t02. |
+| **D-10** | Per-client pipelining | One-outstanding-request clients (`D-09`) conflict with open-loop load. | Open-loop generators need many client IDs or queue at the client. | Use a pool of client IDs sized for the target rate, and measure latency from the *intended* send time ([experiments.md §7.3](experiments.md#73-open-loop-load-generation)). Windowed sessions are deferred. | **Technical baseline:** a pool of declared single-outstanding clients; m07-t02 validates open-loop intended-send-time measurement. |
+| **D-11** | Order types | Scope: limit orders; cancellation after stable submission. [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md): market orders. | Market orders without a book are the bar-fill model in `D-02`. | MVP: GTC limit orders only. A marketable limit emulates a market order. IOC and `CancelOrder` are deferred. | **Partially Accepted 2026-11-18:** GTC limit orders and partial fills; no exact-next-open guarantee (m00 ADR). IOC/cancellation extensions remain deferred proposals. |
+| **D-12** | Initial state | [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md): | **D-12** | Initial state | [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md): $100,000 cash, implicit. | If each node reads initial balances from local config, misconfiguration diverges state outside the log. | Initial state is set only by a committed `Genesis` command. The $100,000 default lives in the replay driver's config. 00,000 cash, implicit. | If each node reads initial balances from local config, misconfiguration diverges state outside the log. | Initial state is set only by a committed `Genesis` command. The | **D-12** | Initial state | [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md): $100,000 cash, implicit. | If each node reads initial balances from local config, misconfiguration diverges state outside the log. | Initial state is set only by a committed `Genesis` command. The $100,000 default lives in the replay driver's config. 00,000 default lives in the replay driver's config. | **Required initialization contract:** committed Genesis supplies all initial economic state; no per-node economic config input. |
+| **D-13** | Leader no-op entry | Not in any project document. Standard in Ongaro's dissertation §6.4. | Without it, a new leader cannot commit earlier-term entries (or resolve pending retries) until new client traffic arrives. After a full-cluster restart, `commit_index` stays 0 until then. | Leader appends a `Noop` entry on election (MVP). | **Raft baseline:** elected leader appends current-term Noop; implemented/tested in m03-t03. |
+| **D-14** | Fault matrix contents | Scope list includes "stale-term messages"; research list includes "repeated elections then stability" instead. Both list snapshot installation. | Two subtly different acceptance sets. | Use the union ([experiments.md §5](experiments.md#5-fault-matrix)). Snapshot scenario is deferred. | **Accepted policy:** F01–F16, with F17 deferred; certification ownership in experiments §9.1. |
+| **D-15** | Durability primitive on development hosts | Not addressed. On macOS, `fsync` does not force the drive cache; `F_FULLFSYNC` does. | Crash-durability claims made from macOS runs would be unsupported. | Linux is the reference platform for durability and performance evidence. The macOS adapter uses `F_FULLFSYNC`, or its runs are labeled non-durable. | **Accepted evidence policy:** Linux reference durability/performance; development runs report actual primitive and cannot claim unsupported durability. |
+| **D-16** | CLI mapping | Current CLI provides bars/quotes/trades/plot/list ingestion and plotting. | Node/replay/inspect/simulate controls do not exist. | Preserve existing commands; add explicit cluster controls in m06 and simulation controls only in their owning task. | **Accepted scope:** preserve ingestion/plot CLI and add node/replay/inspect/simulate through owning tasks. |
 
 ## 13. Stale references and repository hygiene
 
@@ -413,3 +483,12 @@ files outside this task.
   changed `.gitignore`; `.env` does not appear anywhere in history. It is a local,
   gitignored file. The trace builder should read credentials from the
   environment and must never copy them into traces, manifests, or artifacts.
+
+## 14. Implementation ownership for evidence and modes
+
+- m00-t02 supplies the pure canonical `DigestRecord` field contract in common/types.rs; m02-t03 supplies the real component/state/log hashes from composed apply.
+- m04-t01 owns simulator global observer/history and deliberate mismatch fixtures; m04-t02 connects the real application and pure effect coordinator. Both are non-durable evidence.
+- m06-t01 owns production digest-history emission/sink, inspection and runtime failpoints plus durable versus memory-only storage selection. History gaps/overflow fail evidence collection; records are captured after apply and before the next apply.
+- m07-t01 owns `scripts/check_digest_history.rs` and the Cargo binary wiring for offline common-index checking. It rejects missing indexes, conflicting logs/terms and any shared-index digest mismatch. It packages certification evidence; it does not redefine scenario ownership.
+- B2 is assembled by m07-t02 from the m05 WAL and composed apply without consensus. B3 uses m06's explicit memory-only runtime/storage adapter; B4 uses its durable mode. All modes share command/account semantics and label synchronization accurately.
+- Pure effect ordering is supplied once by m00-t03's `raft/effects.rs`; simulation and production reuse it. They implement only their I/O adapters separately.

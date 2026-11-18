@@ -23,7 +23,7 @@ Every development or planning activity must align with these specifications:
 * **[Architecture](specs/architecture.md):** Canonical system topology, vocabulary, the five core system guarantees (`G1`–`G5`), and the authoritative decision register (`D-01`…`D-16`).
 * **[Restricted Raft Design](specs/raft-design.md):** Algorithmic specification of the pure `RaftCore` state machine following Ongaro & Ousterhout (Figure 2), term management, election restrictions, log repair, and safety invariants (`R1`–`R11`).
 * **[Execution Model](specs/execution-model.md):** Specification of the deterministic Central Limit Order Book (CLOB), integer tick ($10^{-4}$ USD) matching, cash/position accounting, replicated client session deduplication, and SHA-256 state hashing.
-* **[Experiments & Evaluation Plan](specs/experiments.md):** Comprehensive test matrix detailing the 10 failure scenarios, 4 performance baselines (`B1`–`B4`), metrics collection, and state verification harness.
+* **[Experiments & Evaluation Plan](specs/experiments.md):** Comprehensive test matrix detailing the 17 numbered fault scenarios (`F01`–`F16` current, `F17` deferred), 4 performance baselines (`B1`–`B4`), metrics collection, the per-applied-index digest protocol, and the state verification harness.
 * **[Limitations & Evidence Boundaries](specs/limitations.md):** Explicit failure model assumptions (Crash-Recovery), formal verification limits, non-goals, and deferred features.
 * **[Sequence Diagram](specs/sequence-diagram.mmd):** Visual sequence diagram illustrating client request flow, leader append, replication, state machine apply, and commit acknowledgement.
 
@@ -55,11 +55,14 @@ Every development or planning activity must align with these specifications:
 All planned engineering phases reside under `milestones/<milestone-id>-<slug>/`, containing:
 * `README.md` (Milestone brief, goal, scope, exit criteria).
 * `TASK-MAP.md` (Decomposition table, dependency DAG, risk matrix).
-* `decisions/` (Architecture Decision Records).
-* `design/` (Detailed system designs).
-* `tasks/<task-id>-<slug>/` (Executable task packages with `TASK.md`, `PLAN.md`, and `REPORT.md`).
+* `decisions/` (Architecture Decision Records; present under m00 only).
+* `tasks/<task-id>-<slug>/` (Task packages with agreeing `TASK.md` and `PLAN.md`;
+  `REPORT.md` and `evidence/` appear only after an implementer or verifier runs
+  and are never fabricated by planning).
 
-An example milestone package structure is archived for reference in [`_reference-m02/`](milestones/_reference-m02/).
+Detailed `design/` directories are optional and currently exist in no milestone;
+when a milestone adds one, this list gains that path. No example milestone package
+is archived in this repository, and no `REPORT.md` exists yet.
 
 ---
 

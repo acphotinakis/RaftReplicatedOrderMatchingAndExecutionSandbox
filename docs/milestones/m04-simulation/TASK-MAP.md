@@ -10,9 +10,9 @@
 
 | ID | Task | State | Dependencies | Outputs |
 |---|---|---|---|---|
-| [m04-t01](tasks/m04-t01-scheduler/TASK.md) | Build seeded simulator and memory adapters | Proposed | m02, m03 | src/simulator/mod.rs; src/simulator/network.rs; src/simulator/storage.rs; src/lib.rs; tests/simulator_replay.rs |
-| [m04-t02](tasks/m04-t02-integration/TASK.md) | Wire committed application and retrying clients | Proposed | m04-t01 | src/simulator/cluster.rs; src/client/mod.rs; src/lib.rs; tests/cluster_simulation.rs |
-| [m04-t03](tasks/m04-t03-faults/TASK.md) | Run protocol fault matrix and bounded formal model | Proposed | m04-t02 | tests/simulation_faults.rs; scripts/tla/raft.tla; scripts/tla/raft.cfg; scripts/check_model.sh; Cargo.toml |
+| [m04-t01](tasks/m04-t01-scheduler/TASK.md) | Build seeded simulator and memory adapters | Proposed | m02, m03 | src/simulator/observer.rs; Cargo.toml; src/simulator/mod.rs; src/simulator/network.rs; src/simulator/storage.rs; src/lib.rs; tests/simulator_replay.rs |
+| [m04-t02](tasks/m04-t02-integration/TASK.md) | Wire committed application and retrying clients | Proposed | m04-t01 | src/simulator/mod.rs; src/simulator/cluster.rs; src/client/mod.rs; src/lib.rs; tests/cluster_simulation.rs |
+| [m04-t03](tasks/m04-t03-faults/TASK.md) | Run protocol fault matrix and bounded formal model | Proposed | m04-t02 | tests/simulation_faults.rs; scripts/tla/raft.tla; scripts/tla/raft.cfg; scripts/check_model.sh |
 
 ## Dependency graph and execution phases
 
@@ -20,6 +20,8 @@
 flowchart LR
  A["m02, m03"] --> B["m04-t01"] --> C["m04-t02"] --> D["m04-t03"]
 ```
+
+m04-t03 has separately accepted/reviewed simulator and model increments; both are required for its final acceptance.
 
 Confirm predecessors; implement t01 then t02 then t03; review each scoped diff; independently verify before acceptance. Future integration tests must be created by their task, and test listings must contain nonzero relevant cases.
 

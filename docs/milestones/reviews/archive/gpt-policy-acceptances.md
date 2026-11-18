@@ -1,0 +1,19 @@
+# Explicit user policy acceptances
+
+Date: 2026-11-18. Recorded by coordinator from explicit user replies relayed by root. This record preserves accepted scope independently of conflicting ADR snapshots. It is not task execution authorization, a completion report, or implementation verification.
+
+| Group | Explicit accepted scope | Affected work and retained gates |
+|---|---|---|
+| Execution | Retain CLOB GTC limit orders, partial fills, synthetic quotes; synthetic spreads and limit eligibility do not guarantee execution at exact next-bar open | m01-t03, m02, m06-t02; behavior remains unimplemented |
+| Persistence/commit/application | One outstanding persistence token; dependent vote/append messages only after durable completion; current-term majority commit; ordered application; client acknowledgment after application completes; persistence failure halts dependent messages and success replies | m00-t03, m03–m06; substantive ordering/crash tests remain required |
+| WAL recovery | Recover only EOF-short tails under append-only storage with successful synchronization surviving and no later synchronized-byte mutation; complete invalid CRC/framing fails closed; complete valid unsynchronized writes may survive without implying commitment | m05 and recovery campaigns; physical crash durability not verified |
+| Owner scheduling | FIFO single owner; queue ordinary inputs during persistence; finish older eligible effects before callback-generated batches; separate delivered/applied cursors; one apply in flight with matching completion before success | m00-t03, m03, m04, m06; future callback fixtures must detect reordering/duplicate application |
+| Initialization | Stage directory; sync files and staging directory, rename, sync parent before networking; validate final directory and fail closed for missing/corrupt initialized state without reset; stage-only retry; precreated empty directory requires explicit init | m05/m06; no identity reset or implicit fresh start authorized |
+| Encoding/correlation | Canonical versioned big-endian fixed-width integer policy; m00-t02 pins exact tags, bounds and golden fixtures before successors; required limits explicit configuration with deterministic rejection; exhausted sequence typed no-wrap rejection; same key/different payload rejected without economic effect; RPC request/range identity | Exact schema/tag/limit/golden details are m00-t02 exit outputs, not values accepted here; no transport-format or hash/CRC-variant acceptance is inferred |
+| Bar adapter | Explicit per-run half-spread h, quote size z and collar; manifest pins parameters and event schedule; final intent with no next bar is NotSubmitted; pending GTC orders remain replicated state/digest | m01-t03/m06-t02; no numeric defaults invented or accepted |
+| Scope/campaign/liveness | Effectful storage/node/transport outside pure cores; preserve existing CLI and add cluster controls; F01–F16 mandatory, F17 deferred; conditional eventual progress under stable-majority assumptions, no universal two-timeout guarantee and no check-quorum promise; Linux reference | Detailed transport choice remains a named downstream gate; measurements and scenario evidence remain future work |
+| Formal verification | Freeze bounded-model state/term/log bounds, fairness and dedup abstraction before the separately accepted formal increment; bounded checks do not prove Rust or filesystem behavior | m04-t03 increment B gate; no exact bounds or TLC outcome accepted/verified here |
+
+The user separately confirmed the other editing task was paused. This does not establish the identity or cause of earlier file changes. The root requested one final targeted ADR restoration and final independent hash checks; any further acceptance-record reversal must be reported BLOCKED without another repair loop.
+
+The earliest candidate task remains documentation-only m00-t01. Its specific acceptance has not been granted at the time of this record.

@@ -8,15 +8,16 @@ Status: Proposed. [Contract](TASK.md). Dependencies: m07-t02.
 
 ## Architectural assumptions and decisions
 
-experiments.md §1, §8; limitations.md §3–4. Resolve mandatory ambiguities through the [m00 ADR](../../../m00-contracts/decisions/0001-executable-baseline.md). All economic changes traverse committed commands; integer i64 ticks and integer lots; seeded PRNG; no Tokio/sockets/filesystem/wall clock in pure raft/execution cores. No proposal here silently becomes an accepted decision.
+experiments.md §1, §8; limitations.md §3–4. Resolve mandatory ambiguities through the [m00 ADR](../../../m00-contracts/decisions/0001-executable-baseline.md). All economic changes traverse committed commands; integer i64 ticks and integer lots; seeded PRNG; no Tokio/sockets/filesystem/wall clock in pure raft/execution cores. No proposal here silently becomes an accepted decision. This task is not eligible to start while any decision it depends on remains Proposed or Unresolved in the m00 ADR or the architecture.md §12 decision register.
 
 ## File changes
 
-- `docs/report.md`: proposed new file; confirm absence before creation.
-- `docs/demo.md`: proposed new file; confirm absence before creation.
+- `docs/report.md`: planner-owned documentation; do not create from the implementer role.
+- `docs/demo.md`: planner-owned documentation; do not create from the implementer role.
 - `scripts/verify_artifacts.sh`: proposed new file; confirm absence before creation.
-- `results/manifest.json`: proposed new file; confirm absence before creation.
 - `tests/artifact_manifest.rs`: proposed new file; confirm absence before creation.
+
+Ownership: raft-implementer authors scripts/tests only; raft-planner alone authors docs/report.md and docs/demo.md; raft-verifier records the evidence manifest under `evidence/manifest.json` in this task package. Coordinator sequences these phases within this one task. No implementer deliverable lies outside `src/`, `tests/`, `scripts/`, `config/`, `Cargo.toml`, or this task package.
 
 ## Dependency-ordered atomic checklist
 
@@ -35,11 +36,14 @@ export PATH="$HOME/.cargo/bin:$PATH"
 cargo fmt --check
 cargo check
 cargo clippy --all-targets
-cargo test --test artifact_manifest -- --list
+test "$(cargo test --test artifact_manifest -- --list | grep -c ': test$')" -ge 3   # nonzero listed cases; a zero-test target is never success
 cargo test --test artifact_manifest
+bash scripts/verify_artifacts.sh --manifest docs/milestones/m07-evaluation/tasks/m07-t03-report/evidence/manifest.json
 ```
 
 Loopback/process tests require socket permissions. Record environment blocks without skipping or weakening assertions.
+
+The script invocation above is a required proposed CLI contract to implement in this task. A successful integration test alone is insufficient. Exit nonzero for missing, empty, malformed, or incomplete scenario/baseline evidence; retain the exact revision, seed, workload, platform, durability policy and command output.
 
 ## Residual risks and rollback
 

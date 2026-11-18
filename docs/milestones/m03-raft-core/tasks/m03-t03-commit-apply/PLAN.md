@@ -8,7 +8,7 @@ Status: Proposed. [Contract](TASK.md). Dependencies: m03-t02.
 
 ## Architectural assumptions and decisions
 
-raft-design.md §8.6, §8.8–9. Resolve mandatory ambiguities through the [m00 ADR](../../../m00-contracts/decisions/0001-executable-baseline.md). All economic changes traverse committed commands; integer i64 ticks and integer lots; seeded PRNG; no Tokio/sockets/filesystem/wall clock in pure raft/execution cores. No proposal here silently becomes an accepted decision.
+raft-design.md §8.6, §8.8–9. Resolve mandatory ambiguities through the [m00 ADR](../../../m00-contracts/decisions/0001-executable-baseline.md). All economic changes traverse committed commands; integer i64 ticks and integer lots; seeded PRNG; no Tokio/sockets/filesystem/wall clock in pure raft/execution cores. No proposal here silently becomes an accepted decision. This task is not eligible to start while any decision it depends on remains Proposed or Unresolved in the m00 ADR or the architecture.md §12 decision register.
 
 ## File changes
 
@@ -33,7 +33,7 @@ export PATH="$HOME/.cargo/bin:$PATH"
 cargo fmt --check
 cargo check
 cargo clippy --all-targets
-cargo test --test raft_commit -- --list
+test "$(cargo test --test raft_commit -- --list | grep -c ': test$')" -ge 4   # nonzero listed cases; a zero-test target is never success
 cargo test --test raft_commit
 ```
 
@@ -42,3 +42,9 @@ Loopback/process tests require socket permissions. Record environment blocks wit
 ## Residual risks and rollback
 
 Adversarial schedules and incomplete contracts can invalidate apparently correct happy paths. Preserve unrelated working-tree changes. Keep task changes isolated and revert only owned increments if review fails. Do not modify tests to conceal protocol or storage failures.
+
+## Cross-task ownership and acceptance checks
+
+Reuse m00-t03's pure effect coordinator. `tests/raft_commit.rs` supplies deterministic PersistCompleted/failure and ApplyCompleted inputs; no real disk adapter is required at this stage.
+
+Assert no dependent send/self-quorum credit before matching persistence completion; current-term commitment rule, leader Noop, delayed apply and step-down success suppression. This is non-durable protocol evidence and cannot certify G3.
