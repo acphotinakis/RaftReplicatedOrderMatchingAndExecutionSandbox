@@ -69,11 +69,11 @@
         "standardized-quantum-benchmarks/.mypy_cache": true,
         "standardized-quantum-benchmarks/.pytest_cache": true,
 
-        "**/.agents/**": true,
+        // "**/.agents/**": true,
         "**/.aider.tags.cache.v4/**": true,
         "**/.codex/**": true,
         "**/.github/**": true,
-        "**/.opencode/**": true,
+        // "**/.opencode/**": true,
         "**/.repomix/**": true,
         "**/repomix_build/**": true,
         // "**/data/**": true,
