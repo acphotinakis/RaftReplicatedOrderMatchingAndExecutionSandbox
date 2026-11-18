@@ -16,7 +16,7 @@
 
 ## 1. Research Questions and Hypotheses
 
-The project evaluates one overarching question formulated in [start/project.md](start/project.md):
+The project evaluates one overarching question formulated in [../archive/project-charter.md](../archive/project-charter.md):
 *Can replicated-log agreement preserve identical committed order, fill, and portfolio state after leader failure?*
 
 To answer this comprehensively, the evaluation addresses six sub-questions (`RQ1`–`RQ6`):

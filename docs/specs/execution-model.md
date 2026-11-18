@@ -12,7 +12,7 @@
 
 The model reconciles two inputs. The charter and scope documents require a
 deterministic **matching** engine with price-time priority. The MVP note
-([scoping/mvp.md](scoping/mvp.md)) uses OHLCV bars with next-bar-open fills. The
+([../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md)) uses OHLCV bars with next-bar-open fills. The
 reconciliation is a single-instrument central limit order book. Committed
 market quotes supply external liquidity, and bars are converted to quotes before
 they enter the log ([§5.3](#53-external-liquidity-from-market-events)).
@@ -59,14 +59,14 @@ Command   = Genesis {
 - `Genesis` must be the first applied command (`Noop` entries may precede it).
   It is the **only** source of initial balances and parameters (`D-12`). The
   replay driver submits it, with the $100,000 default from
-  [scoping/mvp.md](scoping/mvp.md) set as `cash = 1_000_000_000` units.
+  [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md) set as `cash = 1_000_000_000` units.
 - A `Quote` side with quantity 0 is absent. A quote with both quantities 0
   clears external liquidity.
 - There is no `Bar` command. Bars are converted upstream ([§5.3](#53-external-liquidity-from-market-events)).
 - Fills are **derived** inside `apply`. They are never submitted as commands, so
   no independently generated fill can be duplicated
-  ([api_combinations.md §9](scoping/ideas/api_combinations.md)).
-- `command_id: String` in [scoping/mvp.md](scoping/mvp.md) is replaced by the
+  ([api_combinations.md §9](../archive/scoping/ideas/api_combinations.md)).
+- `command_id: String` in [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md) is replaced by the
   idempotency key `(client_id, request_sequence)` from the scope documents.
 
 ## 3. Validation
@@ -225,7 +225,7 @@ else: rest o with priority (i, ordinal); o.status := (o had fills ? PartiallyFil
 ```
 
 - Partial fills are inherent to a book and are allowed. This diverges from
-  [scoping/mvp.md](scoping/mvp.md)'s "no partial fills".
+  [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md)'s "no partial fills".
 - **Self-matches** (aggressor and resting order in the same account) are allowed
   and recorded. Self-trade prevention is deferred.
 - After every `apply`, best bid < best ask (A6).
@@ -425,14 +425,14 @@ for each trace event e_k in order:
 
 This fixes the logical command order independently of timing. Runs with the
 same trace and parameters therefore yield equal `D_econ`, even with faults. It
-also enforces the no-lookahead rule from [scoping/mvp.md](scoping/mvp.md) §4.
+also enforces the no-lookahead rule from [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md) §4.
 
 **Free-running mode** (performance experiments): publisher and clients submit
 independently, so log interleaving depends on timing. Replicas must still agree
 (`G1`, `G2`). Run-to-run equality is not expected.
 
 **MVP strategy:** 5/20 SMA crossover on bar closes, 10 shares, no short selling
-([scoping/mvp.md](scoping/mvp.md)). The comparison uses integers
+([../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md)). The comparison uses integers
 (`20 × Σ5 > 5 × Σ20`), with no division or floating point. Orders are marketable
 limits at `close ± collar`. The collar is recorded in the run metadata. An
 order that does not fill on the next open rests (GTC). Without `CancelOrder`,

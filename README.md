@@ -11,61 +11,61 @@
 
 ## 2. Source Document Map & Taxonomy
 
-* **[CSCI652FL2026 - Copy.pdf](<docs/CSCI652FL2026 - Copy.pdf>) — CSCI 652 Distributed Systems syllabus**
+* **[CSCI652FL2026 - Copy.pdf](docs/course-syllabus.pdf) — CSCI 652 Distributed Systems syllabus**
   + **Authors & Year:** Mohan Kumar, 2026.
   + **Core Contribution:** Defines the course objectives, schedule, assessment, and project expectations. The syllabus places concurrency, coordination, consensus, replication, Paxos, Raft, failures, resiliency, transactions, and distributed application development within the assessed curriculum.
   + **Relevance to Our Project:** Course mandate and delivery constraint. It establishes why a Raft-based fault-tolerant application is academically aligned and identifies the required working demonstration and written report.
   + **Key Sections / Concepts to Focus On:** course objectives; Weeks 1–10 topics on consensus, coordination, replication, failure, and fault tolerance; project assessment; project review, final report, and demonstration milestones.
 
-* **[project.md](docs/project.md) — Raft-Replicated Order Matching and Execution Sandbox**
+* **[project.md](docs/archive/project-charter.md) — Raft-Replicated Order Matching and Execution Sandbox**
   + **Authors & Year:** Not stated in the file.
   + **Core Contribution:** States the project concept and primary question: whether replicated-log agreement can preserve identical committed order, fill, and portfolio state after leader failure. It connects a bounded trade/quote replay and simulated strategy orders to a three-node Raft-replicated deterministic state machine.
   + **Relevance to Our Project:** Project charter and shortest authoritative statement of intent.
   + **Key Sections / Concepts to Focus On:** research question; course alignment; auditability and deterministic execution as the quantitative-finance value; the Ongaro–Ousterhout Raft paper as the foundation.
 
-* **[quant-tech-stack-research.md](docs/quant-tech-stack-research.md) — Quant-Focused Technology Stack Research**
+* **[quant-tech-stack-research.md](docs/archive/tech-stack-research.md) — Quant-Focused Technology Stack Research**
   + **Authors & Year:** Author not stated; research dated October 6, 2026.
   + **Core Contribution:** Selects Rust 2024 on Linux and derives a complete implementation, verification, observability, and performance stack. It relates public engineering material from Jump Trading, Jane Street, Optiver, Citadel, and Citadel Securities to deterministic execution, systems safety, simulation, networking, reliability, and measurement.
   + **Relevance to Our Project:** Technology decision record, architecture proposal, implementation sequence, correctness experiment, and performance-study plan.
   + **Key Sections / Concepts to Focus On:** Rust-over-C++ rationale; pure event-driven Raft and application transitions; Tokio/Tonic/Prost boundary; project-owned checksummed WAL;    `proptest`, fuzzing, Loom, Miri, TLA+/TLC; deterministic simulation; canonical digests; Criterion, HdrHistogram,    `perf`, open-loop load generation; evidence limits and explicit non-goals.
 
-* **[technology-scope.md](docs/technology-scope.md) — Technology and Learning Scope**
+* **[technology-scope.md](docs/archive/initial-scope.md) — Technology and Learning Scope**
   + **Authors & Year:** Not stated in the file.
   + **Core Contribution:** Converts the concept and stack decision into an implementation contract: architectural boundaries, suggested Cargo crates, protocol/data model, deterministic matching rules, accounting invariants, durability requirements, fault matrix, formal model, performance baselines, non-goals, delivery order, and success criteria.
   + **Relevance to Our Project:** Primary scope-control and acceptance-criteria document. When an attractive feature conflicts with the semester-scale experiment, this document defines the boundary.
   + **Key Sections / Concepts to Focus On:** pure-core/effect-adapter architecture; every state-changing market input entering the log; client deduplication by `(client_id, request_sequence)`; WAL hard-state rules; shared applied-index digest comparison; ten required failure scenarios; four performance baselines; success criteria for agreement, determinism, retries, recovery, liveness, and measured cost.
 
-* **[Implementing Fault-Tolerant Services Using the State Machine Approach: A Tutorial .pdf](<docs/research/Implementing Fault-Tolerant Services Using the State Machine Approach: A Tutorial .pdf>) — Implementing Fault-Tolerant Services Using the State Machine Approach: A Tutorial**
+* **[Implementing Fault-Tolerant Services Using the State Machine Approach: A Tutorial .pdf](docs/research/schneider1990-rsm.pdf) — Implementing Fault-Tolerant Services Using the State Machine Approach: A Tutorial**
   + **Authors & Year:** Fred B. Schneider, 1990.
   + **Core Contribution:** Formalizes the state-machine approach to fault-tolerant services: replicas implement deterministic commands and must agree on requests and their execution order. It treats fail-stop and Byzantine failure models, ordering and stability, faulty outputs and clients, time-based techniques, reconfiguration, and repaired-replica integration.
   + **Relevance to Our Project:** Foundational theory for the application layer. Raft supplies an ordered committed command stream; Schneider explains the conditions under which applying that stream at multiple replicas yields the same service state and outputs.
   + **Key Sections / Concepts to Focus On:** Section 1 state machines and deterministic commands; Section 2 fault tolerance; Section 3 agreement, order, and stability; Section 4 output handling; Section 5 faulty clients; Section 7 reconfiguration and repaired-object integration. For this project, emphasize fail-stop/crash-recovery behavior rather than the paper's Byzantine protocols.
 
-* **[In Search of an Understandable Consensus Algorithm.pdf](<docs/research/In Search of an Understandable Consensus Algorithm.pdf>) — In Search of an Understandable Consensus Algorithm (Extended Version)**
+* **[In Search of an Understandable Consensus Algorithm.pdf](docs/research/ongaro2014-raft.pdf) — In Search of an Understandable Consensus Algorithm (Extended Version)**
   + **Authors & Year:** Diego Ongaro and John Ousterhout, 2014.
   + **Core Contribution:** Introduces Raft as an understandable, practical consensus algorithm for a replicated log. It decomposes consensus into leader election, log replication, and safety; defines the election restriction, commitment rule, Log Matching Property, Leader Completeness Property, crash behavior, timing requirements, membership changes, and snapshot installation.
   + **Relevance to Our Project:** Normative algorithmic baseline for the restricted Raft core and its safety invariants.
   + **Key Sections / Concepts to Focus On:** Figure 2 server state and RPC rules; Sections 5.1–5.6 on terms, elections, replication, safety, crashes, and timing; current-term commitment restriction;    `nextIndex`/`matchIndex`; persistent versus volatile state; Figure 13 snapshot installation; Section 9 evaluation of understandability, correctness, and leader-election performance.
 
-* **[CONSENSUS: BRIDGING THEORY AND PRACTICE.pdf](<docs/research/CONSENSUS: BRIDGING THEORY AND PRACTICE.pdf>) — Consensus: Bridging Theory and Practice**
+* **[CONSENSUS: BRIDGING THEORY AND PRACTICE.pdf](docs/research/ongaro2014-thesis.pdf) — Consensus: Bridging Theory and Practice**
   + **Authors & Year:** Diego Ongaro, 2014.
   + **Core Contribution:** Extends the Raft paper into a complete dissertation treatment covering motivation, the basic algorithm, cluster membership, log compaction, client interaction, a Raft-versus-Paxos user study, correctness, leader-election evaluation, implementation architecture, and preliminary LogCabin performance. It explicitly connects consensus theory to a buildable system.
   + **Relevance to Our Project:** Detailed design reference for cases the shorter paper cannot fully ground, especially persistence and restart, linearizable client semantics, duplicate suppression, snapshots, implementation structure, election behavior, and performance trade-offs.
   + **Key Sections / Concepts to Focus On:** Chapter 3 basic Raft; Chapter 5 snapshot/log-cleaning alternatives; Chapter 6 cluster discovery, leader routing, and linearizable semantics; Chapter 7 user-study methodology; Chapter 8 correctness; Chapter 9 election latency and split votes; Chapter 10 threaded architecture, batching/pipelining, and LogCabin results; Chapter 11 leader bottlenecks and persistent-write trade-offs.
 
-* **[Paxos vs Raft: Have we reached consensus ondistributed consensus?.pdf](<docs/research/Paxos vs Raft: Have we reached consensus ondistributed consensus?.pdf>) — Paxos vs Raft: Have We Reached Consensus on Distributed Consensus?**
+* **[Paxos vs Raft: Have we reached consensus ondistributed consensus?.pdf](docs/research/paxos-vs-raft.pdf) — Paxos vs Raft: Have We Reached Consensus on Distributed Consensus?**
   + **Authors & Year:** Heidi Howard and Richard Mortier, 2020.
   + **Core Contribution:** Recasts simplified Paxos using Raft terminology and abstractions, showing that their normal-operation mechanisms are closely related and that their principal algorithmic difference is leader election. Raft restricts leadership to an up-to-date candidate; Paxos can elect another server and then make its log current.
   + **Relevance to Our Project:** Comparative analysis and terminology crosswalk. It prevents the project from attributing all of Raft's understandability to a fundamentally different replication mechanism and clarifies why the up-to-date-log voting rule matters.
   + **Key Sections / Concepts to Focus On:** Section 3 common leader-based operation; Section 3.3 leader failure; Section 3.4 safety; Section 4 discussion of presentation, simplicity, and algorithmic differences; Section 5 relationship to classical Paxos; Section 6 and appendices for terminology and algorithm summaries. The paper explicitly excludes garbage collection, log compaction, reads, and reconfiguration from its comparison.
 
-* **[Students' Guide to Raft : Jon Gjengset.pdf](<docs/research/Students' Guide to Raft : Jon Gjengset.pdf>) — Students' Guide to Raft**
+* **[Students' Guide to Raft : Jon Gjengset.pdf](docs/research/gjengset2016-raft-guide.pdf) — Students' Guide to Raft**
   + **Authors & Year:** Jon Gjengset, 2016.
   + **Core Contribution:** Distills recurring implementation failures observed while teaching MIT 6.824: treating heartbeats as special, resetting election timers under the wrong conditions, truncating logs without an actual conflict, mishandling higher terms, incompletely implementing RPC checks, violating server rules, confusing log indexes with application indexes, and recovering inconsistently around snapshots.
   + **Relevance to Our Project:** Implementation and debugging checklist. It operationalizes the Raft paper's specification and identifies the edge cases most likely to invalidate a student implementation.
   + **Key Sections / Concepts to Focus On:** “Implementing Raft” and literal use of Figure 2; “The importance of details”; livelock debugging; incorrect RPC handlers; “Rules for Servers”; term confusion; persistence and snapshot/index coordination; accelerated log backtracking; application behavior above Raft; the final Q&A.
 
-* **[TiDB: A Raft-based HTAP Database.pdf](<docs/research/TiDB: A Raft-based HTAP Database.pdf>) — TiDB: A Raft-based HTAP Database**
+* **[TiDB: A Raft-based HTAP Database.pdf](docs/research/tidb-raft-htap.pdf) — TiDB: A Raft-based HTAP Database**
   + **Authors & Year:** Dongxu Huang, Qi Liu, Qiu Cui, Zhuhe Fang, Xiaoyu Ma, Fei Xu, Li Shen, Liu Tang, Yuxing Zhou, Menglong Huang, Wan Wei, Cong Liu, Jian Zhang, Jianjun Li, Xuelian Wu, Lingyu Song, Ruoxi Sun, Shuaipeng Yu, Lei Zhao, Nicholas Cameron, Liquan Pei, and Xin Tang; 2020.
   + **Core Contribution:** Presents a production HTAP architecture in which TiKV provides Raft-replicated row storage and asynchronous learner replicas transform logs into TiFlash columnar storage. Separate row and column replicas isolate transactional and analytical workloads while preserving fresh, consistent analytical data.
   + **Relevance to Our Project:** Production prior art demonstrating replicated logs as the backbone of a deterministic data system. Its learner/log-replay pipeline, resource isolation, state transformation, and empirical evaluation are architectural inspiration, while Multi-Raft and HTAP functionality remain outside this project's MVP.

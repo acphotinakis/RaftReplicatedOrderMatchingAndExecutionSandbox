@@ -5,9 +5,9 @@ agentTools:
   projectIndex: https://docs.alpaca.markets/us/llms.txt
 ---
 
-# Historical trades
+# Historical quotes
 
-The historical stock trades API provides trade data for a list of stock symbols between the specified dates.
+The historical stock quotes API provides quote data (best bid and ask) for a list of stock symbols between the specified dates.
 
 The returned results are sorted by symbol first then by trade timestamp. This means that you are likely to see only one symbol in your first response if there are enough trades for that symbol to hit the limit you requested.
 

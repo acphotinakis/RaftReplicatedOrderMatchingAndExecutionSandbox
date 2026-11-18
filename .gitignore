@@ -17,3 +17,10 @@ docs/alpaca_apis/pull_data.sh
 
 
 data/
+
+.venv
+
+# Local Codex CLI symlink bridge
+.codex/
+.agents
+.opencode

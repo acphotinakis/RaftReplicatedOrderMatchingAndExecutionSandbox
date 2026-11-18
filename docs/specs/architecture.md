@@ -12,7 +12,7 @@
 
 ## 1. Research question
 
-The project charter, [start/project.md](start/project.md), is the source of the
+The project charter, [../archive/project-charter.md](../archive/project-charter.md), is the source of the
 research question:
 
 > *Can replicated-log agreement preserve identical committed order, fill, and
@@ -35,16 +35,16 @@ stated in [experiments.md §1](experiments.md#1-research-questions-and-hypothese
 
 | Source | Role in this design | Notes |
 |---|---|---|
-| [start/project.md](start/project.md) | Research question and system concept | Authoritative for *what is asked*. Says "trades/quotes trace" and "matching". |
-| [start/rust-tech-scope.md](start/rust-tech-scope.md) | Scope, invariants, failure matrix, baselines | Same core design as the C++ scope; differs only in toolchain/adapters. |
-| [start/rust-quant-tech-stack-research.md](start/rust-quant-tech-stack-research.md) | Stack rationale, architecture sketch, scenario list | Header reads "Decision: Rust". |
+| [../archive/project-charter.md](../archive/project-charter.md) | Research question and system concept | Authoritative for *what is asked*. Says "trades/quotes trace" and "matching". |
+| [../archive/initial-scope.md](../archive/initial-scope.md) | Scope, invariants, failure matrix, baselines | Same core design as the C++ scope; differs only in toolchain/adapters. |
+| [../archive/tech-stack-research.md](../archive/tech-stack-research.md) | Stack rationale, architecture sketch, scenario list | Header reads "Decision: Rust". |
 | `docs/start/cplusplus-tech-scope.md`, `docs/start/cplusplus-quant-tech-stack-research.md` | Same, for C++23 | **Deleted from the working tree** in commit `2b99368`; readable with `git show 2b99368^:docs/start/cplusplus-tech-scope.md`. Header reads "Decision: C++23". |
 | `docs/README.md` | Research context, glossary, `Q1`–`Q6` | **Deleted** in commit `1b093e0` (C++ wording). A Rust-worded copy lives at [../README.md](../README.md). |
-| [scoping/mvp.md](scoping/mvp.md) | Delivery-oriented MVP | Proposes OHLCV bars, market orders, next-bar-open fills, no order book. Conflicts with charter/scope (`D-02`). |
-| [scoping/structure.md](scoping/structure.md) | Repository layout and starter interfaces | Single crate; matches the current skeleton. Conflicts with the workspace proposal (`D-04`). |
-| [scoping/ideas/](<scoping/ideas/Building Raft From Scratch for the Alpaca Trading Sandbox.md>), [api_combinations.md](scoping/ideas/api_combinations.md) | Exploratory notes | Timer defaults, orders-only vs full-event replication, data options. |
-| [alpaca_apis/](alpaca_apis/historical_bars_api.md) + `sample_data/` | Market-data formats | Prices appear with up to four decimals (e.g., `470.9605`), which drives `D-08`. |
-| [research/](research/) | Normative and background literature | Ongaro & Ousterhout (Raft), Ongaro dissertation, Schneider (RSM), Gjengset, Howard & Mortier, TiDB. |
+| [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md) | Delivery-oriented MVP | Proposes OHLCV bars, market orders, next-bar-open fills, no order book. Conflicts with charter/scope (`D-02`). |
+| [../archive/scoping/initial-structure.md](../archive/scoping/initial-structure.md) | Repository layout and starter interfaces | Single crate; matches the current skeleton. Conflicts with the workspace proposal (`D-04`). |
+| [../archive/scoping/ideas/](../archive/../archive/scoping/ideas/building-raft-from-scratch.md), [api_combinations.md](../archive/scoping/ideas/api_combinations.md) | Exploratory notes | Timer defaults, orders-only vs full-event replication, data options. |
+| [../market-data/](../market-data/historical-bars.md) + `sample_data/` | Market-data formats | Prices appear with up to four decimals (e.g., `470.9605`), which drives `D-08`. |
+| [research/](../research/) | Normative and background literature | Ongaro & Ousterhout (Raft), Ongaro dissertation, Schneider (RSM), Gjengset, Howard & Mortier, TiDB. |
 
 Reconciliation rules used throughout:
 
@@ -149,11 +149,11 @@ market data directly. Market data affects state only as committed
 
 | Property | MVP value | Source |
 |---|---|---|
-| Membership | Fixed `{n1, n2, n3}` from static configuration; never changes at runtime. | scope docs; [scoping/mvp.md](scoping/mvp.md) |
+| Membership | Fixed `{n1, n2, n3}` from static configuration; never changes at runtime. | scope docs; [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md) |
 | Quorum | Any 2 of 3. | Raft |
-| Topology | Three OS processes on one Linux host for the MVP; optional three hosts for later measurements. | [scoping/mvp.md](scoping/mvp.md) §2 |
+| Topology | Three OS processes on one Linux host for the MVP; optional three hosts for later measurements. | [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md) §2 |
 | Peer/client ports | Proposed `7001`–`7003` (one listener per node, or separate peer/client ports; see `D-05`). | ideas doc §2 |
-| Durable state | `runtime/node-N/` per node: hard-state file and WAL segments. | [scoping/structure.md](scoping/structure.md) |
+| Durable state | `runtime/node-N/` per node: hard-state file and WAL segments. | [../archive/scoping/initial-structure.md](../archive/scoping/initial-structure.md) |
 | Configuration | `config/cluster.toml` (node IDs, addresses, timer ranges, storage mode). Currently empty. | repository |
 
 Fault tolerance: the cluster tolerates one crashed or partitioned node. With two
@@ -357,10 +357,10 @@ Proposed mapping of components onto the existing skeleton (single crate, per
 |---|---|---|
 | Raft core | `src/raft/{node,election,replication,log,rpc}.rs` | Suitable. Keep free of Tokio/file/clock imports. |
 | Raft adapters | `src/raft/{transport,storage,timer}.rs` | These are effectful adapters inside the core's module. Recommend a separate `runtime`/`adapters` module so the purity boundary is visible. |
-| Application core | `src/execution/{command,validation}.rs` | Missing `order`, `book`, `portfolio`, `session`, `digest`, `state_machine` files that [scoping/structure.md](scoping/structure.md) proposes. |
-| Harness concerns | `src/execution/{faults,metrics}.rs` | [scoping/structure.md](scoping/structure.md) places these in `experiments/`. Inside `execution/` they blur the "no I/O in apply" rule. Recommend moving. |
+| Application core | `src/execution/{command,validation}.rs` | Missing `order`, `book`, `portfolio`, `session`, `digest`, `state_machine` files that [../archive/scoping/initial-structure.md](../archive/scoping/initial-structure.md) proposes. |
+| Harness concerns | `src/execution/{faults,metrics}.rs` | [../archive/scoping/initial-structure.md](../archive/scoping/initial-structure.md) places these in `experiments/`. Inside `execution/` they blur the "no I/O in apply" rule. Recommend moving. |
 | Trace builder / replay | `src/market/{alpaca,bar,replay}.rs`, `scripts/fetch_spy.sh` | Bars only; quotes/trades adapters absent (`D-02`). |
-| Strategy | `src/strategy/sma_crossover.rs` | 5/20 SMA per [scoping/mvp.md](scoping/mvp.md). |
+| Strategy | `src/strategy/sma_crossover.rs` | 5/20 SMA per [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md). |
 | Simulator | none | A primary deliverable per the scope docs; needs a module. |
 | Tests | `tests/raft_{election,replication,recovery}.rs`, `tests/execution_determinism.rs`, `tests/end_to_end.rs` | Empty; mapped to experiments in [experiments.md §9](experiments.md#9-mvp-tests-versus-tests-requiring-deferred-features). |
 
@@ -372,22 +372,22 @@ repository). No decision is currently *Accepted*.
 
 | ID | Decision | Conflict / gap | Consequence if left open | Recommended resolution | Status |
 |---|---|---|---|---|---|
-| **D-01** | Implementation language | Rust research says "Decision: Rust"; deleted C++ research says "Decision: C++23". No ADR ratifies either. The skeleton, [scoping/mvp.md](scoping/mvp.md), and [../README.md](../README.md) assume Rust. | Toolchain-specific evidence (sanitizers vs. Loom/Miri, CI) and adapter libraries cannot be fixed. Core design is unaffected. | Write a one-page ADR. The existing Cargo skeleton and Rust-based MVP plan lower switching cost for Rust. If C++ is chosen instead, remove the Cargo scaffold and restore the C++ documents. | **Unresolved** |
-| **D-02** | Execution model and market data | Charter: trades/quotes trace + matching. Scope: CLOB, limit orders, price-time priority. [scoping/mvp.md](scoping/mvp.md): OHLCV bars, market orders, next-bar-open fills, no partial fills, "not a full order-matching engine". | Without a CLOB, the charter's "matching" claim and price-time determinism (`RQ2`) go untested. Without a bars path, the simplest MVP data source is unusable. | Adopt a minimal one-instrument CLOB. Committed `Quote` events become external-counterparty liquidity. Bars are converted to quotes **upstream** of the log, which keeps the MVP's bar data and next-bar semantics ([execution-model.md §5.3](execution-model.md#53-external-liquidity-from-market-events)). | **Proposed** |
-| **D-03** | What enters the log | Scope: every state-changing input enters the log. [api_combinations.md](scoping/ideas/api_combinations.md) proposes an "orders-only" baseline. | Orders-only leaves market state outside consensus, so `G2` cannot be claimed. | Full-event replication for all correctness experiments. Orders-only is at most a labeled performance comparison and is not part of the MVP. | **Proposed** |
-| **D-04** | Code organization | Scope/research: multi-crate workspace (or CMake targets). [scoping/structure.md](scoping/structure.md) and the skeleton: single crate. | Purity is enforced by review rather than by the dependency graph. | Keep the single crate for the MVP. Enforce "cores import no runtime/file/clock" with a lint or CI grep. Split into crates when the simulator lands. | **Proposed** |
+| **D-01** | Implementation language | Rust research says "Decision: Rust"; deleted C++ research says "Decision: C++23". No ADR ratifies either. The skeleton, [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md), and [../README.md](../README.md) assume Rust. | Toolchain-specific evidence (sanitizers vs. Loom/Miri, CI) and adapter libraries cannot be fixed. Core design is unaffected. | Write a one-page ADR. The existing Cargo skeleton and Rust-based MVP plan lower switching cost for Rust. If C++ is chosen instead, remove the Cargo scaffold and restore the C++ documents. | **Unresolved** |
+| **D-02** | Execution model and market data | Charter: trades/quotes trace + matching. Scope: CLOB, limit orders, price-time priority. [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md): OHLCV bars, market orders, next-bar-open fills, no partial fills, "not a full order-matching engine". | Without a CLOB, the charter's "matching" claim and price-time determinism (`RQ2`) go untested. Without a bars path, the simplest MVP data source is unusable. | Adopt a minimal one-instrument CLOB. Committed `Quote` events become external-counterparty liquidity. Bars are converted to quotes **upstream** of the log, which keeps the MVP's bar data and next-bar semantics ([execution-model.md §5.3](execution-model.md#53-external-liquidity-from-market-events)). | **Proposed** |
+| **D-03** | What enters the log | Scope: every state-changing input enters the log. [api_combinations.md](../archive/scoping/ideas/api_combinations.md) proposes an "orders-only" baseline. | Orders-only leaves market state outside consensus, so `G2` cannot be claimed. | Full-event replication for all correctness experiments. Orders-only is at most a labeled performance comparison and is not part of the MVP. | **Proposed** |
+| **D-04** | Code organization | Scope/research: multi-crate workspace (or CMake targets). [../archive/scoping/initial-structure.md](../archive/scoping/initial-structure.md) and the skeleton: single crate. | Purity is enforced by review rather than by the dependency graph. | Keep the single crate for the MVP. Enforce "cores import no runtime/file/clock" with a lint or CI grep. Split into crates when the simulator lands. | **Proposed** |
 | **D-05** | Wire format and transport | Scope: Tonic + Prost (Rust) or Protobuf over framed TCP (C++). Ideas doc: serde JSON/bincode. Structure doc: serde derives. | Affects only adapters. The log payload is canonical bytes regardless ([execution-model.md §9](execution-model.md#9-canonical-state-encoding-and-digests)). | Carry log payloads as opaque canonical bytes inside any envelope. Pick the transport with the least adapter code. Never hash or persist transport-encoded bytes as state. | **Unresolved** |
 | **D-06** | Persistence technology and layout | Scope: project-owned WAL. Ideas doc: "SQLite or file-based WAL". Layout of hard state vs. entries is unspecified. | SQLite would hide the durability semantics the project studies. | Project-owned WAL for entries and truncation. Separate hard-state file replaced atomically ([raft-design.md §10](raft-design.md#10-storage-format-and-crash-recovery)). | **Proposed** |
-| **D-07** | Digest and checksum algorithms | Scope: CRC32C for WAL records. [scoping/mvp.md](scoping/mvp.md) and structure: SHA-256 state hash. | None if roles stay distinct. | CRC32C per WAL record (corruption detection). SHA-256 over canonical encodings (state comparison). | **Proposed** |
-| **D-08** | Price and cash units | Scope: "integer ticks and lots", unit unspecified. Alpaca samples have 4-decimal prices. [scoping/mvp.md](scoping/mvp.md) uses `cash_cents`. | Cents cannot represent `470.9605` exactly, forcing rounding inside the trace builder. | 1 price tick = 1 cash unit = 0.0001 USD. 1 lot = 1 share. Recorded in `Genesis`. Reject trace values not exactly representable. | **Proposed** |
+| **D-07** | Digest and checksum algorithms | Scope: CRC32C for WAL records. [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md) and structure: SHA-256 state hash. | None if roles stay distinct. | CRC32C per WAL record (corruption detection). SHA-256 over canonical encodings (state comparison). | **Proposed** |
+| **D-08** | Price and cash units | Scope: "integer ticks and lots", unit unspecified. Alpaca samples have 4-decimal prices. [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md) uses `cash_cents`. | Cents cannot represent `470.9605` exactly, forcing rounding inside the trace builder. | 1 price tick = 1 cash unit = 0.0001 USD. 1 lot = 1 share. Recorded in `Genesis`. Reject trace values not exactly representable. | **Proposed** |
 | **D-09** | Client identity and sessions | Not specified. Ongaro's dissertation (§6.3) uses explicit client registration and session expiry. | Unbounded or ambiguous session tables; a crashed client may reuse keys. | MVP: client IDs are pre-assigned in `Genesis`; one outstanding request per client; no expiry. Registration and expiry are deferred. | **Proposed** |
 | **D-10** | Per-client pipelining | One-outstanding-request clients (`D-09`) conflict with open-loop load. | Open-loop generators need many client IDs or queue at the client. | Use a pool of client IDs sized for the target rate, and measure latency from the *intended* send time ([experiments.md §7.3](experiments.md#73-open-loop-load-generation)). Windowed sessions are deferred. | **Proposed** |
-| **D-11** | Order types | Scope: limit orders; cancellation after stable submission. [scoping/mvp.md](scoping/mvp.md): market orders. | Market orders without a book are the bar-fill model in `D-02`. | MVP: GTC limit orders only. A marketable limit emulates a market order. IOC and `CancelOrder` are deferred. | **Proposed** |
-| **D-12** | Initial state | [scoping/mvp.md](scoping/mvp.md): $100,000 cash, implicit. | If each node reads initial balances from local config, misconfiguration diverges state outside the log. | Initial state is set only by a committed `Genesis` command. The $100,000 default lives in the replay driver's config. | **Proposed** |
+| **D-11** | Order types | Scope: limit orders; cancellation after stable submission. [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md): market orders. | Market orders without a book are the bar-fill model in `D-02`. | MVP: GTC limit orders only. A marketable limit emulates a market order. IOC and `CancelOrder` are deferred. | **Proposed** |
+| **D-12** | Initial state | [../archive/scoping/mvp-bars-only.md](../archive/scoping/mvp-bars-only.md): $100,000 cash, implicit. | If each node reads initial balances from local config, misconfiguration diverges state outside the log. | Initial state is set only by a committed `Genesis` command. The $100,000 default lives in the replay driver's config. | **Proposed** |
 | **D-13** | Leader no-op entry | Not in any project document. Standard in Ongaro's dissertation §6.4. | Without it, a new leader cannot commit earlier-term entries (or resolve pending retries) until new client traffic arrives. After a full-cluster restart, `commit_index` stays 0 until then. | Leader appends a `Noop` entry on election (MVP). | **Proposed** |
 | **D-14** | Fault matrix contents | Scope list includes "stale-term messages"; research list includes "repeated elections then stability" instead. Both list snapshot installation. | Two subtly different acceptance sets. | Use the union ([experiments.md §5](experiments.md#5-fault-matrix)). Snapshot scenario is deferred. | **Proposed** |
 | **D-15** | Durability primitive on development hosts | Not addressed. On macOS, `fsync` does not force the drive cache; `F_FULLFSYNC` does. | Crash-durability claims made from macOS runs would be unsupported. | Linux is the reference platform for durability and performance evidence. The macOS adapter uses `F_FULLFSYNC`, or its runs are labeled non-durable. | **Proposed** |
-| **D-16** | CLI surface | [scoping/structure.md](scoping/structure.md): `node`, `fetch`, `replay`, `validate`. Current uncommitted CLI: `list`, `fetch`, `validate <spec.yaml>`, `compile`, `verify-compiler`. | Scripts and experiment docs cannot reference stable commands. | Adopt the structure-doc command set plus `simulate` and `check`. Treat the current handler as unrelated work in progress. | **Unresolved** |
+| **D-16** | CLI surface | [../archive/scoping/initial-structure.md](../archive/scoping/initial-structure.md): `node`, `fetch`, `replay`, `validate`. Current uncommitted CLI: `list`, `fetch`, `validate <spec.yaml>`, `compile`, `verify-compiler`. | Scripts and experiment docs cannot reference stable commands. | Adopt the structure-doc command set plus `simulate` and `check`. Treat the current handler as unrelated work in progress. | **Unresolved** |
 
 ## 13. Stale references and repository hygiene
 
@@ -396,17 +396,17 @@ files outside this task.
 
 - [../README.md](../README.md) links `docs/project.md`,
   `docs/quant-tech-stack-research.md`, and `docs/technology-scope.md`, which do
-  not exist. The current paths are [start/project.md](start/project.md),
-  [start/rust-quant-tech-stack-research.md](start/rust-quant-tech-stack-research.md),
-  and [start/rust-tech-scope.md](start/rust-tech-scope.md).
+  not exist. The current paths are [../archive/project-charter.md](../archive/project-charter.md),
+  [../archive/tech-stack-research.md](../archive/tech-stack-research.md),
+  and [../archive/initial-scope.md](../archive/initial-scope.md).
 - The C++ scope/research documents and `docs/README.md` exist only in git
   history ([§2](#2-sources-and-how-they-were-reconciled)).
-- [research/markdown/](research/markdown/) contains
+- [research/markdown/](../research/markdown/) contains
   `Scoping Document_ Runtime Execution & Classical Co-Processor Layer.md`, which
   describes an unrelated quantum-benchmarking project ("sqbm").
 - The Raft paper (`In Search of an Understandable Consensus Algorithm.pdf`) has
   no markdown conversion, unlike the other papers.
-- [scoping/structure.md](scoping/structure.md) proposes `src/execution/{order,fill,portfolio,state_machine}.rs`
+- [../archive/scoping/initial-structure.md](../archive/scoping/initial-structure.md) proposes `src/execution/{order,fill,portfolio,state_machine}.rs`
   and `src/experiments/`. The skeleton instead has
   `src/execution/{faults,metrics,validation}.rs` and no `experiments/` module.
 - Commit `97105d8` is titled "adding .env with alpaca api secrets", but it only

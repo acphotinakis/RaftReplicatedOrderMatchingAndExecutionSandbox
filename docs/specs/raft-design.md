@@ -4,9 +4,9 @@
 > **Status: proposed design. Not implemented.** This specifies the consensus
 > core that [architecture.md](architecture.md) places behind the `RaftCore`
 > interface. It follows Figure 2 and §5 of Ongaro & Ousterhout,
-> [*In Search of an Understandable Consensus Algorithm*](<research/In Search of an Understandable Consensus Algorithm.pdf>),
+> [*In Search of an Understandable Consensus Algorithm*](../research/ongaro2014-raft.pdf),
 > and the client and persistence guidance in Ongaro's
-> [dissertation](<research/CONSENSUS: BRIDGING THEORY AND PRACTICE.pdf>) (Ch. 3, 6, 10),
+> [dissertation](../research/ongaro2014-thesis.pdf) (Ch. 3, 6, 10),
 > restricted as listed in [§13](#13-mvp-versus-deferred-features). Lifecycle
 > terms (*written*, *synchronized*, *replicated*, *committed*, *applied*,
 > *acknowledged*) and guarantees `G1`–`G5` are defined in
@@ -35,7 +35,7 @@ node driver executes its effects in the order fixed by
 | Batch bound | At most `max_entries_per_append` entries per `AppendEntries` (proposed 64). |
 
 Timer defaults come from the ideas note
-([§3.B](<scoping/ideas/Building Raft From Scratch for the Alpaca Trading Sandbox.md>)),
+([§3.B](../archive/../archive/scoping/ideas/building-raft-from-scratch.md)),
 which treats them as test parameters. They affect liveness only
 ([§12](#12-liveness-assumptions)).
 
@@ -115,7 +115,7 @@ after applying the term rule ([§8.1](#81-term-rule-all-nodes-all-messages)).
 | `AppendEntriesResponse` | `term`, `success`, `match_index` (on success: `prev_log_index + len(entries)`), `last_log_index` (responder's, used as a backtracking hint on failure) |
 
 `match_index` and `last_log_index` extend the starter definitions in
-[scoping/structure.md](scoping/structure.md) §3. Without them, the leader cannot
+[../archive/scoping/initial-structure.md](../archive/scoping/initial-structure.md) §3. Without them, the leader cannot
 update `match_index` correctly when responses are duplicated or reordered.
 Heartbeats are `AppendEntries` with no entries and undergo the same consistency
 checks.
@@ -481,7 +481,7 @@ be atomic with respect to the log prefix it replaces.
 ## 14. Implementation pitfalls checklist
 
 Derived from Gjengset's
-[*Students' Guide to Raft*](<research/Students' Guide to Raft : Jon Gjengset.pdf>).
+[*Students' Guide to Raft*](../research/gjengset2016-raft-guide.pdf).
 Each item maps to a test in [experiments.md §5](experiments.md#5-fault-matrix).
 
 - [ ] Heartbeats run the full consistency check (§8.7, steps 3–6).
