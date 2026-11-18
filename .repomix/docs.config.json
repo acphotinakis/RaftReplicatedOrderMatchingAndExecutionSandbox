@@ -4,9 +4,10 @@
         "filePath": "repomix_build/repomix-docs.xml",
         "style": "xml",
         "removeComments": false,
-        "removeEmptyLines": true,
+        "removeEmptyLines": false,
         "topFilesLength": 10,
-        "showLineNumbers": false
+        "showLineNumbers": true,
+        "parsableStyle": true
     },
     "include": [
         "docs/**/*.md",
@@ -20,8 +21,6 @@
         "useDefaultPatterns": true,
         "customPatterns": [
             "docs/research/**/*.{md,tex,txt,pdf}",
-            "docs/archive",
-            "docs/milestones/reviews/archive",
             "repomix_build/**",
             "**/target/**",
             "**/build/**",
@@ -34,7 +33,9 @@
             "**/.venv/**",
             "**/.git/**",
             "**/.DS_Store",
-            "tree.md"
+            "tree.md",
+            "docs/archive/**",
+            "docs/milestones/reviews/archive/**"
         ]
     },
     "security": {

@@ -4,9 +4,10 @@
         "filePath": "repomix_build/repomix-market-data.xml",
         "style": "xml",
         "removeComments": false,
-        "removeEmptyLines": true,
+        "removeEmptyLines": false,
         "topFilesLength": 10,
-        "showLineNumbers": false
+        "showLineNumbers": true,
+        "parsableStyle": true
     },
     "include": [
         "docs/market-data/**/*.md",
@@ -29,7 +30,9 @@
             "**/.venv/**",
             "**/.git/**",
             "**/.DS_Store",
-            "tree.md"
+            "tree.md",
+            "docs/archive/**",
+            "docs/milestones/reviews/archive/**"
         ]
     },
     "security": {

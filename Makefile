@@ -1,201 +1,83 @@
-# ==============================================================================
-# Makefile - Raft Sandbox Repomix Context Automation
-# Pack repository context into structured, AI-friendly XML/Markdown outputs.
-# ==============================================================================
+# Repomix upload bundles. File selection and defaults live in .repomix/.
+SHELL := /bin/bash
+REPOMIX ?= npx repomix
+CONFIG_DIR := .repomix
+BUILD_DIR := repomix_build
 
-SHELL           := /bin/bash
-REPOMIX         := npx repomix
-PROJECT_ROOT    := .
-DOCS_DIR        := docs
-CONFIG_FILE     := repomix.config.json
+.DEFAULT_GOAL := help
+.PHONY: help pack pack-all pack-copy pack-skeleton pack-diffs pack-rust \
+        pack-docs pack-market-data pack-scripts pack-agents \
+        pack-tests pack-research pack-all-targets tree-tokens clean
 
-CONFIG_DIR      := .repomix
-BUILD_DIR       := repomix_build
+# Both formats use the same profile; CLI flags only select output format/path.
+# The third argument is reserved for Markdown-only options such as --copy.
+define pack_pair
+@mkdir -p $(BUILD_DIR)
+$(REPOMIX) --config $(CONFIG_DIR)/$(1).config.json --style xml --parsable-style --output-show-line-numbers --output $(BUILD_DIR)/$(2).xml
+$(REPOMIX) --config $(CONFIG_DIR)/$(1).config.json --style markdown --parsable-style --output-show-line-numbers --output $(BUILD_DIR)/$(2).md $(3)
+endef
 
-# Default ignores to prevent artifact and binary data blowup across targets
-COMMON_IGNORES  := "repomix_build/**,target/**,build/**,results/**,data/parquet/**,data/raw/**,runtime/**,**/*.pyc,**/__pycache__/**,Cargo.lock,tree.md"
-
-# Default outputs
-OUT_DEFAULT     := repomix-output.xml
-OUT_ALL         := repomix-all.md
-OUT_SKELETON    := repomix-skeleton.xml
-OUT_DIFFS       := repomix-diffs.xml
-OUT_DOCS        := repomix-docs.xml
-OUT_RUST        := repomix-rust.xml
-OUT_MARKET      := repomix-market-data.xml
-OUT_SCRIPTS     := repomix-scripts.xml
-OUT_AGENTS      := repomix-agents.xml
-
-.PHONY: help pack pack-all pack-copy pack-skeleton pack-diffs \
-        pack-docs pack-rust pack-market-data pack-scripts pack-agents \
-        tree-tokens clean pack-all-targets
-
-# Default target
-.DEFAULT_GOAL   := help
-
-## help: Display this help message
+## help: Show available packing targets
 help:
 	@echo "Usage: make [target]"
-	@echo ""
-	@echo "Available Targets:"
-	@grep -E '^## [a-zA-Z0-9_-]+:.*?$$' $(MAKEFILE_LIST) | \
-		awk 'BEGIN {FS = "## |: "}; {printf "  \033[36m%-22s\033[0m %s\n", $$2, $$3}'
-	@echo ""
+	@grep -E '^## [a-zA-Z0-9_-]+:.*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = "## |: "}; {printf "  %-22s %s\n", $$2, $$3}'
 
-# ==============================================================================
-# Core Packing Targets
-# ==============================================================================
-
-## pack: Pack root workspace using repomix.config.json
+## pack: Generate workspace XML and Markdown
 pack:
-	@echo "==> Packing workspace with $(CONFIG_FILE)..."
-	$(REPOMIX)
+	$(call pack_pair,workspace,repomix-workspace)
 
-## pack-copy: Pack workspace and copy output directly to macOS clipboard
+## pack-all: Alias for the workspace pair (archives excluded)
+pack-all: pack
+
+## pack-copy: Generate workspace pair and copy Markdown to clipboard
 pack-copy:
-	@echo "==> Packing workspace and copying to clipboard..."
-	$(REPOMIX) --copy
+	$(call pack_pair,workspace,repomix-workspace,--copy)
 
-## pack-all: Pack entire repository in Markdown format
-pack-all:
-	@echo "==> Packing entire repository into markdown..."
-	$(REPOMIX) $(PROJECT_ROOT) \
-		--style markdown \
-		--ignore $(COMMON_IGNORES) \
-		--output $(OUT_ALL)
-
-# ==============================================================================
-# Specialized Subsystem Targets
-# ==============================================================================
-
-## pack-skeleton: Extract code skeletons (signatures, structs, traits) using Tree-sitter
+## pack-skeleton: Generate compressed overview pair; not a full-source review
 pack-skeleton:
-	@echo "==> Generating compressed code skeleton..."
-	$(REPOMIX) $(PROJECT_ROOT) \
-		--compress \
-		--remove-comments \
-		--remove-empty-lines \
-		--ignore $(COMMON_IGNORES) \
-		--output $(OUT_SKELETON)
+	$(call pack_pair,skeleton,repomix-skeleton)
 
-## pack-diffs: Pack repository including working tree and staged git diffs
+## pack-diffs: Generate pair including staged and working-tree changes
 pack-diffs:
-	@echo "==> Packing repository with active git diffs..."
-	$(REPOMIX) $(PROJECT_ROOT) \
-		--include-diffs \
-		--line-numbers \
-		--ignore $(COMMON_IGNORES) \
-		--output $(OUT_DIFFS)
+	$(call pack_pair,diffs,repomix-diffs)
 
-## pack-rust: Pack only Rust code, tests, and configuration
+## pack-rust: Generate Rust source, tests and configuration pair
 pack-rust:
-	@echo "==> Packing Rust codebase..."
-	$(REPOMIX) $(PROJECT_ROOT) \
-		--include "src/**/*.rs,tests/**/*.rs,config/**/*.toml,Cargo.toml" \
-		--line-numbers \
-		--remove-empty-lines \
-		--ignore $(COMMON_IGNORES) \
-		--output $(OUT_RUST)
+	$(call pack_pair,rust,repomix-rust)
 
-## pack-docs: Pack architecture docs, specifications, and project guides
+## pack-docs: Generate documentation pair without historical archives
 pack-docs:
-	@echo "==> Packing documentation and specifications..."
-	$(REPOMIX) $(PROJECT_ROOT) \
-		--include "$(DOCS_DIR)/**/*.md,README.md,SUMMARY.md,AGENTS.md" \
-		--ignore $(COMMON_IGNORES) \
-		--output $(OUT_DOCS)
+	$(call pack_pair,docs,repomix-docs)
 
-## pack-market-data: Pack market data ingestion, schemas, and config
+## pack-market-data: Generate market-data subsystem pair
 pack-market-data:
-	@echo "==> Packing market data subsystem..."
-	$(REPOMIX) $(PROJECT_ROOT) \
-		--include "docs/market-data/**/*.md,config/market.toml,src/market/**/*.rs" \
-		--line-numbers \
-		--remove-empty-lines \
-		--ignore $(COMMON_IGNORES) \
-		--output $(OUT_MARKET)
+	$(call pack_pair,market-data,repomix-market-data)
 
-## pack-scripts: Pack operational and orchestration shell scripts
+## pack-scripts: Generate operational scripts pair
 pack-scripts:
-	@echo "==> Packing cluster and experiment scripts..."
-	$(REPOMIX) $(PROJECT_ROOT) \
-		--include "scripts/**/*.{sh,py}" \
-		--line-numbers \
-		--ignore $(COMMON_IGNORES) \
-		--output $(OUT_SCRIPTS)
+	$(call pack_pair,scripts,repomix-scripts)
 
-## pack-agents: Pack AI agent roles, skills, and coordination instructions
+## pack-agents: Generate agent definitions pair
 pack-agents:
-	@echo "==> Packing agent and skill definitions..."
-	$(REPOMIX) $(PROJECT_ROOT) \
-		--include "AGENTS.md,.agents/**/*.{md,toml,json,sh,py},.opencode/**/*.{md,toml,json,jsonc,sh,py}" \
-		--ignore $(COMMON_IGNORES) \
-		--output $(OUT_AGENTS)
+	$(call pack_pair,agents,repomix-agents)
 
-## pack-all-targets: Build all subsystem contexts (both XML and Markdown) into repomix_build/
-pack-all-targets:
-	@mkdir -p $(BUILD_DIR)
+## pack-tests: Generate integration-test pair
+pack-tests:
+	$(call pack_pair,tests,repomix-tests)
 
-	@echo "==> Building Rust context (XML & MD)..."
-	$(REPOMIX) --config $(CONFIG_DIR)/rust.config.json
-	$(REPOMIX) --config $(CONFIG_DIR)/rust.config.json \
-		--style markdown \
-		--output $(BUILD_DIR)/repomix-rust.md
+## pack-research: Generate research profile pair
+pack-research:
+	$(call pack_pair,research,repomix-research)
 
-	@echo "==> Building Documentation context (XML & MD)..."
-	$(REPOMIX) --config $(CONFIG_DIR)/docs.config.json
-	$(REPOMIX) --config $(CONFIG_DIR)/docs.config.json \
-		--style markdown \
-		--output $(BUILD_DIR)/repomix-docs.md
+## pack-all-targets: Generate XML and Markdown for all subsystem profiles
+pack-all-targets: pack-rust pack-docs pack-market-data pack-scripts pack-agents pack-tests pack-research
 
-	@echo "==> Building Agents context (XML & MD)..."
-	$(REPOMIX) --config $(CONFIG_DIR)/agents.config.json
-	$(REPOMIX) --config $(CONFIG_DIR)/agents.config.json \
-		--style markdown \
-		--output $(BUILD_DIR)/repomix-agents.md
-
-	@echo "==> Building Market Data context (XML & MD)..."
-	$(REPOMIX) --config $(CONFIG_DIR)/market-data.config.json
-	$(REPOMIX) --config $(CONFIG_DIR)/market-data.config.json \
-		--style markdown \
-		--output $(BUILD_DIR)/repomix-market-data.md
-
-	@echo "==> Building Tests context (XML & MD)..."
-	$(REPOMIX) --config $(CONFIG_DIR)/tests.config.json
-	$(REPOMIX) --config $(CONFIG_DIR)/tests.config.json \
-		--style markdown \
-		--output $(BUILD_DIR)/repomix-tests.md
-
-	@echo "==> Building Scripts context (XML & MD)..."
-	$(REPOMIX) --config $(CONFIG_DIR)/scripts.config.json
-	$(REPOMIX) --config $(CONFIG_DIR)/scripts.config.json \
-		--style markdown \
-		--output $(BUILD_DIR)/repomix-scripts.md
-
-	@echo "==> Building Research context (XML & MD)..."
-	$(REPOMIX) --config $(CONFIG_DIR)/research.config.json
-	$(REPOMIX) --config $(CONFIG_DIR)/research.config.json \
-		--style markdown \
-		--output $(BUILD_DIR)/repomix-research.md
-
-	@echo "==> All XML and Markdown outputs successfully generated in $(BUILD_DIR)/"
-
-# ==============================================================================
-# Token Analysis & Quality Gates
-# ==============================================================================
-
-## tree-tokens: Display hierarchical token breakdown across repository files
+## tree-tokens: Analyze workspace token distribution using its config
 tree-tokens:
-	@echo "==> Analyzing token distribution..."
-	$(REPOMIX) $(PROJECT_ROOT) --token-count-tree --ignore $(COMMON_IGNORES)
+	@mkdir -p $(BUILD_DIR)
+	$(REPOMIX) --config $(CONFIG_DIR)/workspace.config.json --token-count-tree
 
-# ==============================================================================
-# Cleanup
-# ==============================================================================
-
-## clean: Remove all generated repomix output artifacts and build directory
+## clean: Remove generated Repomix output files
 clean:
-	@echo "==> Cleaning generated Repomix bundles..."
 	rm -f repomix-output.xml repomix-*.xml repomix-*.md repomix-*.json
 	rm -rf $(BUILD_DIR)
-	@echo "Clean completed."

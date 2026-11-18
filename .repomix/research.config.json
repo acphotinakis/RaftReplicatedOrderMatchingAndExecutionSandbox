@@ -4,9 +4,10 @@
         "filePath": "repomix_build/repomix-research.xml",
         "style": "xml",
         "removeComments": false,
-        "removeEmptyLines": true,
+        "removeEmptyLines": false,
         "topFilesLength": 10,
-        "showLineNumbers": false
+        "showLineNumbers": true,
+        "parsableStyle": true
     },
     "include": [
         "docs/research/**/*.{md,tex,txt,pdf}"
@@ -27,7 +28,9 @@
             "**/.venv/**",
             "**/.git/**",
             "**/.DS_Store",
-            "tree.md"
+            "tree.md",
+            "docs/archive/**",
+            "docs/milestones/reviews/archive/**"
         ]
     },
     "security": {

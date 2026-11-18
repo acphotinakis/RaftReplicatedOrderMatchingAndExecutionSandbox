@@ -1,25 +1,30 @@
 {
-    "$schema": "https://repomix.com/schemas/latest/schema.json",
+    "$schema": "https://repomix.com/schemas/repomix.config.json",
     "output": {
-        "filePath": "repomix_build/alt-repomix-rust.xml",
+        "filePath": "repomix_build/repomix-workspace.xml",
         "style": "xml",
         "removeComments": false,
-        "removeEmptyLines": true,
+        "removeEmptyLines": false,
         "topFilesLength": 10,
-        "showLineNumbers": false
+        "showLineNumbers": true,
+        "parsableStyle": true
     },
     "include": [
-        "Cargo.toml",
-        "rustfmt.toml",
         "src/**/*.rs",
         "tests/**/*.rs",
-        "config/**/*.toml"
+        "scripts/**/*.{sh,py}",
+        "config/**/*.toml",
+        "docs/**/*.md",
+        "Cargo.toml",
+        "README.md",
+        "SUMMARY.md",
+        "AGENTS.md",
+        "Makefile"
     ],
     "ignore": {
-        "useGitignore": false,
-        "useDefaultPatterns": false,
+        "useGitignore": true,
+        "useDefaultPatterns": true,
         "customPatterns": [
-            "Cargo.lock",
             "repomix_build/**",
             "**/target/**",
             "**/build/**",
@@ -32,7 +37,10 @@
             "**/.venv/**",
             "**/.git/**",
             "**/.DS_Store",
-            "tree.md"
+            "tree.md",
+            "Cargo.lock",
+            "docs/archive/**",
+            "docs/milestones/reviews/archive/**"
         ]
     },
     "security": {
