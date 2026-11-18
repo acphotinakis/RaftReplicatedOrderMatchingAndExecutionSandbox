@@ -1,16 +1,16 @@
 {
-    "$schema": "https://repomix.com/schemas/repomix.config.json",
+    "$schema": "https://repomix.com/schemas/latest/schema.json",
     "output": {
         "filePath": "repomix_build/repomix-rust.xml",
         "style": "xml",
         "removeComments": false,
         "removeEmptyLines": true,
         "topFilesLength": 10,
-        "showLineNumbers": false
+        "showLineNumbers": false,
+        "parsableStyle": true,
     },
     "include": [
         "Cargo.toml",
-        "Cargo.lock",
         "rustfmt.toml",
         "src/**/*.rs",
         "tests/**/*.rs",
@@ -20,6 +20,7 @@
         "useGitignore": false,
         "useDefaultPatterns": false,
         "customPatterns": [
+            "Cargo.lock",
             "repomix_build/**",
             "**/target/**",
             "**/build/**",

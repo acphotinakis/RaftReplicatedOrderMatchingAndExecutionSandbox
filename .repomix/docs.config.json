@@ -1,5 +1,5 @@
 {
-    "$schema": "https://repomix.com/schemas/repomix.config.json",
+    "$schema": "https://repomix.com/schemas/latest/schema.json",
     "output": {
         "filePath": "repomix_build/repomix-docs.xml",
         "style": "xml",
@@ -19,6 +19,9 @@
         "useGitignore": false,
         "useDefaultPatterns": true,
         "customPatterns": [
+            "docs/research/**/*.{md,tex,txt,pdf}",
+            "docs/archive",
+            "docs/milestones/reviews/archive",
             "repomix_build/**",
             "**/target/**",
             "**/build/**",

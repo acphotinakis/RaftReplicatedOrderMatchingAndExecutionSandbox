@@ -1,0 +1,41 @@
+{
+    "$schema": "https://repomix.com/schemas/latest/schema.json",
+    "output": {
+        "filePath": "repomix_build/alt-repomix-rust.xml",
+        "style": "xml",
+        "removeComments": false,
+        "removeEmptyLines": true,
+        "topFilesLength": 10,
+        "showLineNumbers": false
+    },
+    "include": [
+        "Cargo.toml",
+        "rustfmt.toml",
+        "src/**/*.rs",
+        "tests/**/*.rs",
+        "config/**/*.toml"
+    ],
+    "ignore": {
+        "useGitignore": false,
+        "useDefaultPatterns": false,
+        "customPatterns": [
+            "Cargo.lock",
+            "repomix_build/**",
+            "**/target/**",
+            "**/build/**",
+            "**/results/**",
+            "data/parquet/**",
+            "data/raw/**",
+            "runtime/**",
+            "**/__pycache__/**",
+            "**/*.pyc",
+            "**/.venv/**",
+            "**/.git/**",
+            "**/.DS_Store",
+            "tree.md"
+        ]
+    },
+    "security": {
+        "enableSecurityCheck": true
+    }
+}
