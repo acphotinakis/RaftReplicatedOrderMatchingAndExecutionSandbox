@@ -7,7 +7,9 @@
         "removeEmptyLines": false,
         "topFilesLength": 10,
         "showLineNumbers": true,
-        "parsableStyle": true
+        "parsableStyle": true,
+        "directoryStructure": false,
+        "splitOutput": 100000
     },
     "include": [
         "Cargo.toml",
