@@ -14,6 +14,7 @@ from urllib.request import Request, urlopen
 from test_controller import FakeBackend, Fixture, stream_response
 
 from scripts.raft_controller import ControllerError
+from scripts.raft_controller.metrics import read_metrics
 from scripts.raft_controller.status import serve
 from scripts.raft_controller.unsloth import Gateway, Unsloth
 
@@ -62,11 +63,20 @@ class TransportTests(Fixture):
     def test_gateway_auth_streaming_and_admission_errors(self):
         class Backend(FakeBackend):
             def open(self, path, payload):
-                return stream_response({"role": "assistant", "content": "fixture"})
+                self.payload = payload
+                response = stream_response({"role": "assistant", "content": "fixture"})
+                raw = response.read().replace(
+                    b"data: [DONE]",
+                    b'data: {"usage":{"completion_tokens":80},"timings":{"predicted_per_second":20,"prompt_per_second":200}}\n\ndata: [DONE]',
+                )
+                response.seek(0)
+                response.write(raw)
+                response.seek(0)
+                return response
 
         gateway = Gateway(Backend(), self.config["model"], self.state.directory)
         with gateway.serve() as url:
-            body = json.dumps({"messages": []}).encode()
+            body = json.dumps({"messages": [], "stream": True}).encode()
             with self.assertRaises(HTTPError) as caught:
                 urlopen(Request(url + "/chat/completions", data=body), timeout=5)
             self.assertEqual(caught.exception.code, 403)
@@ -79,6 +89,12 @@ class TransportTests(Fixture):
             with urlopen(request, timeout=5) as response:
                 self.assertIn(b"fixture", response.read())
             self.assertEqual(gateway.input_tokens, 100)
+            self.assertTrue(gateway.backend.payload["stream_options"]["include_usage"])
+            metrics = read_metrics(self.state.directory)
+            self.assertEqual(metrics["output_tokens"], 80)
+            self.assertEqual(metrics["generation_tps"], 20)
+            self.assertEqual(metrics["prefill_tps"], 200)
+            self.assertEqual(metrics["status"], "complete")
             invalid = Request(
                 url + "/chat/completions",
                 data=b"null",

@@ -177,6 +177,22 @@ status. Prompts, transcripts and model credentials are not served. Task handoffs
 are local workflow data and can include code excerpts. This dashboard is intended
 for a trusted local workstation, not public hosting.
 
+The inference cards show server decode and prefill tokens/second when the backend
+reports timings, output tokens, cached input tokens, time to first streamed output,
+and request duration. Request output throughput divides reported output tokens by
+elapsed request time, including prompt processing and network overhead; it differs
+from server decode speed. Reasoning tokens are not added to completion tokens a
+second time. Missing measurements appear as a dash, never an estimated token count
+derived from characters or stream chunks. Usage is often available only when a
+request finishes. Live samples are persisted at most once per second, with final
+per-request receipts under each session's `metrics/` directory.
+
+After updating the controller, restart only the dashboard with Ctrl-C and the same
+dashboard command above, then refresh the page. Older sessions can show labelled
+throughput from their last completed OpenCode step, including harness overhead.
+New gateway measurements require requests from the updated controller; restart and
+resume the campaign at a convenient stopping point to collect those measurements.
+
 ```bash
 python3 -m scripts.raft_controller --repo /private/tmp/raft-campaign stop --after-phase
 python3 -m scripts.raft_controller --repo /private/tmp/raft-campaign clear-stop

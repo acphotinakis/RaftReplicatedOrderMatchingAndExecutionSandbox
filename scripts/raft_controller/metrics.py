@@ -106,7 +106,9 @@ class RequestMetrics:
             if number(timings.get("predicted_per_second")) is None:
                 milliseconds = number(timings.get("predicted_ms"))
                 if predicted is not None and milliseconds and milliseconds > 0:
-                    self.values["generation_tps"] = throughput(predicted, milliseconds / 1000)
+                    self.values["generation_tps"] = throughput(
+                        predicted, milliseconds / 1000
+                    )
             cache = token_count(timings.get("cache_n"))
             if cache is not None:
                 self.values["cached_tokens"] = cache
@@ -272,6 +274,8 @@ def read_metrics(directory: Path) -> dict[str, Any] | None:
     path = directory / "metrics.json"
     if path.is_file():
         value = json.loads(path.read_text())
+        if not isinstance(value, dict):
+            return legacy_metrics(directory)
         # SDK counts are a fallback only, never a replacement for backend usage.
         completion = directory / "completion.json"
         if (

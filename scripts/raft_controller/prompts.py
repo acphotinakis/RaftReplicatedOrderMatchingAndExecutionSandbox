@@ -160,7 +160,7 @@ def prepare(
 
 def result_from_text(text: str) -> dict[str, Any]:
     """Decode the final explicit result object, rejecting incomplete output."""
-    markers = list(re.finditer(r"\bRAFT_RESULT\b\s*", text))
+    markers = list(re.finditer(r"(?:<RAFT_RESULT>|(?<![</])\bRAFT_RESULT\b)\s*", text))
     if not markers:
         raise ControllerError("Agent omitted its RAFT_RESULT JSON object")
     try:

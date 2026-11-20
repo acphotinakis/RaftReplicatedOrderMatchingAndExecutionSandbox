@@ -42,6 +42,9 @@ class DispatchTests(Fixture):
                     + "\n```"
                 )
                 self.assertEqual(result_from_text(text), value)
+        with self.subTest(wrapper="xml"):
+            xml_text = "<RAFT_RESULT>\n" + json.dumps(value, indent=2) + "\n</RAFT_RESULT>"
+            self.assertEqual(result_from_text(xml_text), value)
         # Formatting tolerance must not turn malformed/missing final results into success.
         for text in (
             "RAFT_RESULT_BAD " + json.dumps(value),
