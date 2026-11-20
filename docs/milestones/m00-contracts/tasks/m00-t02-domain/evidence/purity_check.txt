@@ -1,0 +1,2 @@
+# purity grep: tokio|std::net|std::fs|SystemTime|Utc::now|f32|f64 in src/raft src/execution
+# exit 1 = none found (PASS)

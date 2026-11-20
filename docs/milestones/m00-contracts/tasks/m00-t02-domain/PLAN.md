@@ -29,10 +29,10 @@ Required contracts fixtures: golden bytes (not only self-roundtrip), unknown ver
 
 ## Dependency-ordered atomic checklist
 
-* [ ] Confirm predecessor evidence and relevant contract. Condition: execution-model.md §2–4, §9 assumptions and required decisions recorded.
-* [ ] Implement define shared command and outcome contracts in scoped deliverables. Condition: Newtypes reject invalid tick/lot bounds; versioned envelope round-trips canonically; same key with different payload has a defined outcome.
-* [ ] Add substantive adverse fixtures to contracts. Condition: nonzero listed cases and assertions that detect the named regressions.
-* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [x] Confirm predecessor evidence and relevant contract. Condition: execution-model.md §2–4, §9 assumptions and required decisions recorded.
+* [x] Implement define shared command and outcome contracts in scoped deliverables. Condition: Newtypes reject invalid tick/lot bounds; versioned envelope round-trips canonically; same key with different payload has a defined outcome.
+* [x] Add substantive adverse fixtures to contracts. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [x] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
 * [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
