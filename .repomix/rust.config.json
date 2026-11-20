@@ -8,8 +8,7 @@
         "topFilesLength": 10,
         "showLineNumbers": true,
         "parsableStyle": true,
-        "directoryStructure": false,
-        "splitOutput": 100000
+        "directoryStructure": false
     },
     "include": [
         "Cargo.toml",

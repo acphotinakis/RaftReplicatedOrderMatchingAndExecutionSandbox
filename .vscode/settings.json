@@ -16,7 +16,6 @@
         "standardized-quantum-benchmarks/.pytest_cache": true,
         ".opencode/**": true,
         "**/tmp/**": true,
-
         "**/.agents/**": true,
         "**/.aider.tags.cache.v4/**": true,
         "**/.codex/**": true,
@@ -43,7 +42,6 @@
         "standardized-quantum-benchmarks/.pytest_cache": true,
         ".opencode/**": true,
         "**/tmp/**": true,
-
         "**/.agents/**": true,
         "**/.aider.tags.cache.v4/**": true,
         "**/.codex/**": true,
@@ -68,12 +66,11 @@
         "standardized-quantum-benchmarks/.gitlab-ci-local": true,
         "standardized-quantum-benchmarks/.mypy_cache": true,
         "standardized-quantum-benchmarks/.pytest_cache": true,
-
         // "**/.agents/**": true,
         "**/.aider.tags.cache.v4/**": true,
         "**/.codex/**": true,
         "**/.github/**": true,
-        "**/.opencode/**": true,
+        // "**/.opencode/**": true,
         "**/.repomix/**": true,
         "**/repomix_build/**": true,
         "**/data/**": true,
@@ -84,5 +81,9 @@
     "terminal.integrated.env.osx": {
         "PATH": "${workspaceFolder}/.venv/bin:${env:PATH}",
         "PYTHONPATH": "${workspaceFolder}:${env:PYTHONPATH}"
+    },
+    "[rust]": {
+        "editor.defaultFormatter": "rust-lang.rust-analyzer",
+        "editor.formatOnSave": true
     }
 }
