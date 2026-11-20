@@ -119,6 +119,18 @@ def load_manifest(path: Path, tasks: dict[str, Task]) -> dict[str, Any]:
     task_config = config.get("tasks", {})
     for key in run["tasks"]:
         entry = task_config.get(key, {})
+        supporting = entry.get("supporting_paths", [])
+        if not isinstance(supporting, list) or any(
+            not isinstance(name, str)
+            or not name
+            or Path(name).is_absolute()
+            or ".." in Path(name).parts
+            or name.startswith(".")
+            for name in supporting
+        ):
+            raise ControllerError(
+                f"tasks.{key}.supporting_paths must contain safe repository-relative paths"
+            )
         if entry.get("phase", "plan_review") not in {
             "plan",
             "plan_review",

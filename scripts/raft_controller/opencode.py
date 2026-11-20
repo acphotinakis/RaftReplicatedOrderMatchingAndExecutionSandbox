@@ -16,9 +16,20 @@ from .state import atomic_json
 from .unsloth import Gateway
 
 
+def heartbeat(packet: dict[str, Any], gateway: Gateway) -> None:
+    """Explain a quiet model request without printing transcript contents."""
+    info = gateway.progress_info()
+    print(
+        f"{packet['task_id']} {packet['phase']}: {info.get('stage', 'starting_harness')}; input={gateway.input_tokens if gateway.input_tokens is not None else 'not counted'}; requests={gateway.requests}; last_tool={info.get('last_tool', 'none')}",
+        flush=True,
+    )
+
+
 def permissions(repo: Path, task_dir: Path, phase: str) -> list[dict[str, str]]:
     """Translate task ownership into tools; no role gets shell or nested agents."""
     rules = [{"action": "*", "resource": "*", "effect": "deny"}]
+    if phase == "orchestrate":
+        return rules
     for action in ("read", "glob", "grep", "list"):
         rules.append({"action": action, "resource": "*", "effect": "allow"})
     paths: list[str] = []
@@ -121,10 +132,10 @@ def run_session(
                     "models": {
                         model: {
                             "name": model,
-                            "capabilities": {"tools": True},
+                            "capabilities": {"tools": packet["phase"] != "orchestrate"},
                             "limit": {
                                 "context": gateway.config["context"],
-                                "output": gateway.config.get("output_tokens", 8192),
+                                "output": gateway.output_tokens,
                             },
                         }
                     },
@@ -133,7 +144,9 @@ def run_session(
             "agents": {
                 "controller": {
                     "mode": "primary",
-                    "steps": 100,
+                    # A steps=1 ceiling injects an assistant max-steps prefill on
+                    # the first call. The gateway enforces dispatch's one-call limit.
+                    **({"steps": 100} if packet["phase"] != "orchestrate" else {}),
                     "system": packet["prompt"],
                     "model": f"raft_local/{model}",
                     "permissions": permissions(repo, task_dir, packet["phase"]),
@@ -160,6 +173,8 @@ def run_session(
             "Execute the assigned task phase and return RAFT_RESULT.",
         ]
         output: list[str] = []
+        completion: dict[str, Any] = {}
+        step_index = 0
         events: queue.Queue[str | None] = queue.Queue()
         with (
             (directory / "stderr.log").open("w") as errors,
@@ -188,8 +203,12 @@ def run_session(
             reader = threading.Thread(target=read_events, daemon=True)
             reader.start()
             deadline = time.monotonic() + timeout
+            next_heartbeat = time.monotonic() + 30
             try:
                 while True:
+                    if time.monotonic() >= next_heartbeat:
+                        heartbeat(packet, gateway)
+                        next_heartbeat = time.monotonic() + 30
                     if time.monotonic() >= deadline:
                         raise ControllerError("Session deadline exceeded")
                     if gateway.failure:
@@ -219,6 +238,28 @@ def run_session(
                         text = part.get("text", "")
                         if isinstance(text, str):
                             output.append(text)
+                    if event.get("type") == "tool_use":
+                        part = event.get("part", {})
+                        tool_state = part.get("state", {})
+                        gateway.progress(
+                            last_tool=part.get("tool"),
+                            last_tool_status=tool_state.get("status"),
+                            last_tool_at=time.time(),
+                        )
+                        if packet["phase"] == "orchestrate":
+                            raise ControllerError(
+                                "Dispatcher attempted a tool call; dispatch must be tool-free"
+                            )
+                    if event.get("type") == "step_finish":
+                        step_index += 1
+                        part = event.get("part", {})
+                        completion = {
+                            "step_index": step_index,
+                            "finish_reason": part.get("reason"),
+                            "tokens": part.get("tokens"),
+                            "assistant_characters": sum(len(text) for text in output),
+                        }
+                        atomic_json(directory / "completion.json", completion)
                     if event.get("type") == "error":
                         raise ControllerError(
                             "Harness reported an error; inspect session events"
@@ -232,7 +273,12 @@ def run_session(
                     raise ControllerError(
                         "Session never reached the pinned local model gateway"
                     )
-                return "\n".join(output), "rollover" if gateway.rotation else "finished"
+                text = "\n".join(output)
+                if not text.strip() and not gateway.rotation:
+                    raise ControllerError(
+                        f"Agent returned an empty completion (finish reason: {completion.get('finish_reason', 'unknown')}); inspect {directory / 'completion.json'}"
+                    )
+                return text, "rollover" if gateway.rotation else "finished"
             finally:
                 # Include the private server and any spawned children in termination.
                 try:

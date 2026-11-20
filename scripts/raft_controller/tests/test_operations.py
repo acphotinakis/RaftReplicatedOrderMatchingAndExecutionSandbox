@@ -22,6 +22,7 @@ class OperationTests(Fixture):
         path = self.state.directory / "run.toml"
         text = (PROJECT / "config/raft-controller.example.toml").read_text()
         text = text.replace("REPLACE_WITH_API_MODEL_ID", "fixture-model")
+        text = text.replace("http://127.0.0.1:8888", self.config["model"]["url"])
         text = text.replace(
             "REPLACE_WITH_EXACT_STATUS_MODEL_IDENTIFIER", "/fixture/model.gguf"
         )
@@ -134,6 +135,7 @@ class OperationTests(Fixture):
             "scripts.raft_controller.__main__.run_session",
             return_value=(text, "finished"),
         ):
+            backend.return_value.reload.return_value = {"status": "loaded"}
             self.assertEqual(
                 self.invoke("smoke", "--manifest", str(manifest), "--reload")[0], 0
             )
@@ -156,6 +158,89 @@ class OperationTests(Fixture):
                 0,
             )
             runner.return_value.run.assert_called_with("campaign")
+
+    def test_dispatch_preview_and_smoke_leave_campaign_unadvanced(self):
+        manifest = self.manifest()
+        self.assertEqual(
+            self.invoke(
+                "prepare",
+                "--task",
+                "m00-t02",
+                "--phase",
+                "orchestrate",
+                "--next-phase",
+                "code_review",
+            )[0],
+            0,
+        )
+        packet = json.loads(
+            (self.state.directory / "prepared/m00-t02-orchestrate.json").read_text()
+        )
+        self.assertIn('"selected_role": "raft-reviewer"', packet["prompt"])
+        value = {
+            "task_id": "m00-t02",
+            "phase": "orchestrate",
+            "verdict": "DONE",
+            "selected_role": "raft-reviewer",
+            "selected_skills": ["raft-rust-router", "raft-debug-review"],
+            "changed_paths": [],
+            "findings": [],
+            "handoff": "Dispatch reviewer",
+        }
+
+        def harness(*args, **kwargs):
+            args[3].requests = 1
+            args[3].input_tokens = 4096
+            return "RAFT_RESULT " + json.dumps(value), "finished"
+
+        with patch("scripts.raft_controller.__main__.Unsloth") as backend, patch(
+            "scripts.raft_controller.__main__.run_session", side_effect=harness
+        ):
+            backend.return_value.reload.return_value = {"verified": True}
+            code, output, _ = self.invoke(
+                "smoke", "--manifest", str(manifest), "--reload", "--dispatch"
+            )
+            self.assertEqual(code, 0)
+            self.assertEqual(json.loads(output)["requests"], 1)
+            value["selected_role"] = "raft-implementer"
+            self.assertEqual(
+                self.invoke(
+                    "smoke", "--manifest", str(manifest), "--reload", "--dispatch"
+                )[0],
+                1,
+            )
+        self.assertEqual(self.state.rows("runs"), [])
+        self.assertEqual(self.state.rows("tasks"), [])
+
+    def test_legacy_dispatch_resume_does_not_inject_old_review_transcript(self):
+        failed = False
+
+        def harness(*args):
+            nonlocal failed
+            if not failed:
+                failed = True
+                atomic_json(
+                    args[4] / "checkpoint.json",
+                    {
+                        "messages": [
+                            {"role": "tool", "content": "OLD_WHOLE_REPOSITORY_DIFF"}
+                        ]
+                    },
+                )
+                raise ControllerError("old dispatcher interrupted")
+            self.assertNotIn("OLD_WHOLE_REPOSITORY_DIFF", args[1]["prompt"])
+            return self.harness(*args)
+
+        runner, _backend = self.make_runner(harness)
+        with self.assertRaises(ControllerError):
+            runner.run()
+        run_id = self.state.rows("runs")[0]["id"]
+        with patch(
+            "scripts.raft_controller.runner.execute",
+            lambda *args: (0, "fixture: test\ntest result: ok. 1 passed"),
+        ):
+            runner.run(run_id)
+        self.assertEqual(self.state.rows("runs")[0]["status"], "complete")
 
     def test_auth_and_remote_transport_validation(self):
         with patch.dict(os.environ, {}, clear=True), self.assertRaisesRegex(
@@ -220,6 +305,8 @@ class OperationTests(Fixture):
     def test_identical_continuations_stop_without_resetting_budget(self):
         def harness(*args):
             packet = args[1]
+            if packet["phase"] == "orchestrate":
+                return self.harness(*args)
             args[3].requests = 1
             value = {
                 "task_id": packet["task_id"],
@@ -233,7 +320,7 @@ class OperationTests(Fixture):
 
         runner, backend = self.make_runner(harness)
         runner.run()
-        self.assertEqual(backend.reloads, 3)
+        self.assertEqual(backend.reloads, 6)
         self.assertEqual(self.state.rows("tasks")[0]["phase"], "failed")
 
     def test_budget_deadline_and_ownership_cannot_accept(self):

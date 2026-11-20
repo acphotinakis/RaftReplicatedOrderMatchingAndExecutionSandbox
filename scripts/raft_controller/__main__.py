@@ -13,7 +13,7 @@ from . import ControllerError
 from .catalog import git, scan, snapshot
 from .config import load_manifest
 from .opencode import run_session
-from .prompts import ROLES, prepare, result_from_text
+from .prompts import ROLES, dispatch_assignment, prepare, result_from_text
 from .runner import Runner
 from .state import State, atomic_json, lease, model_lock_path
 from .status import serve, summary
@@ -108,6 +108,9 @@ def parser() -> argparse.ArgumentParser:
     packet = commands.add_parser("prepare")
     packet.add_argument("--task", required=True)
     packet.add_argument("--phase", choices=ROLES, required=True)
+    packet.add_argument(
+        "--next-phase", choices=[phase for phase in ROLES if phase != "orchestrate"]
+    )
     check = commands.add_parser("preflight")
     check.add_argument("--manifest", type=Path, required=True)
     check.add_argument(
@@ -116,6 +119,11 @@ def parser() -> argparse.ArgumentParser:
     smoke = commands.add_parser("smoke")
     smoke.add_argument("--manifest", type=Path, required=True)
     smoke.add_argument("--reload", action="store_true", required=True)
+    smoke.add_argument(
+        "--dispatch",
+        action="store_true",
+        help="Test the bounded tool-free dispatcher without advancing the campaign",
+    )
     for name in ("run", "resume"):
         command = commands.add_parser(name)
         command.add_argument("--manifest", type=Path, required=True)
@@ -206,7 +214,18 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "prepare":
             if args.task not in tasks:
                 raise ControllerError(f"Unknown task {args.task}")
-            packet = prepare(repo, tasks[args.task], args.phase)
+            if args.next_phase and args.phase != "orchestrate":
+                raise ControllerError(
+                    "--next-phase applies only to an orchestrator preview"
+                )
+            handoff = (
+                json.dumps(
+                    dispatch_assignment(args.task, args.next_phase or "plan_review")
+                )
+                if args.phase == "orchestrate"
+                else ""
+            )
+            packet = prepare(repo, tasks[args.task], args.phase, handoff)
             path = directory / "prepared" / f"{args.task}-{args.phase}.json"
             atomic_json(path, packet)
             print(path)
@@ -250,32 +269,65 @@ def main(argv: list[str] | None = None) -> int:
                 ) as model_fd:
                     backend = Unsloth(config["model"])
                     task = tasks[config["run"]["tasks"][0]]
-                    packet = prepare(repo, task, "code_review")
-                    packet["prompt"] += (
-                        "\nSMOKE ONLY: do not review or edit. Return RAFT_RESULT with task_id "
-                        + task.id
-                        + ', phase code_review, verdict READY, changed_paths [], findings [], handoff "Smoke complete".'
+                    phase = "orchestrate" if args.dispatch else "code_review"
+                    target_phase = config["tasks"][task.id].get("phase", "plan_review")
+                    assignment = dispatch_assignment(task.id, target_phase)
+                    packet = prepare(
+                        repo,
+                        task,
+                        phase,
+                        json.dumps(assignment) if args.dispatch else "",
                     )
+                    if not args.dispatch:
+                        packet["prompt"] += (
+                            "\nSMOKE ONLY: do not review or edit. Return RAFT_RESULT with task_id "
+                            + task.id
+                            + ', phase code_review, verdict READY, changed_paths [], findings [], handoff "Smoke complete".'
+                        )
                     session_dir = directory / "smoke" / uuid.uuid4().hex
                     session_dir.mkdir(parents=True)
-                    backend.reload()
-                    gateway = Gateway(backend, config["model"], session_dir)
+                    atomic_json(session_dir / "reload.json", backend.reload())
+                    gateway = Gateway(
+                        backend, config["model"], session_dir, phase=phase
+                    )
                     text, reason = run_session(
                         repo,
                         packet,
                         task.directory,
                         gateway,
                         session_dir,
-                        config["run"]["session_timeout"],
+                        (
+                            min(config["run"]["session_timeout"], 180)
+                            if args.dispatch
+                            else config["run"]["session_timeout"]
+                        ),
                         lambda pid: None,
                         lease_fds=(campaign_fd, model_fd),
                     )
                     value = result_from_text(text)
-                    if reason != "finished" or value.get("verdict") != "READY":
+                    if reason != "finished" or value.get("verdict") != (
+                        "DONE" if args.dispatch else "READY"
+                    ):
                         raise ControllerError("Smoke did not finish cleanly")
+                    if args.dispatch and (
+                        value.get("task_id") != task.id
+                        or value.get("phase") != "orchestrate"
+                        or value.get("selected_role") != assignment["selected_role"]
+                        or value.get("selected_skills") != assignment["selected_skills"]
+                        or gateway.requests != 1
+                    ):
+                        raise ControllerError(
+                            "Dispatch smoke returned an invalid assignment or request count"
+                        )
+                    atomic_json(session_dir / "result.json", value)
                     print(
                         json.dumps(
-                            {"status": "PASS", "input_tokens": gateway.input_tokens}
+                            {
+                                "status": "PASS",
+                                "input_tokens": gateway.input_tokens,
+                                "mode": "dispatch" if args.dispatch else "read_only",
+                                "requests": gateway.requests,
+                            }
                         )
                     )
             else:

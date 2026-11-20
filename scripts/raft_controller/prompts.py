@@ -30,6 +30,20 @@ SKILLS = {
 }
 
 
+def dispatch_assignment(task_id: str, phase: str) -> dict[str, Any]:
+    """Build the small, controller-validated assignment used for routing."""
+    if phase not in ROLES or phase == "orchestrate":
+        raise ControllerError("Dispatch requires a specialist phase")
+    return {
+        "task_id": task_id,
+        "phase": phase,
+        "selected_role": ROLES[phase],
+        "selected_skills": SKILLS[ROLES[phase]],
+        "dependencies_satisfied": True,
+        "decision_gates_satisfied": True,
+    }
+
+
 def body(path: Path) -> str:
     """Load an instruction file, excluding harness-specific YAML front matter."""
     if not path.is_file():
@@ -54,16 +68,57 @@ def prepare(
     skills = list(dict.fromkeys([*SKILLS[role], *extra_skills]))
     if any(skill not in allowed for skill in skills):
         raise ControllerError(f"Skill outside {role} allowlist: {skills}")
-    static = body(Path(__file__).parent / "prompts/bootstrap.md")
+    static = body(
+        Path(__file__).parent
+        / "prompts"
+        / ("dispatch.md" if phase == "orchestrate" else "bootstrap.md")
+    )
     sections = [
         ("Repository instructions", body(repo / "AGENTS.md")),
         (role, body(role_path)),
-        ("Controller execution contract", static),
     ]
     for skill in skills:
         sections.append(
             (f"Skill: {skill}", body(repo / ".agents/skills" / skill / "SKILL.md"))
         )
+    if phase == "orchestrate":
+        assignment = (
+            json.loads(handoff)
+            if handoff
+            else dispatch_assignment(task.id, "plan_review")
+        )
+        allowed_fields = {
+            "task_id",
+            "phase",
+            "selected_role",
+            "selected_skills",
+            "dependencies_satisfied",
+            "decision_gates_satisfied",
+        }
+        if not isinstance(assignment, dict) or set(assignment) - allowed_fields:
+            raise ControllerError("Dispatcher accepts only structured routing metadata")
+        if (
+            assignment.get("task_id") != task.id
+            or assignment.get("phase") not in ROLES
+            or assignment.get("phase") == "orchestrate"
+        ):
+            raise ControllerError(
+                "Dispatcher assignment has an invalid task or specialist phase"
+            )
+        sections += [
+            ("Controller dispatch contract", static),
+            ("Eligible assignment", json.dumps(assignment, indent=2)),
+        ]
+        prompt = "\n\n".join(f"## {title}\n\n{text}" for title, text in sections)
+        return {
+            "task_id": task.id,
+            "phase": phase,
+            "role": role,
+            "skills": skills,
+            "prompt": prompt,
+            "prompt_hash": hashlib.sha256(prompt.encode()).hexdigest(),
+        }
+    sections.append(("Controller execution contract", static))
     for path in (
         task.directory.parents[1] / "README.md",
         task.directory / "TASK.md",
@@ -105,12 +160,11 @@ def prepare(
 
 def result_from_text(text: str) -> dict[str, Any]:
     """Decode the final explicit result object, rejecting incomplete output."""
-    marker = "RAFT_RESULT "
-    offset = text.rfind(marker)
-    if offset < 0:
+    markers = list(re.finditer(r"\bRAFT_RESULT\b\s*", text))
+    if not markers:
         raise ControllerError("Agent omitted its RAFT_RESULT JSON object")
     try:
-        value, _ = json.JSONDecoder().raw_decode(text[offset + len(marker) :].lstrip())
+        value, _ = json.JSONDecoder().raw_decode(text[markers[-1].end() :].lstrip())
     except json.JSONDecodeError as exc:
         raise ControllerError("Agent returned malformed result JSON") from exc
     if not isinstance(value, dict) or not isinstance(value.get("handoff"), str):

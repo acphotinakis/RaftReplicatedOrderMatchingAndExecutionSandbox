@@ -1,6 +1,5 @@
 """Dependency scheduler, role transitions and independently executed checks."""
 
-import difflib
 import fnmatch
 import hashlib
 import json
@@ -17,7 +16,8 @@ from typing import Any
 from . import ControllerError
 from .catalog import Task, git, scan, snapshot
 from .opencode import permissions, run_session
-from .prompts import ROLES, SKILLS, prepare, result_from_text
+from .prompts import dispatch_assignment, prepare, result_from_text
+from .review import write_review
 from .state import State, atomic_json, lease, model_lock_path
 from .unsloth import Gateway, Unsloth
 
@@ -138,6 +138,17 @@ def verify(
         item for command in commands for item in [command + ["--", "--list"], command]
     ]
     for index, command in enumerate(sequence):
+        atomic_json(
+            state.directory / "activity.json",
+            {
+                "stage": "validating",
+                "task_id": task.id,
+                "phase": "verification",
+                "command": command,
+                "at": time.time(),
+            },
+        )
+        print(f"{task.id} verification: running {' '.join(command)}", flush=True)
         log = directory / f"check-{index:02}.log"
         code, output = execute(command, repo, log, timeout)
         count = (
@@ -236,11 +247,23 @@ class Runner:
         print(
             f"{task.id} {phase}: reloading model for session {session_id}", flush=True
         )
-        gateway = Gateway(self.backend, self.config["model"], directory)
+        gateway = Gateway(self.backend, self.config["model"], directory, phase=phase)
+        atomic_json(
+            self.state.directory / "activity.json",
+            {
+                "stage": "session",
+                "session": session_id,
+                "task_id": task.id,
+                "phase": phase,
+                "at": time.time(),
+            },
+        )
         baseline = files(self.repo)
         try:
+            gateway.progress("reloading")
             reload_result = self.backend.reload()
             atomic_json(directory / "reload.json", reload_result)
+            gateway.progress("starting_harness")
 
             def on_pid(pid: int) -> None:
                 with self.state.db:
@@ -252,6 +275,11 @@ class Runner:
             remaining = min(
                 self.config["run"]["session_timeout"],
                 max(1, run["deadline"] - time.time()),
+                (
+                    180
+                    if phase == "orchestrate"
+                    else self.config["run"]["session_timeout"]
+                ),
             )
             options = (
                 {"lease_fds": self.lease_fds} if self.harness is run_session else {}
@@ -276,6 +304,10 @@ class Runner:
                     )
             check_ownership(self.repo, task, phase, paths)
             if reason == "rollover":
+                if phase == "orchestrate":
+                    raise ControllerError(
+                        "Dispatcher must complete in one bounded response; rollover is not permitted"
+                    )
                 # The checkpoint is written before the blocked request, after tool results.
                 transcript = gateway.checkpoint.get("messages", [])
                 tail = json.dumps(transcript[-8:], ensure_ascii=False)[-24000:]
@@ -308,6 +340,7 @@ class Runner:
                     "Result requires changed_paths and findings arrays"
                 )
             atomic_json(directory / "result.json", value)
+            gateway.progress("finished", verdict=value.get("verdict"))
             with self.state.db:
                 self.state.db.execute(
                     "UPDATE sessions SET status=?,usage=?,finished=? WHERE id=?",
@@ -315,6 +348,7 @@ class Runner:
                 )
             return value
         except BaseException:
+            gateway.progress("interrupted")
             with self.state.db:
                 self.state.db.execute(
                     "UPDATE sessions SET status='interrupted',finished=? WHERE id=?",
@@ -365,7 +399,7 @@ class Runner:
                         "SELECT * FROM sessions WHERE run_id=? AND status='interrupted' ORDER BY started DESC LIMIT 1",
                         (run_id,),
                     ).fetchone()
-                    if interrupted:
+                    if interrupted and interrupted["phase"] != "orchestrate":
                         path = (
                             self.state.directory
                             / "sessions"
@@ -386,6 +420,27 @@ class Runner:
                                 "UPDATE tasks SET handoff=? WHERE run_id=? AND id=? AND phase NOT IN ('complete','failed','needs_decision')",
                                 (recovery, run_id, interrupted["task_id"]),
                             )
+                    elif interrupted:
+                        # Old dispatchers could read whole diffs. Do not promote their
+                        # transcript into a specialist's recovery context on upgrade.
+                        with self.state.db:
+                            self.state.db.execute(
+                                "UPDATE tasks SET handoff='' WHERE run_id=? AND id=? AND phase NOT IN ('complete','failed','needs_decision') AND NOT EXISTS (SELECT 1 FROM sessions WHERE run_id=? AND task_id=? AND phase!='orchestrate')",
+                                (
+                                    run_id,
+                                    interrupted["task_id"],
+                                    run_id,
+                                    interrupted["task_id"],
+                                ),
+                            )
+                        self.state.event(
+                            run_id,
+                            "dispatcher_recovery",
+                            {
+                                "session": interrupted["id"],
+                                "policy": "routing-only; historical transcript retained on disk",
+                            },
+                        )
                 else:
                     baseline = json.loads(
                         (self.state.directory / "workspace.json").read_text()
@@ -524,33 +579,16 @@ class Runner:
             handoff = row["handoff"]
             original_contract = (task.directory / "TASK.md").read_bytes()
             if phase == "code_review":
-                old_paths = {
-                    str(path.relative_to(baseline_dir))
-                    for path in baseline_dir.rglob("*")
-                    if path.is_file()
-                }
-                current_paths = set(files(self.repo))
-                patch_parts: list[str] = []
-                for name in sorted(old_paths | current_paths):
-                    if name.startswith("docs/milestones/") and "/evidence/" in name:
-                        continue
-                    old = baseline_dir / name
-                    new = self.repo / name
-                    before = old.read_bytes() if old.is_file() else b""
-                    new_bytes = new.read_bytes() if new.is_file() else b""
-                    if before == new_bytes:
-                        continue
-                    patch_parts.extend(
-                        difflib.unified_diff(
-                            before.decode(errors="replace").splitlines(True),
-                            new_bytes.decode(errors="replace").splitlines(True),
-                            fromfile="a/" + name,
-                            tofile="b/" + name,
-                        )
-                    )
-                diff_path = baseline_dir.parent / "review.diff"
-                diff_path.write_text("".join(patch_parts))
-                handoff += f"\nReview this exact diff: {diff_path}. Source snapshot: {current}. Baseline files: {baseline_dir}. Inspect task scope and supplier contracts."
+                review = write_review(
+                    self.repo,
+                    task,
+                    baseline_dir,
+                    baseline_dir.parent,
+                    files(self.repo),
+                    current,
+                    self.config["tasks"][task.id].get("supporting_paths", []),
+                )
+                handoff += f"\nReview manifest: {baseline_dir.parent / 'review.json'}. Read the manifest first, then its per-file patches in bounded ranges (read limit <= 200 lines). Source snapshot: {current}. {len(review['files'])} task-scoped files; {len(review['outside_scope'])} unrelated historical changes inventoried by name/hash only. Do not attribute excluded changes to this task or expand the diff review without explicit supporting_paths. Referenced specifications and supplier interfaces may be read in narrow ranges as context."
             if phase == "verification":
                 commands = self.config["tasks"][task.id]["tests"]
                 evidence_dir = (
@@ -572,23 +610,17 @@ class Runner:
                     self.correct(run_id, row, "implementation", json.dumps(evidence))
                     continue
                 handoff += "\nController validation evidence:\n" + json.dumps(evidence)
-            dispatch = {
-                "task_id": task.id,
-                "phase": phase,
-                "selected_role": ROLES[phase],
-                "selected_skills": SKILLS[ROLES[phase]],
-            }
+            dispatch = dispatch_assignment(task.id, phase)
             orchestrator = self.session(
                 run_id,
                 task,
                 "orchestrate",
-                handoff
-                + "\nSelect exactly this eligible assignment: "
-                + json.dumps(dispatch),
+                json.dumps(dispatch),
             )
             if orchestrator["verdict"] == "CONTINUE":
-                self.continue_task(run_id, task.id, phase, orchestrator["handoff"])
-                continue
+                raise ControllerError(
+                    "Dispatcher returned CONTINUE instead of a single dispatch"
+                )
             if orchestrator["verdict"] == "BLOCKED" or orchestrator.get("blockers"):
                 self.transition(
                     run_id, task.id, "needs_decision", orchestrator["handoff"]

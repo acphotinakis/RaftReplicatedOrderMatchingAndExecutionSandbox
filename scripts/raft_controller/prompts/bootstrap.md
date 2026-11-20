@@ -5,6 +5,11 @@ controller starts the next role in a new session after reloading the model.
 Load only the instructions and skills explicitly supplied here. Read referenced
 specifications and relevant source files as needed. Never read the entire
 repository into context. Preserve unrelated changes and keep tool outputs short.
+Use read limits of at most 200 lines and narrow grep/glob queries. Large tool
+results are capped in model context with an explicit archive reference; omitted
+text is not evidence you reviewed. Read the task's review.json manifest first,
+then inspect individual scoped patches and their source. Unrelated historical
+changes are inventoried by filename/hash, not attributed to this task.
 
 Harness enforcement takes precedence over tool names in role prose: use native
 write for new files and edit for existing files; shell execution is disabled. The controller executes the

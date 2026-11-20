@@ -1,5 +1,6 @@
 """Authenticated Unsloth lifecycle and exact pre-dispatch context gateway."""
 
+import hashlib
 import json
 import os
 import secrets
@@ -15,6 +16,7 @@ from urllib.parse import urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from . import ControllerError
+from .metrics import RequestMetrics, save_metrics
 from .state import atomic_json
 
 
@@ -146,9 +148,10 @@ class Gateway:
     """Forward only chat completions; gate each request before model execution."""
 
     def __init__(
-        self, backend: Unsloth, config: dict[str, Any], directory: Path
+        self, backend: Unsloth, config: dict[str, Any], directory: Path, phase: str = ""
     ) -> None:
         self.backend, self.config, self.directory = backend, config, directory
+        self.phase = phase
         self.token = secrets.token_urlsafe(32)
         self.rotation = False
         self.failure = ""
@@ -156,6 +159,71 @@ class Gateway:
         self.requests = 0
         self.checkpoint: dict[str, Any] = {}
         self.lock = threading.Lock()
+        self._progress_lock = threading.Lock()
+        self._progress: dict[str, Any] = {}
+
+    @property
+    def output_tokens(self) -> int:
+        """Reserve a smaller reply for the single-response dispatcher."""
+        return (
+            2048
+            if self.phase == "orchestrate"
+            else int(self.config.get("output_tokens", 8192))
+        )
+
+    def progress(self, stage: str | None = None, **fields: Any) -> dict[str, Any]:
+        """Publish thread-safe stage/activity measurements without prompt contents."""
+        with self._progress_lock:
+            self._progress.update(fields)
+            if stage is not None:
+                self._progress["stage"] = stage
+                self._progress["stage_started"] = time.time()
+            self._progress["at"] = time.time()
+            atomic_json(self.directory / "progress.json", self._progress)
+            return dict(self._progress)
+
+    def progress_info(self) -> dict[str, Any]:
+        """Read current progress for terminal heartbeats."""
+        with self._progress_lock:
+            return dict(self._progress)
+
+    def bound_tool_results(
+        self, messages: list[dict[str, Any]]
+    ) -> tuple[list[dict[str, Any]], int]:
+        """Keep full results on disk while bounding each tool message in context."""
+        bounded = []
+        trimmed = 0
+        for message in messages:
+            if message.get("role") != "tool":
+                bounded.append(message)
+                continue
+            content = message.get("content", "")
+            raw = (
+                content
+                if isinstance(content, str)
+                else json.dumps(content, ensure_ascii=False)
+            ).encode()
+            if len(raw) <= 16000:
+                bounded.append(message)
+                continue
+            archive = (
+                self.directory
+                / "tool-results"
+                / (hashlib.sha256(raw).hexdigest() + ".txt")
+            )
+            archive.parent.mkdir(parents=True, exist_ok=True)
+            if not archive.exists():
+                archive.write_bytes(raw)
+            notice = f"[Controller capped this tool result. Full result: {archive}. Read relevant source ranges with limit <= 200 lines; omitted text has not been reviewed.]\n"
+            bounded.append(
+                {
+                    **message,
+                    "content": notice
+                    + raw[: 16000 - len(notice.encode())].decode(errors="ignore"),
+                }
+            )
+            trimmed += 1
+        return bounded, trimmed
 
     def admit(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Checkpoint and price a request, or reject before any generation starts."""
@@ -164,10 +232,23 @@ class Gateway:
         ):
             raise ControllerError("Expected a chat request object with messages")
         payload = dict(payload)
+        if self.phase == "orchestrate" and self.requests:
+            raise ControllerError("Dispatcher attempted more than one model generation")
         payload["model"] = self.config["load"]["model_path"]
-        payload["max_tokens"] = int(self.config.get("output_tokens", 8192))
+        payload["max_tokens"] = self.output_tokens
         payload.pop("max_completion_tokens", None)
         payload.update(context_overflow="error", enable_tools=False, mcp_enabled=False)
+        if payload.get("stream") is True:
+            options = payload.get("stream_options")
+            payload["stream_options"] = {
+                **(options if isinstance(options, dict) else {}),
+                "include_usage": True,
+            }
+        if self.phase == "orchestrate":
+            payload.pop("tools", None)
+            payload["tool_choice"] = "none"
+        payload["messages"], trimmed = self.bound_tool_results(payload["messages"])
+        self.progress("counting_tokens", request=self.requests + 1)
         count = self.backend.count(payload)
         self.input_tokens = count
         self.requests += 1
@@ -185,8 +266,24 @@ class Gateway:
                 "estimated": False,
                 "context": self.config["context"],
                 "requests": self.requests,
+                "trimmed_tool_results": trimmed,
+                "input_limit": (
+                    8192
+                    if self.phase == "orchestrate"
+                    else self.config.get("rotate_tokens", 100000)
+                ),
+                "output_limit": self.output_tokens,
             },
         )
+        if self.phase == "orchestrate":
+            if count > 8192:
+                raise ControllerError(
+                    f"Dispatcher input budget exceeded: {count} > 8192 tokens"
+                )
+            self.progress(
+                "waiting_for_inference", input_tokens=count, request=self.requests
+            )
+            return payload
         hard = min(
             int(self.config.get("rotate_tokens", 100000)),
             int(self.config["context"]) - payload["max_tokens"] - 4096,
@@ -211,6 +308,12 @@ class Gateway:
                 raise ControllerError(
                     "Handoff does not fit; resume from saved checkpoint"
                 )
+        self.progress(
+            "waiting_for_inference",
+            input_tokens=count,
+            request=self.requests,
+            trimmed_tool_results=trimmed,
+        )
         return payload
 
     @contextmanager
@@ -233,10 +336,15 @@ class Gateway:
                 if not 0 < size <= 8_000_000:
                     self.send_error(413)
                     return
+                metric: RequestMetrics | None = None
                 try:
                     payload = json.loads(self.rfile.read(size))
                     with gateway.lock:
                         payload = gateway.admit(payload)
+                        metric = RequestMetrics(
+                            gateway.requests, gateway.input_tokens or 0
+                        )
+                        save_metrics(gateway.directory, metric)
                         with gateway.backend.open(
                             "/v1/chat/completions", payload
                         ) as upstream:
@@ -249,11 +357,35 @@ class Gateway:
                             )
                             self.send_header("Connection", "close")
                             self.end_headers()
+                            streaming = "text/event-stream" in upstream.headers.get(
+                                "Content-Type", ""
+                            )
+                            last_progress = 0.0
                             while chunk := upstream.read1(65536):
+                                metric.feed(chunk, streaming=streaming)
+                                save_metrics(gateway.directory, metric)
+                                if time.monotonic() - last_progress >= 2:
+                                    info = gateway.progress_info()
+                                    gateway.progress(
+                                        (
+                                            "receiving_response"
+                                            if info.get("stage") != "receiving_response"
+                                            else None
+                                        ),
+                                        last_response_at=time.time(),
+                                    )
+                                    last_progress = time.monotonic()
                                 self.wfile.write(chunk)
                                 self.wfile.flush()
+                            metric.finish()
+                            save_metrics(gateway.directory, metric, final=True)
+                            gateway.progress("waiting_for_harness")
                 except (ControllerError, ValueError, OSError) as exc:
+                    if metric is not None:
+                        metric.finish("failed")
+                        save_metrics(gateway.directory, metric, final=True)
                     gateway.failure = str(exc)
+                    gateway.progress("request_failed", error=str(exc))
                     if not self.wfile.closed:
                         try:
                             self.send_error(

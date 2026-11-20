@@ -68,6 +68,8 @@ class Fixture(unittest.TestCase):
             (PROJECT / "config/raft-controller.example.toml").read_text()
         )
         self.config["model"]["model"] = "fixture-model"
+        # Test campaigns must never acquire the real Desktop endpoint's lease.
+        self.config["model"]["url"] = "http://127.0.0.1:9"
         self.config["model"]["load"]["model_path"] = "/fixture/model.gguf"
         self.config["tasks"]["m00-t02"]["review_base"] = command(
             self.repo, "rev-parse", "HEAD"
@@ -298,6 +300,9 @@ class GatewayTests(Fixture):
         )
         self.assertEqual(gateway.input_tokens, 1234)
         self.assertIn("tools", payload)
+        self.assertFalse(payload["enable_tools"])
+        self.assertFalse(payload["mcp_enabled"])
+        self.assertEqual(payload["tools"], [{"type": "function"}])
         self.assertEqual(
             json.loads((self.state.directory / "usage.json").read_text())["estimated"],
             False,
@@ -627,6 +632,7 @@ class RunnerTests(Fixture):
 
         def harness(*args):
             backend.reply, _ = self.harness(*args)
+            args[3].requests = 0
             return run_session(*args)
 
         runner = Runner(self.repo, self.state, self.config, backend, harness)

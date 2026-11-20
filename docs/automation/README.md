@@ -8,6 +8,70 @@ dependencies. It does not require a cloud model or an additional agent framework
 Implemented commands: `scan`, `workspace`, `configure`, `prepare`, `preflight`,
 `smoke`, `run`, `resume`, `status`, `dashboard`, `stop`, and `clear-stop`.
 
+## Updating an existing campaign
+
+Stop the old controller and dashboard with Ctrl-C in their respective terminals.
+Run the updated module from the original repository root, using the terminal in
+which `UNSLOTH_API_KEY` is set. Keep the existing campaign checkout and manifest.
+The original module provides the updated controller code; the campaign remains
+the isolated product checkout selected by `--repo`.
+
+Test routing without advancing the task queue:
+
+```bash
+python3 -m scripts.raft_controller --repo /private/tmp/raft-campaign smoke \
+  --manifest .raft-controller/run.toml --reload --dispatch
+```
+
+Expect `status: PASS`, `mode: dispatch`, `requests: 1`, and at most 8192 input
+tokens. This probe reloads the model, validates the same settings as a normal
+session, and requires the correct role/skill selection. It permits no tools and
+uses at most 2048 output tokens and 180 seconds after reload. An oversize prompt,
+extra generation, or tool request fails explicitly; the dispatcher never rolls
+into a second session to continue reviewing code.
+
+The one-generation budget is enforced by the controller gateway, not OpenCode's
+`steps=1` option. That option inserts a trailing assistant "MAXIMUM STEPS REACHED"
+prefill on the first call in v2.3.0; the observed Qwen response was a one-token,
+empty stop. Dispatcher configuration therefore omits the harness step ceiling.
+Each session now retains `completion.json` with its finish reason, token usage
+and assistant text length. Empty completions fail explicitly with that diagnostic
+path instead of only reporting a missing RAFT_RESULT marker.
+The result parser accepts whitespace/newlines after `RAFT_RESULT`, including a
+JSON object wrapped in Markdown fences. This changes presentation tolerance only;
+the task, phase, verdict and role/skill selection still require validation.
+
+Find the existing campaign ID with `status`, clear a previous stop flag if
+needed, and resume that ID with the unchanged manifest:
+
+```bash
+python3 -m scripts.raft_controller --repo /private/tmp/raft-campaign status
+python3 -m scripts.raft_controller --repo /private/tmp/raft-campaign clear-stop
+caffeinate -i python3 -m scripts.raft_controller --repo /private/tmp/raft-campaign resume \
+  --manifest .raft-controller/run.toml --run CAMPAIGN_ID
+```
+
+Resume preserves session/deadline budgets and product changes. For interrupted
+old orchestrator sessions, the transcript remains on disk but is not injected
+into a specialist's recovery packet. The next reviewer receives regenerated,
+task-scoped review artifacts. A specialist's own interrupted work still receives
+its saved recovery context.
+
+Restart monitoring in a second terminal and refresh the browser:
+
+```bash
+python3 -m scripts.raft_controller --repo /private/tmp/raft-campaign dashboard
+```
+
+Open <http://127.0.0.1:8765>. The dashboard shows reload, startup, token counting,
+waiting for inference, receiving a response, validation, and final session states,
+with time in stage and last tool activity. Context data includes physical context,
+the role input limit, request count and the number of bounded tool results. The
+controller prints a heartbeat every 30 seconds while the harness is running and
+prints each validation command when it starts. These stages report observed
+activity; they do not estimate model completion time or distinguish prefill from
+reasoning before the server sends response bytes.
+
 ## First campaign
 
 Run these commands from the original repository root. The controller module stays
@@ -31,6 +95,17 @@ terminal's environment. Do not put it in a manifest or commit it. The lifecycle
 adapter requires access to `/api/inference/status`, `/unload`, `/load` and
 `/chat/count_tokens`; an inference-only credential may not authorize those routes.
 A 401/403 stops execution without attempting to extract Desktop session tokens.
+
+When starting a dedicated Unsloth server for an external coding harness, add
+`--disable-tools` to its existing launch command. This disables Unsloth's own
+server-side executor; OpenCode's native file tools remain available according to
+the controller's role permissions. Keep the intended model and load settings.
+The controller additionally sends `enable_tools=false` and `mcp_enabled=false`
+on every request and preserves the specialist's client-owned tool catalog. The
+installed Unsloth routes that catalog through passthrough before applying the
+process tool default. The dispatcher intentionally receives no tool catalog.
+The global launch flag affects other Desktop/API clients sharing that server;
+per-request control is what isolates this controller's requests.
 
 Generate a nonsecret manifest from the currently loaded model:
 
@@ -127,10 +202,15 @@ does not silently adopt a checkout that differs from its recorded baseline.
 
 ## Execution guarantees and limits
 
-- Every phase gets the actual role body, required skill files, AGENTS.md, active
+- Every specialist phase gets the actual role body, required skill files, AGENTS.md, active
   TASK/PLAN, milestone brief and required supplier reports. Optional skills are
   constrained by the role's allowlist. The model is not expected to discover a
   role merely from its name.
+- The dispatcher gets the actual orchestrator role, router skill and AGENTS.md,
+  followed by a dispatch-only contract and structured routing metadata. TASK,
+  PLAN, reports, source/diff paths and specialist recovery transcripts are omitted
+  from this routing packet. All dispatcher tools are denied; its gateway also
+  strips the tool catalog and permits one generation only.
 - Native file edits are scoped to explicit task deliverables and role ownership.
   Shell, nested agents and other unapproved tools are denied. Validation commands
   run in the controller as argv, not through model-generated shell text. This is
@@ -140,6 +220,14 @@ does not silently adopt a checkout that differs from its recorded baseline.
   capture baseline files before edits. Reviewers receive a generated diff and
   the exact current content fingerprint. Evidence writes do not invalidate their
   own source fingerprint.
+- Review contents are restricted to declared task deliverables, TASK/PLAN/REPORT,
+  and explicitly configured `tasks.<id>.supporting_paths`. Cargo.lock accompanies
+  an owned Cargo.toml. A `review.json` manifest lists per-file patch paths and
+  filenames/hashes of unrelated historical changes; unrelated diff bodies are
+  omitted. Reviewers may read referenced specifications and supplier interfaces
+  as context. They must not silently expand the review's change scope. Scope
+  additions change the manifest and therefore require a new reviewed run rather
+  than silently modifying an active run's authorization.
 - Validation runs fmt, check, clippy, then explicitly configured behavioral tests.
   Cargo test listings and passing test counts must be nonzero. Existing Clippy
   warnings are retained; no lint suppression or test weakening is performed.
@@ -149,6 +237,11 @@ does not silently adopt a checkout that differs from its recorded baseline.
   for a handoff without tools; at 100000 it blocks generation and rotates from
   the saved transcript. Output and a 4096-token safety margin also constrain
   admission. A failed count stops the session instead of guessing.
+- Specialist tool messages larger than 16000 UTF-8 bytes are saved in full under
+  the session's `tool-results/` directory and replaced in context with an explicit
+  archive reference and bounded excerpt. Counts apply to the resulting request.
+  The model must inspect omitted source in smaller ranges; a truncated excerpt
+  is not proof of a complete review. Read requests should use at most 200 lines.
 - Every model request writes a checkpoint after previous tool results. A hard
   rollover or crash retains the last eight messages, bounded to 24000 characters,
   as recovery context. This is lossy historical data; the new session must inspect
