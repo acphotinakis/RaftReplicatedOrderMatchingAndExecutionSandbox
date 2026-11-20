@@ -1,16 +1,20 @@
-// In src/args.rs
+//! Command-line argument definitions for the market-data CLI.
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 
+/// Top-level CLI arguments.
 #[derive(Debug, Parser)]
 #[command(name = "rromes", about = "Raft Replicated Sandbox Market Data CLI")]
 pub struct CliArgs {
+    /// The selected subcommand.
     #[command(subcommand)]
     pub command: MarketCommand,
 }
 
+/// Available subcommands.
 #[derive(Debug, Subcommand)]
 pub enum MarketCommand {
+    /// List available symbols from local storage.
     List,
     /// Fetch historical aggregate stock bars
     Bars {

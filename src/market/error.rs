@@ -21,8 +21,13 @@ pub enum MarketError {
     Arrow(arrow::error::ArrowError),
     /// Parquet encoding failure.
     Parquet(parquet::errors::ParquetError),
-    /// Unsuccessful server response.
-    HttpStatus { status: u16, body: String },
+    /// Unsuccessful server response; `status` is the code and `body` the text.
+    HttpStatus {
+        /// HTTP status code.
+        status: u16,
+        /// Response body text.
+        body: String,
+    },
     /// All configured request attempts failed.
     RetriesExhausted,
 }

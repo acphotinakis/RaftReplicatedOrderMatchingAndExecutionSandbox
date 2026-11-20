@@ -1,3 +1,4 @@
+//! Shared datetime parsing and daily-window iteration helpers.
 use chrono::{DateTime, Datelike, Days, NaiveDate, NaiveDateTime, ParseError, TimeZone, Utc};
 
 /// Parses an ISO / RFC-3339 datetime string.
@@ -47,6 +48,7 @@ pub fn five_years_ago(value: DateTime<Utc>) -> DateTime<Utc> {
     Utc.from_utc_datetime(&naive_dt)
 }
 
+/// Yields one `(start, end, day)` window per calendar day in `start..=end`.
 pub fn iter_daily_windows(
     start: DateTime<Utc>,
     end: DateTime<Utc>,

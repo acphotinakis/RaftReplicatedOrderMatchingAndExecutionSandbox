@@ -1,7 +1,7 @@
 //! CLI configuration and presentation for market-data commands.
 
 use chrono::{DateTime, Utc};
-use raft_replicated_order_matching_and_execution_sandbox::{
+use rromes::{
     args::MarketCommand,
     market::{
         alpaca::models::StockBarsQuery,
@@ -103,21 +103,21 @@ pub fn run(command: MarketCommand) -> Result<(), Box<dyn Error>> {
             let rt = tokio::runtime::Runtime::new()?;
             rt.block_on(async {
                 let client = AsyncAlpacaClient::new(credentials()?, AlpacaConfig::default())?;
-                let response =
-                    raft_replicated_order_matching_and_execution_sandbox::fetch_stock_bars(
-                        &client, &query,
-                    )
-                    .await?;
+                let response = rromes::fetch_stock_bars(&client, &query).await?;
 
                 if let Some(parquet_dir) = parquet_output_dir {
                     for (symbol, bars) in &response.bars {
                         if bars.is_empty() {
                             continue;
                         }
-                        let batch = raft_replicated_order_matching_and_execution_sandbox::market::storage::bars_to_record_batch(bars)?;
+                        let batch = rromes::market::storage::bars_to_record_batch(bars)?;
                         let out_path = parquet_dir.join(format!("{symbol}_bars.parquet"));
-                        raft_replicated_order_matching_and_execution_sandbox::market::storage::save_parquet(&batch, &out_path)?;
-                        println!("Saved {} bars for {symbol} to {}", bars.len(), out_path.display());
+                        rromes::market::storage::save_parquet(&batch, &out_path)?;
+                        println!(
+                            "Saved {} bars for {symbol} to {}",
+                            bars.len(),
+                            out_path.display()
+                        );
                     }
                 } else {
                     println!("{}", serde_json::to_string_pretty(&response)?);

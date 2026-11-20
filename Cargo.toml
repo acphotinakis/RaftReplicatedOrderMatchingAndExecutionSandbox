@@ -3,6 +3,10 @@ name = "raft_replicated_order_matching_and_execution_sandbox"
 version = "0.1.0"
 edition = "2024"
 
+[lib]
+name = "rromes" # or "sandbox", "matching_engine", etc.
+
+
 [dependencies]
 clap = { version = "4.6.7", features = ["derive", "env"] }
 dotenvy = "0.15.7"
@@ -15,4 +19,6 @@ parquet = "60.0.0"
 arrow = "60.0.0"
 log = "0.4.34"
 csv = "1.4.0"
+thiserror = "2"   # Typed domain errors for the shared contract layer (AGENTS.md convention)
+sha2 = "0.11.1"   # SHA-256 for payload digests and canonical state digests (ADR 0001 row 3; FIPS 180-4)
 plotters = "0.3.7"

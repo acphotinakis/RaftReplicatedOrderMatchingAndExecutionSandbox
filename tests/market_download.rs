@@ -1,6 +1,6 @@
 //! HTTP-to-dataset regression coverage without external credentials or services.
 
-use raft_replicated_order_matching_and_execution_sandbox::market::{
+use rromes::market::{
     alpaca::{AlpacaClient, AlpacaConfig, Credentials},
     download::{DownloadConfig, HistoricalTradeDownloader},
 };
