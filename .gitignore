@@ -38,3 +38,6 @@ __pycache__
 
 .unsloth_attachments
 unsloth-tmp
+
+# Local agent campaign state, credentials-free checkpoints and isolated workspaces
+.raft-controller/

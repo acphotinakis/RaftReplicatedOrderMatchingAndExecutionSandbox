@@ -1,0 +1,57 @@
+# Copy outside version control, replace model identity, then run preflight.
+# This authorizes only m00-t02 review/verification, not the full product roadmap.
+[run]
+tasks = ["m00-t02"]
+accepted = ["m00-t01"]
+decisions = []
+max_sessions = 30
+deadline_seconds = 28800
+session_timeout = 1800
+max_attempts = 3
+
+[tasks.m00-t02]
+phase = "code_review"
+review_base = "fbedbea"
+tests = [["cargo", "test", "--test", "contracts"]]
+
+[model]
+url = "http://127.0.0.1:8888"
+key_env = "UNSLOTH_API_KEY"
+model = "REPLACE_WITH_API_MODEL_ID"
+context = 131072
+output_tokens = 8192
+handoff_tokens = 85000
+rotate_tokens = 100000
+ready_timeout = 600
+
+[model.load]
+model_path = "REPLACE_WITH_EXACT_STATUS_MODEL_IDENTIFIER"
+gguf_variant = "UD-Q4_K_XL"
+max_seq_length = 131072
+cache_type_kv = "q4_0"
+speculative_type = "mtp"
+n_parallel = 1
+reasoning_budget = 768
+reasoning_budget_message = ""
+n_batch = 2048
+n_ubatch = 1024
+load_mode = "mmap"
+tensor_parallel = false
+disable_vision = true
+gpu_layers = -1
+n_cpu_moe = 0
+
+[model.verify]
+context_length = 131072
+parallel_slots = 1
+cache_type_kv = "q4_0"
+reasoning_budget = 768
+speculative_type = "mtp"
+spec_drafter_kind = "mtp"
+requested_n_batch = 2048
+requested_n_ubatch = 1024
+requested_load_mode = "mmap"
+tensor_parallel = false
+disable_vision = true
+n_cpu_moe = 0
+gpu_layers = -1
