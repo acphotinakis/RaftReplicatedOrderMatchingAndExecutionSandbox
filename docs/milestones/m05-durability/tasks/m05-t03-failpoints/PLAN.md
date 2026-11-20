@@ -12,26 +12,26 @@ raft-design.md §9; F03 storage certification and supporting F13/F16 fixtures; F
 
 ## File changes
 
-- `src/storage/mod.rs`: prerequisite-created module root to modify; export failpoint adapter.
+* `src/storage/mod.rs`: prerequisite-created module root to modify; export failpoint adapter.
 
-- `src/storage/failpoints.rs`: proposed new file; confirm absence before creation.
-- `tests/storage_crashes.rs`: proposed new file; confirm absence before creation.
-- `scripts/test_storage_crashes.sh`: proposed new file; confirm absence before creation.
+* `src/storage/failpoints.rs`: proposed new file; confirm absence before creation.
+* `tests/storage_crashes.rs`: proposed new file; confirm absence before creation.
+* `scripts/test_storage_crashes.sh`: proposed new file; confirm absence before creation.
 
 ## Dependency-ordered atomic checklist
 
-- [ ] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §9; experiments.md F03,F04,F11,F13,F15,F16 assumptions and required decisions recorded.
-- [ ] Implement validate persistence-before-response at crash boundaries in scoped deliverables. Condition: Named append/sync/truncate/rename failpoints produce reproducible subprocess histories; failure halts dependent responses; restart retains synchronized protocol prefix under documented storage assumptions; full acknowledged economic effects are accepted in m06.
-- [ ] Add substantive adverse fixtures to storage_crashes. Condition: nonzero listed cases and assertions that detect the named regressions.
-- [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-- [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [ ] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §9; experiments.md F03, F04, F11, F13, F15, F16 assumptions and required decisions recorded.
+* [ ] Implement validate persistence-before-response at crash boundaries in scoped deliverables. Condition: Named append/sync/truncate/rename failpoints produce reproducible subprocess histories; failure halts dependent responses; restart retains synchronized protocol prefix under documented storage assumptions; full acknowledged economic effects are accepted in m06.
+* [ ] Add substantive adverse fixtures to storage_crashes. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 
 The integration target below is PLANNED, not baseline coverage. The task must create it and list nonzero cases; a zero-match filter is never success.
 
 ```bash
-export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="/opt/homebrew/bin:$HOME/.cargo/bin:$PATH"
 cargo fmt --check
 cargo check
 cargo clippy --all-targets

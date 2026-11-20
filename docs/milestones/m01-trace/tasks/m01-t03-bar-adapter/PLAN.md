@@ -12,25 +12,25 @@ execution-model.md §5.3, §11; limitations.md §4.5. Resolve mandatory ambiguit
 
 ## File changes
 
-- `src/market/bar_adapter.rs`: proposed new file; confirm absence before creation.
-- `src/market/replay.rs`: existing file to modify; some are empty stubs.
-- `src/market/mod.rs`: existing file to modify; some are empty stubs.
-- `tests/bar_adapter.rs`: proposed new file; confirm absence before creation.
+* `src/market/bar_adapter.rs`: proposed new file; confirm absence before creation.
+* `src/market/replay.rs`: existing file to modify; some are empty stubs.
+* `src/market/mod.rs`: existing file to modify; some are empty stubs.
+* `tests/bar_adapter.rs`: proposed new file; confirm absence before creation.
 
 ## Dependency-ordered atomic checklist
 
-- [ ] Confirm predecessor evidence and relevant contract. Condition: execution-model.md §5.3, §11; limitations.md §4.5 assumptions and required decisions recorded.
-- [ ] Implement build explicit ohlcv adapter and strategy information boundary in scoped deliverables. Condition: Opening quote then liquidity-clear ordering is fixed; spread/size/collar parameters are recorded; future open never reaches strategy decision callback.
-- [ ] Add substantive adverse fixtures to bar_adapter. Condition: nonzero listed cases and assertions that detect the named regressions.
-- [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-- [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [ ] Confirm predecessor evidence and relevant contract. Condition: execution-model.md §5.3, §11; limitations.md §4.5 assumptions and required decisions recorded.
+* [ ] Implement build explicit ohlcv adapter and strategy information boundary in scoped deliverables. Condition: Opening quote then liquidity-clear ordering is fixed; spread/size/collar parameters are recorded; future open never reaches strategy decision callback.
+* [ ] Add substantive adverse fixtures to bar_adapter. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 
 The integration target below is PLANNED, not baseline coverage. The task must create it and list nonzero cases; a zero-match filter is never success.
 
 ```bash
-export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="/opt/homebrew/bin:$HOME/.cargo/bin:$PATH"
 cargo fmt --check
 cargo check
 cargo clippy --all-targets
@@ -46,6 +46,6 @@ Adversarial schedules and incomplete contracts can invalidate apparently correct
 
 ## Cross-task ownership and acceptance checks
 
-Freeze `StrategyCallback` and the observation schedule in `market/bar_adapter.rs`. `market/replay.rs` owns only pure trace iteration/bar reveal scheduling, not cluster submission. m06-t02 implements this exact callback with the SMA strategy and owns the production driver. Final close intents are NotSubmitted(NoNextBar); pre-existing GTC orders remain in state/digests.
+Freeze `StrategyCallback` and the observation schedule in `market/bar_adapter.rs` . `market/replay.rs` owns only pure trace iteration/bar reveal scheduling, not cluster submission. m06-t02 implements this exact callback with the SMA strategy and owns the production driver. Final close intents are NotSubmitted(NoNextBar); pre-existing GTC orders remain in state/digests.
 
 A recording callback must observe only closed bars; prove the next open is unavailable until the prior decision is complete. Test final-bar policy and parameterized spread/size/collar.

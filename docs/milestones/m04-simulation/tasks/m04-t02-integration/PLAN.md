@@ -12,27 +12,27 @@ execution-model.md §1, §10–11; raft-design.md §8.9. Resolve mandatory ambig
 
 ## File changes
 
-- `src/simulator/mod.rs`: prerequisite-created module root to modify; export cluster.
+* `src/simulator/mod.rs`: prerequisite-created module root to modify; export cluster.
 
-- `src/simulator/cluster.rs`: proposed new file; confirm absence before creation.
-- `src/client/mod.rs`: proposed new file; confirm absence before creation.
-- `src/lib.rs`: existing file to modify; some are empty stubs.
-- `tests/cluster_simulation.rs`: proposed new file; confirm absence before creation.
+* `src/simulator/cluster.rs`: proposed new file; confirm absence before creation.
+* `src/client/mod.rs`: proposed new file; confirm absence before creation.
+* `src/lib.rs`: existing file to modify; some are empty stubs.
+* `tests/cluster_simulation.rs`: proposed new file; confirm absence before creation.
 
 ## Dependency-ordered atomic checklist
 
-- [ ] Confirm predecessor evidence and relevant contract. Condition: execution-model.md §1, §10–11; raft-design.md §8.9 assumptions and required decisions recorded.
-- [ ] Implement wire committed application and retrying clients in scoped deliverables. Condition: Genesis and market events enter log; only committed entries apply; retry after response loss yields one logical order and original outcome at successor.
-- [ ] Add substantive adverse fixtures to cluster_simulation. Condition: nonzero listed cases and assertions that detect the named regressions.
-- [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-- [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [ ] Confirm predecessor evidence and relevant contract. Condition: execution-model.md §1, §10–11; raft-design.md §8.9 assumptions and required decisions recorded.
+* [ ] Implement wire committed application and retrying clients in scoped deliverables. Condition: Genesis and market events enter log; only committed entries apply; retry after response loss yields one logical order and original outcome at successor.
+* [ ] Add substantive adverse fixtures to cluster_simulation. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 
 The integration target below is PLANNED, not baseline coverage. The task must create it and list nonzero cases; a zero-match filter is never success.
 
 ```bash
-export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="/opt/homebrew/bin:$HOME/.cargo/bin:$PATH"
 cargo fmt --check
 cargo check
 cargo clippy --all-targets

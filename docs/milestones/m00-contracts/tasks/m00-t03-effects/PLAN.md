@@ -12,34 +12,34 @@ raft-design.md §4–7, §9. Resolve mandatory ambiguities through the [m00 ADR]
 
 ## File changes
 
-- `src/common/rng.rs`: create or modify the prerequisite-owned module as specified below.
-- `src/common/mod.rs`: create or modify the prerequisite-owned module as specified below.
+* `src/common/rng.rs`: create or modify the prerequisite-owned module as specified below.
+* `src/common/mod.rs`: create or modify the prerequisite-owned module as specified below.
 
-- `src/raft/effects.rs`: owned output; modify if supplied by a predecessor, otherwise create.
+* `src/raft/effects.rs`: owned output; modify if supplied by a predecessor, otherwise create.
 
-- `src/raft/mod.rs`: existing file to modify; some are empty stubs.
-- `src/raft/core.rs`: new file to create; absent at reviewed baseline.
-- `src/raft/rpc.rs`: existing file to modify; some are empty stubs.
-- `src/lib.rs`: existing file to modify; some are empty stubs.
+* `src/raft/mod.rs`: existing file to modify; some are empty stubs.
+* `src/raft/core.rs`: new file to create; absent at reviewed baseline.
+* `src/raft/rpc.rs`: existing file to modify; some are empty stubs.
+* `src/lib.rs`: existing file to modify; some are empty stubs.
 
-- `tests/raft_contracts.rs`: new substantive integration test target to create; owned by this task.
+* `tests/raft_contracts.rs`: new substantive integration test target to create; owned by this task.
 
 Required raft_contracts fixtures: dependent vote/append sends withheld until matching persistence completion; wrong/duplicate token cannot release effects; completion-generated Ready cannot overtake older effects; multiple committed entries are delivered once in order while apply completion is delayed; wrong/duplicate Applied does not advance progress; client success waits for matching apply outcome. Detailed FIFO owner/cursor policy is accepted in ADR (2026-11-18); its exact API and substantive fixtures remain task outputs.
 
 ## Dependency-ordered atomic checklist
 
-- [ ] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §4–7, §9 assumptions and required decisions recorded.
-- [ ] Implement define pure raft inputs, effects, and completion protocol in scoped deliverables. Condition: Pure step interface exposes persistence tokens and applied acknowledgments; test proves dependent sends cannot escape before completion.
-- [ ] Add substantive adverse fixtures to raft_contracts. Condition: nonzero listed cases and assertions that detect the named regressions.
-- [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-- [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [ ] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §4–7, §9 assumptions and required decisions recorded.
+* [ ] Implement define pure raft inputs, effects, and completion protocol in scoped deliverables. Condition: Pure step interface exposes persistence tokens and applied acknowledgments; test proves dependent sends cannot escape before completion.
+* [ ] Add substantive adverse fixtures to raft_contracts. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 
 The integration target below is PLANNED, not baseline coverage. The task must create it and list nonzero cases; a zero-match filter is never success.
 
 ```bash
-export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="/opt/homebrew/bin:$HOME/.cargo/bin:$PATH"
 cargo fmt --check
 cargo check
 cargo clippy --all-targets
@@ -55,7 +55,7 @@ Adversarial schedules and incomplete contracts can invalidate apparently correct
 
 ## Cross-task ownership and acceptance checks
 
-Own the pure FIFO effect coordinator in `src/raft/effects.rs`, exported through `raft/mod.rs`. It governs Ready ordering, PersistToken validation, one in-flight apply and matching outcomes without I/O. m04-t02 and m06-t01 reuse this coordinator rather than reimplement ordering. Pin the seedable PRNG algorithm/type location at this API freeze; m03-t01 owns the corresponding Cargo dependency if one is needed. Simulator reuses that pinned implementation. Keep `raft/node.rs`, `raft/transport.rs`, and `raft/storage.rs` unexported reserved placeholders: production I/O belongs outside `raft`.
+Own the pure FIFO effect coordinator in `src/raft/effects.rs` , exported through `raft/mod.rs` . It governs Ready ordering, PersistToken validation, one in-flight apply and matching outcomes without I/O. m04-t02 and m06-t01 reuse this coordinator rather than reimplement ordering. Pin the seedable PRNG algorithm/type location at this API freeze; m03-t01 owns the corresponding Cargo dependency if one is needed. Simulator reuses that pinned implementation. Keep `raft/node.rs` , `raft/transport.rs` , and `raft/storage.rs` unexported reserved placeholders: production I/O belongs outside `raft` .
 
 Use deterministic completion-event fixtures for withheld sends, duplicate/wrong tokens, multi-entry contiguous delivery, delayed apply completion, step-down and reentrant callback ordering. Contract tests establish ordering only, not physical G3 durability.
 

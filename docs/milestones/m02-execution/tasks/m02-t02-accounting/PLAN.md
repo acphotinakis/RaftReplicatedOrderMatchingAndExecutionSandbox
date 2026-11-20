@@ -12,27 +12,27 @@ execution-model.md §3, §7–8. Resolve mandatory ambiguities through the [m00 
 
 ## File changes
 
-- `src/execution/mod.rs`: prerequisite-created module root to modify; export portfolio/state and preserve book API.
+* `src/execution/mod.rs`: prerequisite-created module root to modify; export portfolio/state and preserve book API.
 
-- `src/execution/portfolio.rs`: new file to create; absent at reviewed baseline.
-- `src/execution/validation.rs`: existing file to modify; some are empty stubs.
-- `src/execution/state.rs`: new file to create; absent at reviewed baseline.
-- `tests/execution_accounting.rs`: proposed new file; confirm absence before creation.
+* `src/execution/portfolio.rs`: new file to create; absent at reviewed baseline.
+* `src/execution/validation.rs`: existing file to modify; some are empty stubs.
+* `src/execution/state.rs`: new file to create; absent at reviewed baseline.
+* `tests/execution_accounting.rs`: proposed new file; confirm absence before creation.
 
 ## Dependency-ordered atomic checklist
 
-- [ ] Confirm predecessor evidence and relevant contract. Condition: execution-model.md §3, §7–8 assumptions and required decisions recorded.
-- [ ] Implement apply reservations and settlement atomically in scoped deliverables. Condition: Plan-before-mutate rejection leaves economic state unchanged; checked arithmetic and conservation hold after every fill; no negative available balances or overfills.
-- [ ] Add substantive adverse fixtures to execution_accounting. Condition: nonzero listed cases and assertions that detect the named regressions.
-- [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-- [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [ ] Confirm predecessor evidence and relevant contract. Condition: execution-model.md §3, §7–8 assumptions and required decisions recorded.
+* [ ] Implement apply reservations and settlement atomically in scoped deliverables. Condition: Plan-before-mutate rejection leaves economic state unchanged; checked arithmetic and conservation hold after every fill; no negative available balances or overfills.
+* [ ] Add substantive adverse fixtures to execution_accounting. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 
 The integration target below is PLANNED, not baseline coverage. The task must create it and list nonzero cases; a zero-match filter is never success.
 
 ```bash
-export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="/opt/homebrew/bin:$HOME/.cargo/bin:$PATH"
 cargo fmt --check
 cargo check
 cargo clippy --all-targets
@@ -48,6 +48,6 @@ Adversarial schedules and incomplete contracts can invalidate apparently correct
 
 ## Cross-task ownership and acceptance checks
 
-Own `src/execution/state.rs::AppState::apply` as the single composed command application path combining book, reservations, settlement and market reference (`last_trade_px`, `last_trade_qty`, `last_trace_seq`). Trade events update only that reference. Reserve `execution/faults.rs` and `metrics.rs` as unexported empty legacy placeholders; fault injection and sinks are outer-adapter concerns.
+Own `src/execution/state.rs::AppState::apply` as the single composed command application path combining book, reservations, settlement and market reference ( `last_trade_px` , `last_trade_qty` , `last_trace_seq` ). Trade events update only that reference. Reserve `execution/faults.rs` and `metrics.rs` as unexported empty legacy placeholders; fault injection and sinks are outer-adapter concerns.
 
 Drive the composed apply path to verify plan-before-mutate atomicity on rejection/overflow, conservation, trade reference updates with no fills, and expected pending GTC reservations.

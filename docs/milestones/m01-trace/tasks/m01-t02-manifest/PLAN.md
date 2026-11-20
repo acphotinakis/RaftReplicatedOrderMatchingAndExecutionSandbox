@@ -12,26 +12,26 @@ experiments.md §2.2, §8. Resolve mandatory ambiguities through the [m00 ADR](.
 
 ## File changes
 
-- `Cargo.toml`: existing manifest to modify only if the hashing dependency supplied by m00-t02 needs features.
+* `Cargo.toml`: existing manifest to modify only if the hashing dependency supplied by m00-t02 needs features.
 
-- `src/market/trace.rs`: proposed new file; confirm absence before creation.
-- `src/market/mod.rs`: existing file to modify; some are empty stubs.
-- `tests/trace_manifest.rs`: proposed new file; confirm absence before creation.
+* `src/market/trace.rs`: proposed new file; confirm absence before creation.
+* `src/market/mod.rs`: existing file to modify; some are empty stubs.
+* `tests/trace_manifest.rs`: proposed new file; confirm absence before creation.
 
 ## Dependency-ordered atomic checklist
 
-- [ ] Confirm predecessor evidence and relevant contract. Condition: experiments.md §2.2, §8 assumptions and required decisions recorded.
-- [ ] Implement publish immutable traces and verified manifests in scoped deliverables. Condition: Identical normalized inputs produce identical event bytes/hash; changing or truncating a trace fails verification before replay.
-- [ ] Add substantive adverse fixtures to trace_manifest. Condition: nonzero listed cases and assertions that detect the named regressions.
-- [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-- [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [ ] Confirm predecessor evidence and relevant contract. Condition: experiments.md §2.2, §8 assumptions and required decisions recorded.
+* [ ] Implement publish immutable traces and verified manifests in scoped deliverables. Condition: Identical normalized inputs produce identical event bytes/hash; changing or truncating a trace fails verification before replay.
+* [ ] Add substantive adverse fixtures to trace_manifest. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 
 The integration target below is PLANNED, not baseline coverage. The task must create it and list nonzero cases; a zero-match filter is never success.
 
 ```bash
-export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="/opt/homebrew/bin:$HOME/.cargo/bin:$PATH"
 cargo fmt --check
 cargo check
 cargo clippy --all-targets
@@ -47,6 +47,6 @@ Adversarial schedules and incomplete contracts can invalidate apparently correct
 
 ## Cross-task ownership and acceptance checks
 
-Reuse the canonical Command::MarketEvent payload encoder from m00-t02. Trace framing/manifest bytes are distinct from command payload bytes; the payload embedded in each trace record is byte-identical to the payload proposed to Raft. No second economic codec is permitted.
+Reuse the canonical Command:: MarketEvent payload encoder from m00-t02. Trace framing/manifest bytes are distinct from command payload bytes; the payload embedded in each trace record is byte-identical to the payload proposed to Raft. No second economic codec is permitted.
 
 Verify byte equality between stored trace payload and m00-t02 encoding, mutation/truncation rejection, and stable manifest hashes.

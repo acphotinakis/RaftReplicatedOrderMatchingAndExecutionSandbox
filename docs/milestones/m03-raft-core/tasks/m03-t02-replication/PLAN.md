@@ -12,27 +12,27 @@ raft-design.md §8.5, §8.7. Resolve mandatory ambiguities through the [m00 ADR]
 
 ## File changes
 
-- `src/raft/core.rs`: prerequisite-created by m00-t03 and modified by m03-t01; extend dispatch and replication progress transitions.
+* `src/raft/core.rs`: prerequisite-created by m00-t03 and modified by m03-t01; extend dispatch and replication progress transitions.
 
-- `src/raft/log.rs`: existing file to modify; some are empty stubs.
-- `src/raft/replication.rs`: existing file to modify; some are empty stubs.
-- `src/raft/rpc.rs`: existing file to modify; some are empty stubs.
-- `tests/raft_replication.rs`: existing file to modify; some are empty stubs.
+* `src/raft/log.rs`: existing file to modify; some are empty stubs.
+* `src/raft/replication.rs`: existing file to modify; some are empty stubs.
+* `src/raft/rpc.rs`: existing file to modify; some are empty stubs.
+* `tests/raft_replication.rs`: existing file to modify; some are empty stubs.
 
 ## Dependency-ordered atomic checklist
 
-- [ ] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §8.5, §8.7 assumptions and required decisions recorded.
-- [ ] Implement append, heartbeat checks, and suffix repair in scoped deliverables. Condition: Empty AppendEntries undergo prefix checks; only real conflicts truncate; committed entries never truncate; stale replies cannot invent match progress.
-- [ ] Add substantive adverse fixtures to raft_replication. Condition: nonzero listed cases and assertions that detect the named regressions.
-- [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-- [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [ ] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §8.5, §8.7 assumptions and required decisions recorded.
+* [ ] Implement append, heartbeat checks, and suffix repair in scoped deliverables. Condition: Empty AppendEntries undergo prefix checks; only real conflicts truncate; committed entries never truncate; stale replies cannot invent match progress.
+* [ ] Add substantive adverse fixtures to raft_replication. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 
 The integration target below is PLANNED, not baseline coverage. The task must create it and list nonzero cases; a zero-match filter is never success.
 
 ```bash
-export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="/opt/homebrew/bin:$HOME/.cargo/bin:$PATH"
 cargo fmt --check
 cargo check
 cargo clippy --all-targets

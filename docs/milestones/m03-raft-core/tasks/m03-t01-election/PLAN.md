@@ -12,26 +12,26 @@ raft-design.md §3–4, §8.1–8.4. Resolve mandatory ambiguities through the [
 
 ## File changes
 
-- `src/raft/core.rs`: created by m00-t03; modify prerequisite output, absent at reviewed baseline.
-- `src/raft/election.rs`: existing file to modify; some are empty stubs.
-- `src/raft/timer.rs`: existing file to modify; some are empty stubs.
-- `tests/raft_election.rs`: existing file to modify; some are empty stubs.
-- `Cargo.toml`: existing file to modify; some are empty stubs.
+* `src/raft/core.rs`: created by m00-t03; modify prerequisite output, absent at reviewed baseline.
+* `src/raft/election.rs`: existing file to modify; some are empty stubs.
+* `src/raft/timer.rs`: existing file to modify; some are empty stubs.
+* `tests/raft_election.rs`: existing file to modify; some are empty stubs.
+* `Cargo.toml`: existing file to modify; some are empty stubs.
 
 ## Dependency-ordered atomic checklist
 
-- [ ] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §3–4, §8.1–8.4 assumptions and required decisions recorded.
-- [ ] Implement terms, voting, and logical elections in scoped deliverables. Condition: Seed replay reproduces timeout draws; only eligible candidates win; duplicate votes count once; denied/stale traffic does not reset timers.
-- [ ] Add substantive adverse fixtures to raft_election. Condition: nonzero listed cases and assertions that detect the named regressions.
-- [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-- [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [ ] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §3–4, §8.1–8.4 assumptions and required decisions recorded.
+* [ ] Implement terms, voting, and logical elections in scoped deliverables. Condition: Seed replay reproduces timeout draws; only eligible candidates win; duplicate votes count once; denied/stale traffic does not reset timers.
+* [ ] Add substantive adverse fixtures to raft_election. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 
 The integration target below is PLANNED, not baseline coverage. The task must create it and list nonzero cases; a zero-match filter is never success.
 
 ```bash
-export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="/opt/homebrew/bin:$HOME/.cargo/bin:$PATH"
 cargo fmt --check
 cargo check
 cargo clippy --all-targets

@@ -12,25 +12,25 @@ raft-design.md §10.4–10.5; limitations.md §4.3. Resolve mandatory ambiguitie
 
 ## File changes
 
-- `src/storage/mod.rs`: prerequisite-created module root to modify; export recovery.
+* `src/storage/mod.rs`: prerequisite-created module root to modify; export recovery.
 
-- `src/storage/recovery.rs`: proposed new file; confirm absence before creation.
-- `tests/raft_recovery.rs`: existing file to modify; some are empty stubs.
+* `src/storage/recovery.rs`: proposed new file; confirm absence before creation.
+* `tests/raft_recovery.rs`: existing file to modify; some are empty stubs.
 
 ## Dependency-ordered atomic checklist
 
-- [ ] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §10.4–10.5; limitations.md §4.3 assumptions and required decisions recorded.
-- [ ] Implement recover validated logs without inventing commitment in scoped deliverables. Condition: Every byte-cut tail fixture yields approved prefix or refusal; mid-log corruption refuses startup; term/vote restored while commit/apply start at zero.
-- [ ] Add substantive adverse fixtures to raft_recovery. Condition: nonzero listed cases and assertions that detect the named regressions.
-- [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-- [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [ ] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §10.4–10.5; limitations.md §4.3 assumptions and required decisions recorded.
+* [ ] Implement recover validated logs without inventing commitment in scoped deliverables. Condition: Every byte-cut tail fixture yields approved prefix or refusal; mid-log corruption refuses startup; term/vote restored while commit/apply start at zero.
+* [ ] Add substantive adverse fixtures to raft_recovery. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 
 The integration target below is PLANNED, not baseline coverage. The task must create it and list nonzero cases; a zero-match filter is never success.
 
 ```bash
-export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="/opt/homebrew/bin:$HOME/.cargo/bin:$PATH"
 cargo fmt --check
 cargo check
 cargo clippy --all-targets

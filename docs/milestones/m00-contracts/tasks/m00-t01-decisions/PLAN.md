@@ -12,28 +12,28 @@ docs/specs/architecture.md §12; execution-model.md §2, §5.3; raft-design.md �
 
 ## File changes
 
-- `docs/specs/architecture.md`: existing specification to reconcile only for accepted choices and observed baseline corrections.
-- `docs/specs/raft-design.md`: existing specification to reconcile only for accepted choices and observed baseline corrections.
-- `docs/specs/execution-model.md`: existing specification to reconcile only for accepted choices and observed baseline corrections.
-- `docs/specs/experiments.md`: existing specification to reconcile only for accepted choices and observed baseline corrections.
-- `docs/specs/limitations.md`: existing specification to reconcile only for accepted choices and observed baseline corrections.
+* `docs/specs/architecture.md`: existing specification to reconcile only for accepted choices and observed baseline corrections.
+* `docs/specs/raft-design.md`: existing specification to reconcile only for accepted choices and observed baseline corrections.
+* `docs/specs/execution-model.md`: existing specification to reconcile only for accepted choices and observed baseline corrections.
+* `docs/specs/experiments.md`: existing specification to reconcile only for accepted choices and observed baseline corrections.
+* `docs/specs/limitations.md`: existing specification to reconcile only for accepted choices and observed baseline corrections.
 
-- `docs/milestones/m00-contracts/decisions/0001-executable-baseline.md`: existing accepted-policy ADR to reconcile without reopening accepted decisions; do not recreate.
+* `docs/milestones/m00-contracts/decisions/0001-executable-baseline.md`: existing accepted-policy ADR to reconcile without reopening accepted decisions; do not recreate.
 
 ## Dependency-ordered atomic checklist
 
-- [ ] Confirm predecessor evidence and relevant contract. Condition: docs/specs/architecture.md §12; execution-model.md §2, §5.3; raft-design.md §9–10 assumptions and required decisions recorded.
-- [ ] Implement resolve executable specification decisions in scoped deliverables. Condition: every mandatory ADR row has explicit owner acceptance with owner/date/scope/affected sections, and all five specs are reconciled; record m00-t02's schema/tag/bounds/golden-vector freeze before consumers and m04-t03 B's model/fairness freeze before model execution. These are successor gates, not prerequisites for m00-t01 closure.
-- [ ] Reconcile the existing accepted-policy record. Condition: no accepted execution/persistence/recovery choice is reopened; D-05 remains a later m06 gate and technical freeze ownership is explicit.
-- [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-- [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [ ] Confirm predecessor evidence and relevant contract. Condition: docs/specs/architecture.md §12; execution-model.md §2, §5.3; raft-design.md §9–10 assumptions and required decisions recorded.
+* [ ] Implement resolve executable specification decisions in scoped deliverables. Condition: every mandatory ADR row has explicit owner acceptance with owner/date/scope/affected sections, and all five specs are reconciled; record m00-t02's schema/tag/bounds/golden-vector freeze before consumers and m04-t03 B's model/fairness freeze before model execution. These are successor gates, not prerequisites for m00-t01 closure.
+* [ ] Reconcile the existing accepted-policy record. Condition: no accepted execution/persistence/recovery choice is reopened; D-05 remains a later m06 gate and technical freeze ownership is explicit.
+* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 
 Cargo gates establish baseline, not approval of a design decision. The substantive gate is manual acceptance of the ADR's mandatory decisions.
 
 ```bash
-export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="/opt/homebrew/bin:$HOME/.cargo/bin:$PATH"
 cargo fmt --check
 cargo check
 cargo clippy --all-targets

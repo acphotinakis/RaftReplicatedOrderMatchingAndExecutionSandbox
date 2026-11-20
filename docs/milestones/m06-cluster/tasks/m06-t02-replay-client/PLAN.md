@@ -12,34 +12,34 @@ execution-model.md §10–11; architecture.md D-16. Resolve mandatory ambiguitie
 
 ## File changes
 
-- `src/replay/mod.rs`: owned output; modify if supplied by a predecessor, otherwise create.
-- `src/replay/driver.rs`: owned output; modify if supplied by a predecessor, otherwise create.
-- `src/common/config.rs`: owned output; modify if supplied by a predecessor, otherwise create.
-- `config/market.toml`: owned output; modify if supplied by a predecessor, otherwise create.
+* `src/replay/mod.rs`: owned output; modify if supplied by a predecessor, otherwise create.
+* `src/replay/driver.rs`: owned output; modify if supplied by a predecessor, otherwise create.
+* `src/common/config.rs`: owned output; modify if supplied by a predecessor, otherwise create.
+* `config/market.toml`: owned output; modify if supplied by a predecessor, otherwise create.
 
-- `src/args.rs`: existing file to modify; some are empty stubs.
-- `src/cli.rs`: existing file to modify; some are empty stubs.
-- `src/client/mod.rs`: prerequisite-created file to modify; supplied by m04-t02.
-- `src/strategy/mod.rs`: existing file to modify; some are empty stubs.
-- `src/strategy/sma_crossover.rs`: existing file to modify; some are empty stubs.
-- `src/lib.rs`: existing file to modify; some are empty stubs.
-- `config/strategy.toml`: existing file to modify.
-- `tests/replay_cli.rs`: proposed new file; confirm absence before creation.
+* `src/args.rs`: existing file to modify; some are empty stubs.
+* `src/cli.rs`: existing file to modify; some are empty stubs.
+* `src/client/mod.rs`: prerequisite-created file to modify; supplied by m04-t02.
+* `src/strategy/mod.rs`: existing file to modify; some are empty stubs.
+* `src/strategy/sma_crossover.rs`: existing file to modify; some are empty stubs.
+* `src/lib.rs`: existing file to modify; some are empty stubs.
+* `config/strategy.toml`: existing file to modify.
+* `tests/replay_cli.rs`: proposed new file; confirm absence before creation.
 
 ## Dependency-ordered atomic checklist
 
-- [ ] Confirm predecessor evidence and relevant contract. Condition: execution-model.md §10–11; architecture.md D-16 assumptions and required decisions recorded.
-- [ ] Implement expose node/replay/inspect cli and sma driver in scoped deliverables. Condition: Existing ingestion commands continue to work; seeded lockstep replay submits Genesis and normalized events; integer SMA crossover has explicit warmup and future-data isolation.
-- [ ] Add substantive adverse fixtures to replay_cli. Condition: nonzero listed cases and assertions that detect the named regressions.
-- [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-- [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [ ] Confirm predecessor evidence and relevant contract. Condition: execution-model.md §10–11; architecture.md D-16 assumptions and required decisions recorded.
+* [ ] Implement expose node/replay/inspect cli and sma driver in scoped deliverables. Condition: Existing ingestion commands continue to work; seeded lockstep replay submits Genesis and normalized events; integer SMA crossover has explicit warmup and future-data isolation.
+* [ ] Add substantive adverse fixtures to replay_cli. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 
 The integration target below is PLANNED, not baseline coverage. The task must create it and list nonzero cases; a zero-match filter is never success.
 
 ```bash
-export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="/opt/homebrew/bin:$HOME/.cargo/bin:$PATH"
 cargo fmt --check
 cargo check
 cargo clippy --all-targets
@@ -59,4 +59,4 @@ Own the cluster submission loop in replay/driver.rs (exported by replay/mod.rs a
 
 Review client/replay first, then CLI/SMA. Exercise no lookahead, warmup, integer SMA overflow and final NoNextBar behavior, stable retry keys, and existing bars/quotes/trades/list/plot CLI regression fixtures. Run existing ingestion tests as well as replay_cli.
 
-Run `cargo test --lib market::`, `cargo test --test market_download` (requires loopback), and `cargo run -- list` in addition to replay_cli. Record a blocked environment honestly; do not replace these with only a new CLI test.
+Run `cargo test --lib market::` , `cargo test --test market_download` (requires loopback), and `cargo run -- list` in addition to replay_cli. Record a blocked environment honestly; do not replace these with only a new CLI test.

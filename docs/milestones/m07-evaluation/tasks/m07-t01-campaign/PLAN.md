@@ -12,30 +12,30 @@ experiments.md F01–F16, §6–8; limitations.md §3. Resolve mandatory ambigui
 
 ## File changes
 
-- `tests/fixtures/digest_history/`: create or modify the prerequisite-owned module as specified below.
+* `tests/fixtures/digest_history/`: create or modify the prerequisite-owned module as specified below.
 
-- `scripts/check_digest_history.rs`: owned output; modify if supplied by a predecessor, otherwise create.
-- `Cargo.toml`: owned output; modify if supplied by a predecessor, otherwise create.
+* `scripts/check_digest_history.rs`: owned output; modify if supplied by a predecessor, otherwise create.
+* `Cargo.toml`: owned output; modify if supplied by a predecessor, otherwise create.
 
-- `scripts/run_fault_campaign.sh`: proposed new file; confirm absence before creation.
-- `tests/fault_campaign.rs`: proposed new file; confirm absence before creation.
+* `scripts/run_fault_campaign.sh`: proposed new file; confirm absence before creation.
+* `tests/fault_campaign.rs`: proposed new file; confirm absence before creation.
 
 The verifier owns `evidence/correctness/` under this task package and records campaign output there. The implementer authors no evidence path; the script must require an explicit `--output` argument that points at a verifier-owned directory.
 
 ## Dependency-ordered atomic checklist
 
-- [ ] Confirm predecessor evidence and relevant contract. Condition: experiments.md F01–F16, §6–8; limitations.md §3 assumptions and required decisions recorded.
-- [ ] Implement package reproducible correctness campaign in scoped deliverables. Condition: All non-snapshot scenarios have recorded pass/fail and provenance; memory-only evidence cannot satisfy G3; deterministic comparison uses same applied index and economic projections across runs.
-- [ ] Add substantive adverse fixtures to fault_campaign. Condition: nonzero listed cases and assertions that detect the named regressions.
-- [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-- [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [ ] Confirm predecessor evidence and relevant contract. Condition: experiments.md F01–F16, §6–8; limitations.md §3 assumptions and required decisions recorded.
+* [ ] Implement package reproducible correctness campaign in scoped deliverables. Condition: All non-snapshot scenarios have recorded pass/fail and provenance; memory-only evidence cannot satisfy G3; deterministic comparison uses same applied index and economic projections across runs.
+* [ ] Add substantive adverse fixtures to fault_campaign. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 
 The integration target below is PLANNED, not baseline coverage. The task must create it and list nonzero cases; a zero-match filter is never success.
 
 ```bash
-export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="/opt/homebrew/bin:$HOME/.cargo/bin:$PATH"
 cargo fmt --check
 cargo check
 cargo clippy --all-targets
@@ -54,10 +54,10 @@ Adversarial schedules and incomplete contracts can invalidate apparently correct
 
 ## Cross-task ownership and acceptance checks
 
-Own offline common-index checker `scripts/check_digest_history.rs`, exposed as a Cargo binary via explicit [[bin]] path in Cargo.toml. Consume m04/m06 DigestRecord histories; verify contiguous per-incarnation index ranges, term/log-prefix consistency, and equality of canonical component/state digests at every common index. A final Status hash alone is insufficient. Packaging owns no scenario certification; consume each unique owner from experiments §9.1. Run named core/simulation/file/process groups and propagate any missing/failed evidence.
+Own offline common-index checker `scripts/check_digest_history.rs` , exposed as a Cargo binary via explicit [[bin]] path in Cargo.toml. Consume m04/m06 DigestRecord histories; verify contiguous per-incarnation index ranges, term/log-prefix consistency, and equality of canonical component/state digests at every common index. A final Status hash alone is insufficient. Packaging owns no scenario certification; consume each unique owner from experiments §9.1. Run named core/simulation/file/process groups and propagate any missing/failed evidence.
 
 Adverse fixtures must detect missing internal indexes, same-index/different-term or log, equal final hashes hiding earlier mismatch, and state/component mismatches. One passing comparison is not a substitute for all common indexes.
 
 Deliver deliberate history-gap/log/term/state mismatch fixtures under tests/fixtures/digest_history/. Verify the compiled checker via fault_campaign integration tests and its required --input/--output CLI; script failures propagate nonzero.
 
-Validate checker registration with `cargo run --bin check-digest-history -- --help`; fault_campaign must invoke that binary against both valid and intentionally corrupted fixtures. Cargo.toml registers name `check-digest-history` with path `scripts/check_digest_history.rs`.
+Validate checker registration with `cargo run --bin check-digest-history -- --help` ; fault_campaign must invoke that binary against both valid and intentionally corrupted fixtures. Cargo.toml registers name `check-digest-history` with path `scripts/check_digest_history.rs` .

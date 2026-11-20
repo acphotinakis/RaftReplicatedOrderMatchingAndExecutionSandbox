@@ -12,24 +12,24 @@ raft-design.md §8.6, §8.8–9. Resolve mandatory ambiguities through the [m00 
 
 ## File changes
 
-- `src/raft/core.rs`: created by m00-t03; modify prerequisite output, absent at reviewed baseline.
-- `src/raft/replication.rs`: existing file to modify; some are empty stubs.
-- `tests/raft_commit.rs`: proposed new file; confirm absence before creation.
+* `src/raft/core.rs`: created by m00-t03; modify prerequisite output, absent at reviewed baseline.
+* `src/raft/replication.rs`: existing file to modify; some are empty stubs.
+* `tests/raft_commit.rs`: proposed new file; confirm absence before creation.
 
 ## Dependency-ordered atomic checklist
 
-- [ ] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §8.6, §8.8–9 assumptions and required decisions recorded.
-- [ ] Implement safe commitment, no-op and ordered delivery in scoped deliverables. Condition: Self counts only after persistence completion; direct commitment requires current term; leader no-op advances prior prefix; applies remain contiguous without duplicate in-flight delivery.
-- [ ] Add substantive adverse fixtures to raft_commit. Condition: nonzero listed cases and assertions that detect the named regressions.
-- [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-- [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [ ] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §8.6, §8.8–9 assumptions and required decisions recorded.
+* [ ] Implement safe commitment, no-op and ordered delivery in scoped deliverables. Condition: Self counts only after persistence completion; direct commitment requires current term; leader no-op advances prior prefix; applies remain contiguous without duplicate in-flight delivery.
+* [ ] Add substantive adverse fixtures to raft_commit. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 
 The integration target below is PLANNED, not baseline coverage. The task must create it and list nonzero cases; a zero-match filter is never success.
 
 ```bash
-export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="/opt/homebrew/bin:$HOME/.cargo/bin:$PATH"
 cargo fmt --check
 cargo check
 cargo clippy --all-targets

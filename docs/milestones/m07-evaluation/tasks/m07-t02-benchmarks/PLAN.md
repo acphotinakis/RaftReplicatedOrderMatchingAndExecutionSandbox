@@ -12,30 +12,30 @@ experiments.md §3–4, §7; limitations.md §4.4. Resolve mandatory ambiguities
 
 ## File changes
 
-- `scripts/bench/matcher.rs`: proposed new file; confirm absence before creation.
-- `scripts/bench/cluster.rs`: proposed new file; confirm absence before creation.
-- `scripts/run_benchmarks.sh`: proposed new file; confirm absence before creation.
-- `Cargo.toml`: existing file to modify; some are empty stubs.
-- `tests/benchmark_contract.rs`: proposed new file; confirm absence before creation.
+* `scripts/bench/matcher.rs`: proposed new file; confirm absence before creation.
+* `scripts/bench/cluster.rs`: proposed new file; confirm absence before creation.
+* `scripts/run_benchmarks.sh`: proposed new file; confirm absence before creation.
+* `Cargo.toml`: existing file to modify; some are empty stubs.
+* `tests/benchmark_contract.rs`: proposed new file; confirm absence before creation.
 
 The verifier owns `evidence/performance/` under this task package and records benchmark output there. The implementer authors no evidence path; the script must require an explicit `--output` argument that points at a verifier-owned directory.
 
-Register explicit Cargo `[[bench]]` targets with `path = "scripts/bench/matcher.rs"` and `path = "scripts/bench/cluster.rs"`; no top-level benches edits are authorized. Benchmark evidence stays in this task's evidence/performance directory.
+Register explicit Cargo `[[bench]]` targets with `path = "scripts/bench/matcher.rs"` and `path = "scripts/bench/cluster.rs"` ; no top-level benches edits are authorized. Benchmark evidence stays in this task's evidence/performance directory.
 
 ## Dependency-ordered atomic checklist
 
-- [ ] Confirm predecessor evidence and relevant contract. Condition: experiments.md §3–4, §7; limitations.md §4.4 assumptions and required decisions recorded.
-- [ ] Implement measure four controlled baselines and tail latency in scoped deliverables. Condition: B1–B4 share workload and account semantics; open-loop intended-time latency, saturation, repeat counts, CI, CPU/kernel/compiler/flush policy and raw histograms are retained.
-- [ ] Add substantive adverse fixtures to benchmark_contract. Condition: nonzero listed cases and assertions that detect the named regressions.
-- [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-- [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [ ] Confirm predecessor evidence and relevant contract. Condition: experiments.md §3–4, §7; limitations.md §4.4 assumptions and required decisions recorded.
+* [ ] Implement measure four controlled baselines and tail latency in scoped deliverables. Condition: B1–B4 share workload and account semantics; open-loop intended-time latency, saturation, repeat counts, CI, CPU/kernel/compiler/flush policy and raw histograms are retained.
+* [ ] Add substantive adverse fixtures to benchmark_contract. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 
 The integration target below is PLANNED, not baseline coverage. The task must create it and list nonzero cases; a zero-match filter is never success.
 
 ```bash
-export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="/opt/homebrew/bin:$HOME/.cargo/bin:$PATH"
 cargo fmt --check
 cargo check
 cargo clippy --all-targets

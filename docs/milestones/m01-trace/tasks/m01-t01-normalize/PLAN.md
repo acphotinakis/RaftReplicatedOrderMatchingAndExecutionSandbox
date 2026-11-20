@@ -12,24 +12,24 @@ experiments.md §2.2; execution-model.md §2. Resolve mandatory ambiguities thro
 
 ## File changes
 
-- `src/market/normalize.rs`: proposed new file; confirm absence before creation.
-- `src/market/mod.rs`: existing file to modify; some are empty stubs.
-- `tests/market_normalization.rs`: proposed new file; confirm absence before creation.
+* `src/market/normalize.rs`: proposed new file; confirm absence before creation.
+* `src/market/mod.rs`: existing file to modify; some are empty stubs.
+* `tests/market_normalization.rs`: proposed new file; confirm absence before creation.
 
 ## Dependency-ordered atomic checklist
 
-- [ ] Confirm predecessor evidence and relevant contract. Condition: experiments.md §2.2; execution-model.md §2 assumptions and required decisions recorded.
-- [ ] Implement normalize raw records into exact integer events in scoped deliverables. Condition: Representable decimal prices map exactly to ticks; invalid/nonrepresentable inputs fail; timestamps and tie order remain stable.
-- [ ] Add substantive adverse fixtures to market_normalization. Condition: nonzero listed cases and assertions that detect the named regressions.
-- [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-- [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [ ] Confirm predecessor evidence and relevant contract. Condition: experiments.md §2.2; execution-model.md §2 assumptions and required decisions recorded.
+* [ ] Implement normalize raw records into exact integer events in scoped deliverables. Condition: Representable decimal prices map exactly to ticks; invalid/nonrepresentable inputs fail; timestamps and tie order remain stable.
+* [ ] Add substantive adverse fixtures to market_normalization. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 
 The integration target below is PLANNED, not baseline coverage. The task must create it and list nonzero cases; a zero-match filter is never success.
 
 ```bash
-export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="/opt/homebrew/bin:$HOME/.cargo/bin:$PATH"
 cargo fmt --check
 cargo check
 cargo clippy --all-targets

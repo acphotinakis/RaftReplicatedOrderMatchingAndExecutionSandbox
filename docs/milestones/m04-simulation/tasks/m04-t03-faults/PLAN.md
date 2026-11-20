@@ -12,34 +12,34 @@ experiments.md §5–6; raft-design.md §11–12. Resolve mandatory ambiguities 
 
 ## File changes
 
-- `tests/simulation_faults.rs`: proposed new file; confirm absence before creation.
-- `scripts/tla/raft.tla`: proposed new file; confirm absence before creation.
-- `scripts/tla/raft.cfg`: proposed new file; confirm absence before creation.
-- `scripts/check_model.sh`: proposed new file; confirm absence before creation.
+* `tests/simulation_faults.rs`: proposed new file; confirm absence before creation.
+* `scripts/tla/raft.tla`: proposed new file; confirm absence before creation.
+* `scripts/tla/raft.cfg`: proposed new file; confirm absence before creation.
+* `scripts/check_model.sh`: proposed new file; confirm absence before creation.
 
 ## Atomic authoring and acceptance increments
 
 Retain one task ID because the milestone exit compares model invariants and the concrete simulator at one pinned contract revision; neither tool's pass substitutes for the other. Work is sequenced into two independently accepted, reviewed and verified increments, rather than one combined implementation batch:
 
-- A: simulator F01,F02,F05–F10,F12,F14 cases, fixed seed set, expected assertions and replayable histories. Its accepted scope excludes TLA/model files.
-- B: TLA specification/configuration and TLC driver only, after a separate explicit acceptance of node/log/term bounds, dedup abstraction, message duplication/loss abstraction, fairness and checked invariants. Retain tool version/hash, explored-state count and invariant outcomes; unavailable TLC is BLOCKED.
+* A: simulator F01, F02, F05–F10, F12, F14 cases, fixed seed set, expected assertions and replayable histories. Its accepted scope excludes TLA/model files.
+* B: TLA specification/configuration and TLC driver only, after a separate explicit acceptance of node/log/term bounds, dedup abstraction, message duplication/loss abstraction, fairness and checked invariants. Retain tool version/hash, explored-state count and invariant outcomes; unavailable TLC is BLOCKED.
 
 Both increments must pass before the task is accepted. Neither increment is authorized by this planning correction. Model-specific numeric bounds may be resolved at the B gate; m00 must accept the policy that these are bounded-model claims and cannot establish Rust/storage correctness. This boundary preserves the 24-task roadmap while preventing an unreviewable mixed batch.
 
 ## Dependency-ordered atomic checklist
 
-- [ ] Confirm predecessor evidence and relevant contract. Condition: experiments.md §5–6; raft-design.md §11–12 assumptions and required decisions recorded.
-- [ ] Implement run protocol fault matrix and bounded formal model in scoped deliverables. Condition: F01,F02,F05–F10,F12,F14 pass under simulated storage assumptions; every failure records seed/history; bounded model checks declared invariants with retained TLC output.
-- [ ] Add substantive adverse fixtures to simulation_faults. Condition: nonzero listed cases and assertions that detect the named regressions.
-- [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-- [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [ ] Confirm predecessor evidence and relevant contract. Condition: experiments.md §5–6; raft-design.md §11–12 assumptions and required decisions recorded.
+* [ ] Implement run protocol fault matrix and bounded formal model in scoped deliverables. Condition: F01, F02, F05–F10, F12, F14 pass under simulated storage assumptions; every failure records seed/history; bounded model checks declared invariants with retained TLC output.
+* [ ] Add substantive adverse fixtures to simulation_faults. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 
 The integration target below is PLANNED, not baseline coverage. The task must create it and list nonzero cases; a zero-match filter is never success.
 
 ```bash
-export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="/opt/homebrew/bin:$HOME/.cargo/bin:$PATH"
 cargo fmt --check
 cargo check
 cargo clippy --all-targets

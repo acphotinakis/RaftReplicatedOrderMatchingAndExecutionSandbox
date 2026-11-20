@@ -12,28 +12,28 @@ execution-model.md §4, §9–10. Resolve mandatory ambiguities through the [m00
 
 ## File changes
 
-- `src/execution/state.rs`: prerequisite-created by m02-t02; modify atomic apply to wire session deduplication and canonical digest outcomes.
+* `src/execution/state.rs`: prerequisite-created by m02-t02; modify atomic apply to wire session deduplication and canonical digest outcomes.
 
-- `src/execution/sessions.rs`: new file to create; absent at reviewed baseline.
-- `src/execution/digest.rs`: new file to create; absent at reviewed baseline.
-- `src/execution/mod.rs`: existing file to modify; some are empty stubs.
-- `tests/execution_determinism.rs`: existing file to modify; some are empty stubs.
-- `Cargo.toml`: existing file to modify; some are empty stubs.
+* `src/execution/sessions.rs`: new file to create; absent at reviewed baseline.
+* `src/execution/digest.rs`: new file to create; absent at reviewed baseline.
+* `src/execution/mod.rs`: existing file to modify; some are empty stubs.
+* `tests/execution_determinism.rs`: existing file to modify; some are empty stubs.
+* `Cargo.toml`: existing file to modify; some are empty stubs.
 
 ## Dependency-ordered atomic checklist
 
-- [ ] Confirm predecessor evidence and relevant contract. Condition: execution-model.md §4, §9–10 assumptions and required decisions recorded.
-- [ ] Implement add replicated sessions and canonical state digests in scoped deliverables. Condition: Duplicate requests return original outcomes without repeat effects; sequences follow contract; repeated prefix application produces identical component SHA-256 digests.
-- [ ] Add substantive adverse fixtures to execution_determinism. Condition: nonzero listed cases and assertions that detect the named regressions.
-- [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-- [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [ ] Confirm predecessor evidence and relevant contract. Condition: execution-model.md §4, §9–10 assumptions and required decisions recorded.
+* [ ] Implement add replicated sessions and canonical state digests in scoped deliverables. Condition: Duplicate requests return original outcomes without repeat effects; sequences follow contract; repeated prefix application produces identical component SHA-256 digests.
+* [ ] Add substantive adverse fixtures to execution_determinism. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 
 The integration target below is PLANNED, not baseline coverage. The task must create it and list nonzero cases; a zero-match filter is never success.
 
 ```bash
-export PATH="$HOME/.cargo/bin:$PATH"
+export PATH="/opt/homebrew/bin:$HOME/.cargo/bin:$PATH"
 cargo fmt --check
 cargo check
 cargo clippy --all-targets
