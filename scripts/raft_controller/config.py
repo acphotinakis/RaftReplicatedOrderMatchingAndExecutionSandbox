@@ -53,7 +53,6 @@ def load_manifest(path: Path, tasks: dict[str, Task]) -> dict[str, Any]:
     expected = {
         "max_seq_length": 131072,
         "cache_type_kv": "q4_0",
-        "speculative_type": "mtp",
         "n_parallel": 1,
         "reasoning_budget": 768,
         "n_batch": 2048,
@@ -74,6 +73,8 @@ def load_manifest(path: Path, tasks: dict[str, Task]) -> dict[str, Any]:
         )
     if profile.get("gguf_variant") != "UD-Q4_K_XL":
         raise ControllerError("Pin model.load.gguf_variant=UD-Q4_K_XL")
+    if profile.get("speculative_type") not in {"mtp", "auto"}:
+        raise ControllerError("Pin model.load.speculative_type to mtp or auto")
     for key, value in expected.items():
         if profile.get(key) != value:
             raise ControllerError(f"Pin corrected run setting model.load.{key}={value}")
@@ -82,7 +83,6 @@ def load_manifest(path: Path, tasks: dict[str, Task]) -> dict[str, Any]:
         "parallel_slots": 1,
         "cache_type_kv": "q4_0",
         "reasoning_budget": 768,
-        "speculative_type": "mtp",
         "spec_drafter_kind": "mtp",
         "requested_n_batch": 2048,
         "requested_n_ubatch": 1024,
@@ -92,7 +92,9 @@ def load_manifest(path: Path, tasks: dict[str, Task]) -> dict[str, Any]:
         "n_cpu_moe": 0,
         "gpu_layers": -1,
     }
-    if any(verify.get(key) != value for key, value in required_verify.items()):
+    if verify.get("speculative_type") not in {"mtp", "auto"} or any(
+        verify.get(key) != value for key, value in required_verify.items()
+    ):
         raise ControllerError("Require verification of every pinned runtime setting")
     soft, hard = model.get("handoff_tokens", 85000), model.get("rotate_tokens", 100000)
     output = model.get("output_tokens", 8192)
