@@ -1,7 +1,7 @@
 # m00-t03: Define pure Raft inputs, effects, and completion protocol
 
 - Milestone: m00
-- State: Proposed
+- State: Accepted (reviewer READY and verifier PASS; recorded 2026-11-23)
 - Dependencies: m00-t02
 - [Task map](../../TASK-MAP.md)
 

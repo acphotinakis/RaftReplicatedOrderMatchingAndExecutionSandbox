@@ -15,6 +15,7 @@ use rromes::execution::command::{
     rejection_for_decision,
 };
 use rromes::execution::{Command, DedupeDecision};
+use rromes::execution::{OutcomeRecord, OutcomeResult, OutcomeStage, RejectionReason};
 
 fn hex(s: &str) -> Vec<u8> {
     (0..s.len())
@@ -42,6 +43,260 @@ const GOLDEN_TRADE: &str = "0001000000000000006400000000000000020200000000000000
 /// Schema: v1, client 0, seq 0, Genesis(SPY, scale -4, 2 accounts,
 /// publisher 99, external 98, max_price/max_quantity 1e12).
 const GOLDEN_GENESIS: &str = "0001000000000000000000000000000000000100000003535059fc000000020000000000000001000000003b9aca0000000000000001f400000000000000020000000077359400000000000000000000000000000000630000000000000062000000e8d4a51000000000e8d4a51000";
+
+/// Schema-authored: v1, client 7, offered seq 3, Apply=02, duplicate=00,
+/// Rejected=02, KeyConflict=0e. No expected bytes come from the codec.
+const GOLDEN_KEY_CONFLICT: &str = "0001000000000000000700000000000000030200020e";
+
+#[test]
+fn golden_key_conflict_outcome_is_exact_and_not_cacheable() {
+    let bytes = hex(GOLDEN_KEY_CONFLICT);
+    let outcome = OutcomeRecord::new(
+        7,
+        3,
+        OutcomeStage::Apply,
+        false,
+        OutcomeResult::Rejected(RejectionReason::KeyConflict),
+    )
+    .unwrap();
+    assert_eq!(OutcomeRecord::decode(&bytes).unwrap(), outcome);
+    assert_eq!(outcome.encode().unwrap(), bytes);
+    assert!(!outcome.is_cacheable());
+}
+
+#[test]
+fn outcome_codec_rejects_tags_truncation_trailing_and_version() {
+    let bytes = hex(GOLDEN_KEY_CONFLICT);
+    for length in 0..bytes.len() {
+        assert!(matches!(
+            OutcomeRecord::decode(&bytes[..length]),
+            Err(CommandError::Truncated { .. })
+        ));
+    }
+    for (offset, tag) in [(18, 3), (19, 2), (20, 0), (21, 0xff)] {
+        let mut bad = bytes.clone();
+        bad[offset] = tag;
+        assert_eq!(
+            OutcomeRecord::decode(&bad),
+            Err(CommandError::UnknownOutcomeTag { tag, offset })
+        );
+    }
+    let mut trailing = bytes.clone();
+    trailing.push(0);
+    assert_eq!(
+        OutcomeRecord::decode(&trailing),
+        Err(CommandError::TrailingBytes(1))
+    );
+    let mut unsupported = bytes;
+    unsupported[1] = 2;
+    assert_eq!(
+        OutcomeRecord::decode(&unsupported),
+        Err(CommandError::UnsupportedSchema(2))
+    );
+}
+
+#[test]
+fn outcome_cacheability_matches_execution_and_sequence_rejection_rules() {
+    for reason in [
+        RejectionReason::KeyConflict,
+        RejectionReason::StaleSequence,
+        RejectionReason::SequenceGap,
+        RejectionReason::SequenceExhausted,
+    ] {
+        let outcome = OutcomeRecord::new(
+            7,
+            3,
+            OutcomeStage::Apply,
+            false,
+            OutcomeResult::Rejected(reason),
+        )
+        .unwrap();
+        assert!(!outcome.is_cacheable());
+        assert_eq!(
+            OutcomeRecord::decode(&outcome.encode().unwrap()).unwrap(),
+            outcome
+        );
+        assert!(
+            OutcomeRecord::new(
+                7,
+                3,
+                OutcomeStage::Apply,
+                true,
+                OutcomeResult::Rejected(reason)
+            )
+            .is_err()
+        );
+    }
+    for reason in [
+        RejectionReason::Malformed,
+        RejectionReason::UnsupportedSchema,
+        RejectionReason::InvalidQuantity,
+        RejectionReason::InvalidPrice,
+        RejectionReason::CrossedQuote,
+        RejectionReason::NotInitialized,
+        RejectionReason::AlreadyInitialized,
+        RejectionReason::UnknownAccount,
+        RejectionReason::Unauthorized,
+        RejectionReason::InsufficientCash,
+        RejectionReason::InsufficientPosition,
+        RejectionReason::MarketSequenceRegression,
+        RejectionReason::ArithmeticOverflow,
+    ] {
+        for (stage, duplicate, cacheable) in [
+            (OutcomeStage::Admission, false, false),
+            (OutcomeStage::Apply, false, true),
+            (OutcomeStage::Apply, true, false),
+        ] {
+            let outcome =
+                OutcomeRecord::new(7, 3, stage, duplicate, OutcomeResult::Rejected(reason))
+                    .unwrap();
+            assert_eq!(outcome.is_cacheable(), cacheable);
+            assert_eq!(
+                OutcomeRecord::decode(&outcome.encode().unwrap()).unwrap(),
+                outcome
+            );
+        }
+    }
+    let accepted =
+        OutcomeRecord::new(7, 3, OutcomeStage::Apply, false, OutcomeResult::Accepted).unwrap();
+    assert!(accepted.is_cacheable());
+    assert_eq!(
+        accepted.encode().unwrap(),
+        hex("000100000000000000070000000000000003020001")
+    );
+    let replay = OutcomeRecord {
+        duplicate: true,
+        ..accepted
+    };
+    assert!(!replay.is_cacheable());
+    assert_eq!(
+        OutcomeRecord::decode(&replay.encode().unwrap()).unwrap(),
+        replay
+    );
+}
+
+#[test]
+fn outcome_inconsistent_stages_and_mutated_records_fail_validation() {
+    for (stage, duplicate, result) in [
+        (OutcomeStage::Admission, false, OutcomeResult::Accepted),
+        (
+            OutcomeStage::Admission,
+            true,
+            OutcomeResult::Rejected(RejectionReason::Malformed),
+        ),
+        (
+            OutcomeStage::Apply,
+            true,
+            OutcomeResult::Rejected(RejectionReason::KeyConflict),
+        ),
+    ] {
+        let record = OutcomeRecord {
+            client_id: 7,
+            request_sequence: 3,
+            stage,
+            duplicate,
+            result,
+        };
+        assert_eq!(record.encode(), Err(CommandError::InvalidOutcomeRecord));
+        assert!(!record.is_cacheable());
+    }
+    let mut admission_success = hex("000100000000000000070000000000000003020001");
+    admission_success[18] = 1;
+    assert_eq!(
+        OutcomeRecord::decode(&admission_success),
+        Err(CommandError::InvalidOutcomeRecord)
+    );
+}
+
+#[test]
+fn outcome_exhaustion_preserves_full_width_offered_sequence() {
+    let exhausted = OutcomeRecord::new(
+        u64::MAX,
+        u64::MAX,
+        OutcomeStage::Apply,
+        false,
+        OutcomeResult::Rejected(RejectionReason::SequenceExhausted),
+    )
+    .unwrap();
+    assert_eq!(
+        exhausted.encode().unwrap(),
+        hex("0001ffffffffffffffffffffffffffffffff02000211")
+    );
+    assert_eq!(
+        OutcomeRecord::decode(&exhausted.encode().unwrap()).unwrap(),
+        exhausted
+    );
+    assert!(!exhausted.is_cacheable());
+    assert_eq!(
+        OutcomeRecord::new(
+            7,
+            MAX_REQUEST_SEQUENCE + 1,
+            OutcomeStage::Apply,
+            false,
+            OutcomeResult::Accepted
+        ),
+        Err(CommandError::InvalidOutcomeRecord)
+    );
+}
+
+#[test]
+fn digest_record_preserves_wide_metadata_and_orders_components() {
+    use rromes::common::DigestRecord;
+    let make = |components| {
+        DigestRecord::new(1, u64::MAX, 4, u64::MAX, [1; 32], [2; 32], components).unwrap()
+    };
+    let first = make(vec![("orders".into(), [3; 32]), ("book".into(), [4; 32])]);
+    let second = make(vec![("book".into(), [4; 32]), ("orders".into(), [3; 32])]);
+    assert_eq!(first, second);
+    assert_eq!(first.term, u64::MAX);
+    assert_eq!(first.node_id, u64::MAX);
+    assert_eq!(
+        first
+            .component_digests
+            .keys()
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
+        vec!["book", "orders"]
+    );
+    assert_eq!(
+        DigestRecord::new(
+            1,
+            1,
+            1,
+            1,
+            [1; 32],
+            [2; 32],
+            vec![("book".into(), [1; 32]), ("book".into(), [2; 32])]
+        ),
+        Err(CommandError::DuplicateDigestComponent)
+    );
+}
+
+#[test]
+fn digest_empty_prefix_rejects_contradictory_state_but_allows_provenance() {
+    use rromes::common::DigestRecord;
+    assert!(DigestRecord::EMPTY_PREFIX.is_empty_prefix());
+    let empty = DigestRecord::new(0, 0, 123, u64::MAX, [0; 32], [0; 32], vec![]).unwrap();
+    assert!(empty.is_empty_prefix());
+    for (term, log, state, components) in [
+        (1, [0; 32], [0; 32], vec![]),
+        (0, [1; 32], [0; 32], vec![]),
+        (0, [0; 32], [1; 32], vec![]),
+        (0, [0; 32], [0; 32], vec![("book".into(), [0; 32])]),
+    ] {
+        assert_eq!(
+            DigestRecord::new(0, term, 0, 0, log, state, components),
+            Err(CommandError::InvalidEmptyPrefix)
+        );
+    }
+    assert!(
+        !DigestRecord {
+            state_digest: [1; 32],
+            ..empty
+        }
+        .is_empty_prefix()
+    );
+}
 
 #[cfg(test)]
 mod tests {

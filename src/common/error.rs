@@ -141,9 +141,26 @@ pub enum CommandError {
     #[error("sequence exhaustion: cannot advance past {0}")]
     SequenceExhausted(u64),
 
-    /// A `DigestRecord` at index 0 that is not the exact empty-prefix sentinel.
-    #[error("digest record at index 0 must be the exact empty-prefix sentinel")]
+    /// A zero-prefix record has nonempty state, term, hash chain or components.
+    #[error("digest record at index 0 must describe the empty state prefix")]
     InvalidEmptyPrefix,
+
+    /// A digest record declares the same component name more than once.
+    #[error("duplicate digest component name")]
+    DuplicateDigestComponent,
+
+    /// A frozen outcome field uses an unknown numeric tag.
+    #[error("unknown outcome tag {tag} at byte offset {offset}")]
+    UnknownOutcomeTag {
+        /// Byte value outside the frozen field's tag set.
+        tag: u8,
+        /// Offset of the invalid tag.
+        offset: usize,
+    },
+
+    /// An outcome combines stages/results/duplicate flags inconsistently.
+    #[error("invalid outcome stage, result or duplicate combination")]
+    InvalidOutcomeRecord,
 }
 
 /// Errors produced by canonical encode/decode.

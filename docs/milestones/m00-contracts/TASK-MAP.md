@@ -10,9 +10,9 @@
 
 | ID | Task | State | Dependencies | Outputs |
 |---|---|---|---|---|
-| [m00-t01](tasks/m00-t01-decisions/TASK.md) | Resolve executable specification decisions (**planner/owner checkpoint**, not implementer work) | Complete (documentation) | None | docs/specs/architecture.md; docs/specs/raft-design.md; docs/specs/execution-model.md; docs/specs/experiments.md; docs/specs/limitations.md; docs/milestones/m00-contracts/decisions/0001-executable-baseline.md |
-| [m00-t02](tasks/m00-t02-domain/TASK.md) | Define shared command and outcome contracts | Proposed | m00-t01 | src/common/error.rs; src/common/mod.rs; src/common/types.rs; src/execution/mod.rs; src/execution/command.rs; src/lib.rs; Cargo.toml; tests/contracts.rs |
-| [m00-t03](tasks/m00-t03-effects/TASK.md) | Define pure Raft inputs, effects, and completion protocol | Proposed | m00-t02 | src/common/rng.rs; src/common/mod.rs; src/raft/effects.rs; src/raft/mod.rs; src/raft/core.rs; src/raft/rpc.rs; src/lib.rs; tests/raft_contracts.rs |
+| [m00-t01](tasks/m00-t01-decisions/TASK.md) | Resolve executable specification decisions (**planner/owner checkpoint**, not implementer work) | Accepted (documentation; READY + PASS) | None | docs/specs/architecture.md; docs/specs/raft-design.md; docs/specs/execution-model.md; docs/specs/experiments.md; docs/specs/limitations.md; docs/milestones/m00-contracts/decisions/0001-executable-baseline.md |
+| [m00-t02](tasks/m00-t02-domain/TASK.md) | Define shared command and outcome contracts | Accepted (READY + PASS) | m00-t01 | src/common/error.rs; src/common/mod.rs; src/common/types.rs; src/execution/mod.rs; src/execution/command.rs; src/lib.rs; Cargo.toml; tests/contracts.rs |
+| [m00-t03](tasks/m00-t03-effects/TASK.md) | Define pure Raft inputs, effects, and completion protocol | Accepted (READY + PASS) | m00-t02 | src/common/rng.rs; src/common/mod.rs; src/raft/effects.rs; src/raft/mod.rs; src/raft/core.rs; src/raft/rpc.rs; src/lib.rs; tests/raft_contracts.rs |
 
 `m00-t01` is the only task in the roadmap assigned to the **planner plus the
 project user**, not to `raft-implementer`: its deliverable already exists, it needs
@@ -51,3 +51,12 @@ cases, enforced by a count gate, not by prose.
 | Integer ticks/lots | Rounding or overflow changes economic state | Exact conversion and checked-arithmetic fixtures |
 | G4 | Retries duplicate fills | `tests/contracts.rs` `Rejected(KeyConflict)` case plus decoding of the execution-model §4 table |
 | G3 | Write confused with sync/commit | `tests/raft_contracts.rs` send-withheld-until-completion case. m00 defines the protocol; it does not demonstrate durability. |
+
+## Milestone acceptance — 2026-11-23
+
+All three tasks are accepted with independent READY and PASS evidence. See the
+[milestone acceptance record](README.md#acceptance-record--2026-11-23) and each
+linked task report. m00-t02's missing review/verification gate is now closed;
+m01-t01's m00 prerequisite is satisfied. Unresolved successor decisions, including
+D-05 transport and the later finite formal-model configuration, retain their
+original downstream gates.

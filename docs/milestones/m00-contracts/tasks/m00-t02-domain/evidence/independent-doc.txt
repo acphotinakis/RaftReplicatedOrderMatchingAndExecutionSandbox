@@ -1,0 +1,6 @@
+$ /opt/homebrew/bin/cargo doc --no-deps --lib
+ Documenting raft_replicated_order_matching_and_execution_sandbox v0.1.0 (/Users/acphotinakis/dev/raft_replicated_order_matching_and_execution_sandbox)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.41s
+   Generated /Users/acphotinakis/dev/raft_replicated_order_matching_and_execution_sandbox/target/doc/rromes/index.html
+
+exit=0

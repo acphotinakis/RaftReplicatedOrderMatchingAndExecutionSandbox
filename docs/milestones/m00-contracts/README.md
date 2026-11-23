@@ -1,8 +1,8 @@
 # m00: Freeze contracts and reconcile specification gaps
 
-- State: Proposed
+- State: Accepted (contract milestone; READY + PASS for all three tasks)
 - Predecessors: None
-- Last reviewed: 2026-11-18
+- Last reviewed: 2026-11-23
 
 ## Goal
 
@@ -38,4 +38,22 @@ Snapshots, membership changes, real brokerage, cancellation extensions and specu
 3. The pure step interface exposes persistence tokens and applied acknowledgments; `tests/raft_contracts.rs` proves a dependent send is withheld until the matching `PersistCompleted`, that a wrong or duplicate token releases nothing, and that a reentrant completion cannot overtake an older `Ready`.
 4. `rng_seed: u64` and the PRNG type/module are frozen; no core path draws system entropy, clock, process or address bits.
 
-All three tasks require substantive tests/inspection, reviewer READY and verifier PASS. See [TASK-MAP](TASK-MAP.md). Accepted owner policies remain accepted; this correction does not accept an implementation task. m00-t01 records downstream freeze gates rather than waiting for m00-t02 or the formal model. Its documentation-only execution is authorized by the current user request; independent review/verification still determines completion.
+All three tasks require substantive tests/inspection, reviewer READY and verifier PASS. See [TASK-MAP](TASK-MAP.md). Accepted owner policies remain accepted; the original scope correction did not itself accept an implementation task. Current implementation acceptance is recorded below. m00-t01 records downstream freeze gates rather than waiting for m00-t02 or the formal model. Its documentation-only execution is authorized by the current user request; independent review/verification still determines completion.
+
+## Acceptance record — 2026-11-23
+
+The project user authorized closing the independent m00-t02 review/verification
+gap and recording m00 acceptance. All three task exits now have agreeing
+artifacts and READY/PASS evidence:
+
+| Task | Accepted result | Evidence |
+|---|---|---|
+| m00-t01 | Documentation complete; independent READY and observed PASS | [Report](tasks/m00-t01-decisions/REPORT.md), [verification](../reviews/scope-correction-verification.md) |
+| m00-t02 | Independent READY after three contract fixes; independent PASS (22 contract tests, 29 library tests) | [Report](tasks/m00-t02-domain/REPORT.md), [review](tasks/m00-t02-domain/evidence/independent-review.md), [verification](tasks/m00-t02-domain/evidence/independent-verification.md) |
+| m00-t03 | Independent READY and PASS; current shared-contract regression run passes all 21 Raft contract tests | [Report](tasks/m00-t03-effects/REPORT.md), [review](tasks/m00-t03-effects/evidence/review.txt), [verification](tasks/m00-t03-effects/evidence/independent-verification.md), [current regression](tasks/m00-t02-domain/evidence/independent-raft-contracts.txt) |
+
+**m00 is accepted and m01-t01's m00 prerequisite is satisfied.** Acceptance is
+limited to frozen contracts, policy reconciliation and deterministic fixtures;
+it does not establish G1–G5. D-05 transport and formal-model bounds remain gated
+in their owning successor tasks. Earlier reports and raw evidence retain their
+historical dates and pending labels; this record closes the former m00-t02 gap.

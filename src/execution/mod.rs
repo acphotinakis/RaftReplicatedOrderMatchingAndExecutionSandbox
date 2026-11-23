@@ -5,6 +5,6 @@ pub mod command;
 
 pub use crate::common::error::Outcome;
 pub use command::{
-    Command, DedupeDecision, MAX_REQUEST_SEQUENCE, SessionState, dedupe_decision,
-    rejection_for_decision,
+    Command, DedupeDecision, MAX_REQUEST_SEQUENCE, OutcomeRecord, OutcomeResult, OutcomeStage,
+    RejectionReason, SessionState, dedupe_decision, rejection_for_decision,
 };

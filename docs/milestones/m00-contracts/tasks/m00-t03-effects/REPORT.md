@@ -43,3 +43,13 @@ Independent reviewer: **READY** after fixing outcome retention; see [review.txt]
 All **5/5** PLAN checklist items are complete for this implementation. Required format, compile, lint, test-count, contract and purity gates pass. Independent review is **READY** and independent verification is **PASS**.
 
 The coordinator trusts the core's commitment metadata and the adapter's truthful synchronization/application completions. These fixtures establish protocol ordering, not physical durability, correct majority calculation or G1–G5. Production backpressure, storage, transport, consensus algorithms and restart replay are owned by successor tasks. Queues remain in-memory and must be bounded by the outer owner's ingress policy.
+
+## Dependency acceptance addendum — 2026-11-23
+
+The historical m00-t02 acceptance gap recorded above is now closed by independent
+READY after remediation and independent PASS; see the
+[m00-t02 acceptance record](../m00-t02-domain/REPORT.md#acceptance-record--2026-11-23).
+The current verification also reran all 21 Raft contract tests successfully.
+The [milestone acceptance record](../../README.md#acceptance-record--2026-11-23)
+accepts all three m00 tasks and satisfies m01-t01's prerequisite. Historical raw
+review/verification artifacts are preserved; the limits on runtime claims remain.

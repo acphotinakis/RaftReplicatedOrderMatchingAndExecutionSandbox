@@ -1,0 +1,11 @@
+HEAD 4371783834106db033824f09bc1df047757b6cee plus reviewed m00-t02 working-tree diff
+ M docs/milestones/m00-contracts/tasks/m00-t02-domain/REPORT.md
+ M src/common/error.rs
+ M src/common/types.rs
+ M src/execution/command.rs
+ M src/execution/mod.rs
+ M tests/contracts.rs
+?? docs/milestones/m00-contracts/tasks/m00-t02-domain/evidence/independent-source-sha256.txt
+
+cargo 1.100.0 (3acc79c0c 2026-11-05) (Homebrew)
+rustc 1.100.0 (0ef1bc386 2026-11-09) (Homebrew)

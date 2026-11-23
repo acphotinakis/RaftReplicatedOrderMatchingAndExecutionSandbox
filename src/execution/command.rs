@@ -72,6 +72,20 @@
 //! *not* cacheable: [`OutcomeRecord::is_cacheable`] encodes exactly which
 //! outcomes may be stored as a session's cached outcome.
 //!
+//! ## Outcome status record (v1)
+//!
+//! `OutcomeRecord` is a canonical status/key record, not an execution fill
+//! record or a transport reply. Its schema is `version:u16, client_id:u64,
+//! request_sequence:u64, stage:u8, duplicate:u8, result:u8`, followed by one
+//! reason byte only for Rejected. Stage tags: Admission=1, Apply=2; duplicate
+//! is exactly 0 or 1; result tags: Accepted=1, Rejected=2. Rejection reason
+//! tags are fixed by [`RejectionReason`]. KeyConflict's client and sequence
+//! are the record key, not duplicated in the body. Diagnostic strings are
+//! never encoded. The existing internal [`crate::common::Outcome`] carries
+//! detailed local errors; there is deliberately no lossy implicit conversion
+//! between it and this reason-only status contract. Fill/result expansion
+//! requires an explicit schema extension, not a change to these v1 bytes.
+//!
 //! The digest `D_state` is not computed here (it needs live book state);
 //! [`crate::common::types::canonical_digest`] provides the §9.1 primitive and
 //! every consumer must use it so labels, version placement and byte order can
@@ -103,44 +117,250 @@ pub const SIDE_BUY: u8 = 0x01;
 pub const SIDE_SELL: u8 = 0x02;
 
 // --- outcome record tags (frozen) -------------------------------------------
-#[allow(dead_code)]
 const STAGE_ADMISSION: u8 = 0x01;
-#[allow(dead_code)]
 const STAGE_APPLY: u8 = 0x02;
-#[allow(dead_code)]
 const RESULT_ACCEPTED: u8 = 0x01;
-#[allow(dead_code)]
+const RESULT_REJECTED: u8 = 0x02;
 const REJ_MALFORMED: u8 = 0x01;
-#[allow(dead_code)]
 const REJ_UNSUPPORTED_SCHEMA: u8 = 0x02;
-#[allow(dead_code)]
 const REJ_INVALID_QUANTITY: u8 = 0x03;
-#[allow(dead_code)]
 const REJ_INVALID_PRICE: u8 = 0x04;
-#[allow(dead_code)]
 const REJ_CROSSED_QUOTE: u8 = 0x05;
-#[allow(dead_code)]
 const REJ_NOT_INITIALIZED: u8 = 0x06;
-#[allow(dead_code)]
 const REJ_ALREADY_INITIALIZED: u8 = 0x07;
-#[allow(dead_code)]
 const REJ_UNKNOWN_ACCOUNT: u8 = 0x08;
-#[allow(dead_code)]
 const REJ_UNAUTHORIZED: u8 = 0x09;
-#[allow(dead_code)]
 const REJ_INSUFFICIENT_CASH: u8 = 0x0A;
-#[allow(dead_code)]
 const REJ_INSUFFICIENT_POSITION: u8 = 0x0B;
-#[allow(dead_code)]
 const REJ_MARKET_SEQUENCE_REGRESSION: u8 = 0x0C;
-#[allow(dead_code)]
 const REJ_ARITHMETIC_OVERFLOW: u8 = 0x0D;
-#[allow(dead_code)]
 const REJ_KEY_CONFLICT: u8 = 0x0E;
-#[allow(dead_code)]
 const REJ_STALE_SEQUENCE: u8 = 0x0F;
-#[allow(dead_code)]
 const REJ_SEQUENCE_GAP: u8 = 0x10;
+const REJ_SEQUENCE_EXHAUSTED: u8 = 0x11;
+
+/// Stage at which a definitive status was produced (execution-model §10.1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(u8)]
+pub enum OutcomeStage {
+    /// Admission rejects only; these never consume a session sequence.
+    Admission = STAGE_ADMISSION,
+    /// A committed application result or deduplication response.
+    Apply = STAGE_APPLY,
+}
+
+/// Frozen v1 reason tags. Detailed local diagnostics are not digest input.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(u8)]
+pub enum RejectionReason {
+    /// Invalid payload framing or tags (0x01).
+    Malformed = REJ_MALFORMED,
+    /// Unsupported payload schema (0x02).
+    UnsupportedSchema = REJ_UNSUPPORTED_SCHEMA,
+    /// Invalid lots (0x03).
+    InvalidQuantity = REJ_INVALID_QUANTITY,
+    /// Invalid ticks (0x04).
+    InvalidPrice = REJ_INVALID_PRICE,
+    /// Both present quote sides cross (0x05).
+    CrossedQuote = REJ_CROSSED_QUOTE,
+    /// Genesis has not been applied (0x06).
+    NotInitialized = REJ_NOT_INITIALIZED,
+    /// Genesis already exists (0x07).
+    AlreadyInitialized = REJ_ALREADY_INITIALIZED,
+    /// Undeclared client account (0x08).
+    UnknownAccount = REJ_UNKNOWN_ACCOUNT,
+    /// Wrong publisher/account (0x09).
+    Unauthorized = REJ_UNAUTHORIZED,
+    /// Insufficient unreserved cash (0x0a).
+    InsufficientCash = REJ_INSUFFICIENT_CASH,
+    /// Insufficient unreserved position (0x0b).
+    InsufficientPosition = REJ_INSUFFICIENT_POSITION,
+    /// Non-increasing market sequence (0x0c).
+    MarketSequenceRegression = REJ_MARKET_SEQUENCE_REGRESSION,
+    /// Checked economic arithmetic failed (0x0d).
+    ArithmeticOverflow = REJ_ARITHMETIC_OVERFLOW,
+    /// Record key already has different canonical bytes (0x0e).
+    KeyConflict = REJ_KEY_CONFLICT,
+    /// Offered sequence is older than the session (0x0f).
+    StaleSequence = REJ_STALE_SEQUENCE,
+    /// Offered sequence skips the next legal value (0x10).
+    SequenceGap = REJ_SEQUENCE_GAP,
+    /// No next sequence can be represented within the frozen bound (0x11).
+    SequenceExhausted = REJ_SEQUENCE_EXHAUSTED,
+}
+
+impl RejectionReason {
+    fn decode(tag: u8, offset: usize) -> Result<Self, CommandError> {
+        match tag {
+            REJ_MALFORMED => Ok(Self::Malformed),
+            REJ_UNSUPPORTED_SCHEMA => Ok(Self::UnsupportedSchema),
+            REJ_INVALID_QUANTITY => Ok(Self::InvalidQuantity),
+            REJ_INVALID_PRICE => Ok(Self::InvalidPrice),
+            REJ_CROSSED_QUOTE => Ok(Self::CrossedQuote),
+            REJ_NOT_INITIALIZED => Ok(Self::NotInitialized),
+            REJ_ALREADY_INITIALIZED => Ok(Self::AlreadyInitialized),
+            REJ_UNKNOWN_ACCOUNT => Ok(Self::UnknownAccount),
+            REJ_UNAUTHORIZED => Ok(Self::Unauthorized),
+            REJ_INSUFFICIENT_CASH => Ok(Self::InsufficientCash),
+            REJ_INSUFFICIENT_POSITION => Ok(Self::InsufficientPosition),
+            REJ_MARKET_SEQUENCE_REGRESSION => Ok(Self::MarketSequenceRegression),
+            REJ_ARITHMETIC_OVERFLOW => Ok(Self::ArithmeticOverflow),
+            REJ_KEY_CONFLICT => Ok(Self::KeyConflict),
+            REJ_STALE_SEQUENCE => Ok(Self::StaleSequence),
+            REJ_SEQUENCE_GAP => Ok(Self::SequenceGap),
+            REJ_SEQUENCE_EXHAUSTED => Ok(Self::SequenceExhausted),
+            _ => Err(CommandError::UnknownOutcomeTag { tag, offset }),
+        }
+    }
+
+    fn is_sequence_rejection(self) -> bool {
+        matches!(
+            self,
+            Self::KeyConflict | Self::StaleSequence | Self::SequenceGap | Self::SequenceExhausted
+        )
+    }
+}
+
+/// Canonical status payload; execution fills remain separate domain data.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OutcomeResult {
+    /// Successfully executed request.
+    Accepted,
+    /// Deterministic reason for rejection.
+    Rejected(RejectionReason),
+}
+
+/// Version-one canonical status record. Constructed and decoded with validation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct OutcomeRecord {
+    /// Owning client, also the KeyConflict client when that reason is present.
+    pub client_id: u64,
+    /// Offered request sequence, also the conflicting sequence for KeyConflict.
+    pub request_sequence: u64,
+    /// Admission versus committed application stage.
+    pub stage: OutcomeStage,
+    /// Whether this response replays a previously cached application result.
+    pub duplicate: bool,
+    /// Frozen reason/status, without incidental diagnostic text.
+    pub result: OutcomeResult,
+}
+
+impl OutcomeRecord {
+    /// Construct a consistent outcome; admission cannot accept or replay a result.
+    pub fn new(
+        client_id: u64,
+        request_sequence: u64,
+        stage: OutcomeStage,
+        duplicate: bool,
+        result: OutcomeResult,
+    ) -> Result<Self, CommandError> {
+        let record = Self {
+            client_id,
+            request_sequence,
+            stage,
+            duplicate,
+            result,
+        };
+        record.validate()?;
+        Ok(record)
+    }
+
+    fn validate(&self) -> Result<(), CommandError> {
+        let sequence_rejection = matches!(self.result, OutcomeResult::Rejected(reason) if reason.is_sequence_rejection());
+        if (self.stage == OutcomeStage::Admission
+            && (self.duplicate || self.result == OutcomeResult::Accepted))
+            || (self.duplicate && sequence_rejection)
+            || (self.stage == OutcomeStage::Apply
+                && !sequence_rejection
+                && self.request_sequence > MAX_REQUEST_SEQUENCE)
+        {
+            return Err(CommandError::InvalidOutcomeRecord);
+        }
+        Ok(())
+    }
+
+    /// True only for a new apply-stage execution result, including executed
+    /// validation rejections. Admission, replay and key/sequence failures never
+    /// replace the session cache (execution-model §4).
+    pub fn is_cacheable(&self) -> bool {
+        self.validate().is_ok()
+            && self.stage == OutcomeStage::Apply
+            && !self.duplicate
+            && !matches!(self.result, OutcomeResult::Rejected(reason) if reason.is_sequence_rejection())
+    }
+
+    /// Encode the exact v1 schema, rejecting inconsistent public field mutations.
+    pub fn encode(&self) -> Result<Vec<u8>, CommandError> {
+        self.validate()?;
+        let mut out = Vec::with_capacity(22);
+        out.extend_from_slice(&SCHEMA_VERSION.to_be_bytes());
+        write_u64(&mut out, self.client_id);
+        write_u64(&mut out, self.request_sequence);
+        out.push(self.stage as u8);
+        out.push(u8::from(self.duplicate));
+        match self.result {
+            OutcomeResult::Accepted => out.push(RESULT_ACCEPTED),
+            OutcomeResult::Rejected(reason) => {
+                out.push(RESULT_REJECTED);
+                out.push(reason as u8);
+            }
+        }
+        Ok(out)
+    }
+
+    /// Decode bounded fixed-width bytes; unknown tags and trailing bytes fail.
+    pub fn decode(bytes: &[u8]) -> Result<Self, CommandError> {
+        let (version, off) = rd_u16(bytes, 0)?;
+        if version != SCHEMA_VERSION {
+            return Err(CommandError::UnsupportedSchema(version));
+        }
+        let (client_id, off) = rd_u64(bytes, off)?;
+        let (request_sequence, off) = rd_u64(bytes, off)?;
+        let (stage, off) = rd_u8(bytes, off)?;
+        let stage = match stage {
+            STAGE_ADMISSION => OutcomeStage::Admission,
+            STAGE_APPLY => OutcomeStage::Apply,
+            tag => {
+                return Err(CommandError::UnknownOutcomeTag {
+                    tag,
+                    offset: off - 1,
+                });
+            }
+        };
+        let (duplicate, off) = rd_u8(bytes, off)?;
+        let duplicate = match duplicate {
+            0 => false,
+            1 => true,
+            tag => {
+                return Err(CommandError::UnknownOutcomeTag {
+                    tag,
+                    offset: off - 1,
+                });
+            }
+        };
+        let (result, off) = rd_u8(bytes, off)?;
+        let (result, consumed) = match result {
+            RESULT_ACCEPTED => (OutcomeResult::Accepted, off),
+            RESULT_REJECTED => {
+                let (reason, next) = rd_u8(bytes, off)?;
+                (
+                    OutcomeResult::Rejected(RejectionReason::decode(reason, off)?),
+                    next,
+                )
+            }
+            tag => {
+                return Err(CommandError::UnknownOutcomeTag {
+                    tag,
+                    offset: off - 1,
+                });
+            }
+        };
+        if consumed != bytes.len() {
+            return Err(CommandError::TrailingBytes(bytes.len() - consumed));
+        }
+        Self::new(client_id, request_sequence, stage, duplicate, result)
+    }
+}
 
 /// One order in the book or an aggressor (§5.2, §8).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

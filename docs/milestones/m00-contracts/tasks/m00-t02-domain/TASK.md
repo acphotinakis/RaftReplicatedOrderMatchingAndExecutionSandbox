@@ -1,7 +1,7 @@
 # m00-t02: Define shared command and outcome contracts
 
 - Milestone: m00
-- State: Proposed
+- State: Accepted (reviewer READY and verifier PASS; recorded 2026-11-23)
 - Dependencies: m00-t01
 - [Task map](../../TASK-MAP.md)
 
