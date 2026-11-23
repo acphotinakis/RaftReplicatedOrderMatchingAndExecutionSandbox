@@ -8,12 +8,18 @@ import unittest
 from contextlib import redirect_stdout
 from unittest.mock import patch
 
-from test_controller import FakeBackend, Fixture, stream_response
+from test_controller import PROJECT, FakeBackend, Fixture, stream_response
 
 from scripts.raft_controller import ControllerError
 from scripts.raft_controller.catalog import scan, snapshot
 from scripts.raft_controller.opencode import heartbeat, permissions, run_session
-from scripts.raft_controller.prompts import ROLES, SKILLS, prepare, result_from_text
+from scripts.raft_controller.prompts import (
+    ROLES,
+    SKILLS,
+    dispatch_assignment,
+    prepare,
+    result_from_text,
+)
 from scripts.raft_controller.review import task_scope, write_review
 from scripts.raft_controller.runner import files
 from scripts.raft_controller.status import summary
@@ -318,3 +324,20 @@ class ReviewTests(Fixture):
         path = self.task.directory / "TASK.md"
         path.write_text(path.read_text() + "\n- `Cargo.toml`\n")
         self.assertIn("Cargo.lock", task_scope(self.repo, self.task))
+
+    def test_all_repository_tasks_prepare_and_scope_cleanly(self):
+        tasks = scan(PROJECT)
+        self.assertEqual(len(tasks), 24)
+        for task in tasks.values():
+            task_scope(PROJECT, task)
+            for phase in ("plan", "plan_review", "implementation", "code_review", "verification"):
+                permissions(PROJECT, task.directory, phase)
+                packet = prepare(PROJECT, task, phase)
+                self.assertLessEqual(len(packet["prompt"].encode()), 220_000)
+            dispatch_packet = prepare(
+                PROJECT,
+                task,
+                "orchestrate",
+                handoff=json.dumps(dispatch_assignment(task.id, "plan_review")),
+            )
+            self.assertIn('literal string "orchestrate"', dispatch_packet["prompt"])

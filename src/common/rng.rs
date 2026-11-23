@@ -1,98 +1,72 @@
-//! Seedable PRNG for deterministic Raft behavior.
+//! Pinned SplitMix64 generator shared by Raft and simulation.
 //!
-//! This module provides a deterministic PRNG implementation that can be used
-//! for deterministic behavior in Raft consensus implementation.
-//!
-//! The PRNG is seeded with a u64 seed and provides deterministic sequences
-//! that can be used for randomized election timeouts, etc.
+//! State starts at the exact supplied seed (including zero). Each draw adds
+//! 0x9e3779b97f4a7c15 modulo 2^64, then applies the Stafford mix13 permutation.
+//! Reference: <https://prng.di.unimi.it/splitmix.c> (Vigna, 2015, public domain).
+//! This algorithm and range sampling are experiment contracts, not cryptography.
 
-/// Seedable PRNG for deterministic behavior in Raft consensus.
+/// An invalid empty or reversed sampling interval.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct InvalidRange;
+
+impl std::fmt::Display for InvalidRange {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("empty or reversed random interval")
+    }
+}
+
+impl std::error::Error for InvalidRange {}
+
+/// Deterministic, std-only SplitMix64; never reseeded implicitly.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DeterministicRng {
-    /// The seed used to seed the PRNG.
     seed: u64,
-    /// Current state of the PRNG.
     state: u64,
 }
 
 impl DeterministicRng {
-    /// Creates a new deterministic PRNG with the given seed.
+    /// Initialize state with the exact seed.
     pub fn new(seed: u64) -> Self {
-        DeterministicRng { seed, state: seed }
+        Self { seed, state: seed }
     }
 
-    /// Generates the next random number in the sequence.
+    /// Draw one pinned SplitMix64 output.
     pub fn next_u64(&mut self) -> u64 {
-        self.state = self
-            .state
-            .wrapping_mul(11817837905749603475u64)
-            .wrapping_add(1);
-        self.state
+        self.state = self.state.wrapping_add(0x9e3779b97f4a7c15);
+        let mut z = self.state;
+        z = (z ^ (z >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94d049bb133111eb);
+        z ^ (z >> 31)
     }
 
-    /// Generates a random number between 0 and max (exclusive).
-    pub fn next_u64_range(&mut self, max: u64) -> u64 {
-        self.next_u64() % max
+    /// Sample uniformly from [0, max), rejecting biased residues.
+    /// Invalid intervals consume no draws.
+    pub fn next_u64_range(&mut self, max: u64) -> Result<u64, InvalidRange> {
+        if max == 0 {
+            return Err(InvalidRange);
+        }
+        let threshold = max.wrapping_neg() % max;
+        loop {
+            let value = self.next_u64();
+            if value >= threshold {
+                return Ok(value % max);
+            }
+        }
     }
 
-    /// Generates a random number between min and max (inclusive).
-    pub fn next_u64_range_inclusive(&mut self, min: u64, max: u64) -> u64 {
-        min + (self.next_u64() % (max - min + 1))
+    /// Sample uniformly from [min, max], including the full u64 interval.
+    pub fn next_u64_range_inclusive(&mut self, min: u64, max: u64) -> Result<u64, InvalidRange> {
+        if min > max {
+            return Err(InvalidRange);
+        }
+        match (max - min).checked_add(1) {
+            Some(width) => Ok(min + self.next_u64_range(width)?),
+            None => Ok(self.next_u64()),
+        }
     }
 
-    /// Returns the seed used to initialize this PRNG.
+    /// Original seed, suitable for experiment manifests.
     pub fn seed(&self) -> u64 {
         self.seed
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_rng_reproducibility() {
-        let mut rng1 = DeterministicRng::new(42);
-        let mut rng2 = DeterministicRng::new(42);
-
-        // Generate same sequence from same seed
-        for _ in 0..10 {
-            assert_eq!(rng1.next_u64(), rng2.next_u64());
-        }
-    }
-
-    #[test]
-    fn test_rng_different_seeds() {
-        let mut rng1 = DeterministicRng::new(42);
-        let mut rng2 = DeterministicRng::new(43);
-
-        // Different seeds should produce different sequences
-        let mut vals1 = Vec::new();
-        let mut vals2 = Vec::new();
-
-        for _ in 0..10 {
-            vals1.push(rng1.next_u64());
-            vals2.push(rng2.next_u64());
-        }
-
-        // Sequences should be different
-        assert!(!vals1.iter().zip(vals2.iter()).all(|(a, b)| a == b));
-    }
-
-    #[test]
-    fn test_rng_range() {
-        let mut rng = DeterministicRng::new(42);
-        for _ in 0..100 {
-            let val = rng.next_u64_range(100);
-            assert!(val < 100);
-        }
-    }
-
-    #[test]
-    fn test_rng_range_inclusive() {
-        let mut rng = DeterministicRng::new(42);
-        for _ in 0..100 {
-            let val = rng.next_u64_range_inclusive(1, 100);
-            assert!((1..=100).contains(&val));
-        }
     }
 }

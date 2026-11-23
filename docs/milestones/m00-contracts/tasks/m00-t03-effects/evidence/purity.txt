@@ -1,0 +1,4 @@
+$ rg -n '\\b(tokio|async|await|SystemTime|f32|f64)\\b|std::(fs|net|io|time)|Utc::now|thread_rng|rand::' src/raft src/execution
+exit=1 (no matches): PASS
+Reserved raft/node, storage, transport remain unexported: PASS
+common/rng.rs imports only std; no system entropy: PASS

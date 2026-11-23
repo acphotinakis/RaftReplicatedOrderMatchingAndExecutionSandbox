@@ -1,82 +1,68 @@
-//! Raft RPC definitions and implementations.
-//!
-//! This module defines the RPC types and messages used in Raft consensus.
+//! Pure RPC metadata only. Wire encoding and transport are deferred to m06.
 
-/// Raft RPC request types.
+use super::core::LogEntry;
+
+/// Request identity plus exact covered log range (heartbeat: prev == last).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum RpcRequest {
-    /// Vote request RPC.
-    VoteRequest,
-    /// Append entries RPC.
-    AppendEntriesRequest,
+pub struct Correlation {
+    /// Monotonic per-peer request identity within the sender incarnation.
+    pub request_id: u64,
+    /// Prefix index preceding the transmitted entries.
+    pub prev_log_index: u64,
+    /// Last transmitted index, or prev_log_index for a heartbeat.
+    pub last_log_index: u64,
 }
 
-/// Raft RPC response types.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum RpcResponseKind {
-    /// Vote response RPC.
-    VoteResponse,
-    /// Append entries response RPC.
-    AppendEntriesResponse,
+/// Typed RPC body; envelope supplies term and sender identity.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Rpc {
+    /// Election request.
+    RequestVote {
+        /// Candidate's final index.
+        last_log_index: u64,
+        /// Candidate's final term.
+        last_log_term: u64,
+    },
+    /// Vote response echoing the request id.
+    VoteResponse {
+        /// Original request identity.
+        request_id: u64,
+        /// Whether this member voted for the candidate.
+        granted: bool,
+    },
+    /// Replication request, including empty heartbeats.
+    AppendEntries {
+        /// Exact request/range identity echoed by the response.
+        correlation: Correlation,
+        /// Term of the preceding entry.
+        prev_log_term: u64,
+        /// Contiguous entries after the preceding index.
+        entries: Vec<LogEntry>,
+        /// Leader's known committed index.
+        leader_commit: u64,
+    },
+    /// Replication response. Consumers match the full correlation before updating progress.
+    AppendResponse {
+        /// Echo of the request identity and range.
+        correlation: Correlation,
+        /// Whether the full range matched.
+        success: bool,
+        /// Verified index on success.
+        match_index: u64,
+        /// Follower backtracking hint on failure.
+        last_log_index: u64,
+    },
 }
 
-/// Raft RPC message structure.
-#[derive(Debug, Clone)]
-pub struct RpcMessage {
-    /// The RPC type.
-    pub rpc_type: RpcRequest,
-    /// The RPC message content.
-    pub content: Vec<u8>,
-}
-
-/// Raft RPC response message structure.
-#[derive(Debug, Clone)]
-pub struct RpcResponse {
-    /// The RPC type.
-    pub rpc_type: RpcResponseKind,
-    /// The RPC response content.
-    pub content: Vec<u8>,
-}
-
-/// Raft RPC handler trait.
-pub trait RpcHandler {
-    /// Handles a vote request.
-    fn handle_vote_request(&self, request: RpcMessage) -> RpcResponse;
-    /// Handles an append entries request.
-    fn handle_append_entries(&self, request: RpcMessage) -> RpcResponse;
-}
-
-/// Raft RPC client.
-pub struct RpcClient {
-    /// The RPC endpoint address.
-    pub address: String,
-}
-
-/// Raft RPC server.
-pub struct RpcServer {
-    /// The RPC server address.
-    pub address: String,
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_rpc_message_creation() {
-        let rpc_message = RpcMessage {
-            rpc_type: RpcRequest::VoteRequest,
-            content: vec![1, 2, 3],
-        };
-        assert_eq!(rpc_message.rpc_type, RpcRequest::VoteRequest);
-    }
-
-    #[test]
-    fn test_rpc_response_creation() {
-        let rpc_response = RpcResponse {
-            rpc_type: RpcResponseKind::VoteResponse,
-            content: vec![1, 2, 3],
-        };
-        assert_eq!(rpc_response.rpc_type, RpcResponseKind::VoteResponse);
-    }
+/// Message metadata independent of any on-wire representation.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Message {
+    /// Highest term known by sender.
+    pub term: u64,
+    /// Sender member id.
+    pub from: u64,
+    /// Request identity (responses echo their triggering request).
+    pub request_id: u64,
+    /// Typed body.
+    pub rpc: Rpc,
 }

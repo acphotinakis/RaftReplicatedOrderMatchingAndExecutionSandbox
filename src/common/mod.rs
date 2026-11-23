@@ -6,5 +6,5 @@ pub mod rng;
 pub mod types;
 
 pub use error::{CodecError, CommandError, ExecutionError, Outcome};
-pub use rng::DeterministicRng;
+pub use rng::{DeterministicRng, InvalidRange};
 pub use types::{DigestRecord, Price, Quantity};

@@ -672,7 +672,22 @@ class Runner:
                     phase == "implementation"
                     and not (task.directory / "REPORT.md").is_file()
                 ):
-                    raise ControllerError("Implementation omitted REPORT.md")
+                    report_path = task.directory.relative_to(self.repo) / "REPORT.md"
+                    self.correct(
+                        run_id,
+                        row,
+                        "implementation",
+                        json.dumps(
+                            {
+                                "handoff": (
+                                    f"Missing required {report_path}. "
+                                    "Write REPORT.md documenting the implementation and test results before returning DONE."
+                                ),
+                                "previous": result.get("handoff", ""),
+                            }
+                        ),
+                    )
+                    continue
                 next_phase = {
                     "plan": "plan_review",
                     "plan_review": "implementation",

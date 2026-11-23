@@ -8,7 +8,7 @@ pub mod plots;
 pub mod raft;
 pub mod utils;
 
-pub use common::{DeterministicRng, DigestRecord, Price, Quantity};
+pub use common::{DeterministicRng, DigestRecord, InvalidRange, Price, Quantity};
 pub use execution::{Command, Outcome};
 pub use market::alpaca::models::*;
 pub use market::alpaca::{fetch_stock_bars, fetch_stock_quotes};

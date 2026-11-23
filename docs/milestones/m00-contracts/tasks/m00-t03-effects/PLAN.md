@@ -1,6 +1,6 @@
 # m00-t03 implementation plan
 
-Status: Proposed. [Contract](TASK.md). Dependencies: m00-t02.
+Status: Implementation complete; reviewer READY and independent verifier PASS (2026-11-23). [Contract](TASK.md). Dependencies: m00-t02.
 
 ## Baseline evidence
 
@@ -28,11 +28,11 @@ Required raft_contracts fixtures: dependent vote/append sends withheld until mat
 
 ## Dependency-ordered atomic checklist
 
-* [ ] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §4–7, §9 assumptions and required decisions recorded.
-* [ ] Implement define pure raft inputs, effects, and completion protocol in scoped deliverables. Condition: Pure step interface exposes persistence tokens and applied acknowledgments; test proves dependent sends cannot escape before completion.
-* [ ] Add substantive adverse fixtures to raft_contracts. Condition: nonzero listed cases and assertions that detect the named regressions.
-* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [x] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §4–7, §9 assumptions and required decisions recorded.
+* [x] Implement define pure raft inputs, effects, and completion protocol in scoped deliverables. Condition: Pure step interface exposes persistence tokens and applied acknowledgments; test proves dependent sends cannot escape before completion.
+* [x] Add substantive adverse fixtures to raft_contracts. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [x] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [x] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 
@@ -60,3 +60,13 @@ Own the pure FIFO effect coordinator in `src/raft/effects.rs` , exported through
 Use deterministic completion-event fixtures for withheld sends, duplicate/wrong tokens, multi-entry contiguous delivery, delayed apply completion, step-down and reentrant callback ordering. Contract tests establish ordering only, not physical G3 durability.
 
 The seedable generator is owned in common/rng.rs and exported here so Raft and simulation reuse the same algorithm. Use a pinned, reviewed std-only generator for deterministic experiments (not cryptography), with seed/output golden vectors; m03-t01 and m04-t01 do not add competing algorithms or reseeding.
+
+## Execution evidence (2026-11-23)
+
+All five atomic items are complete for this implementation. See [REPORT.md](REPORT.md),
+[evidence/review.txt](evidence/review.txt) (READY after lifecycle fix), and
+[evidence/independent-verification.md](evidence/independent-verification.md) (PASS).
+The final integration target lists and passes 21 cases; domain contracts pass 15
+and the library passes 29 after the loopback-permission retry. No task-file lint
+warnings or purity violations were found. Historical predecessor acceptance remains
+separately documented in REPORT.md; no milestone or predecessor acceptance is granted.

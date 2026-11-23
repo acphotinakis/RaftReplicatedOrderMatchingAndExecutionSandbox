@@ -1,159 +1,111 @@
-//! Raft consensus core implementation.
-//!
-//! This module provides the core Raft consensus logic, including state management,
-//! message handling, and state transitions.
+//! Pure transition contracts. Election and replication algorithms belong to m03.
 
-/// Raft node state.
+use super::{PersistToken, Ready, rpc::Message};
+use crate::common::Outcome;
+
+/// Volatile node role.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum State {
-    /// The node is a follower in the Raft protocol.
+    /// Passive replica.
     Follower,
-    /// The node is a candidate in the Raft protocol.
+    /// Election participant.
     Candidate,
-    /// The node is a leader in the Raft protocol.
+    /// Current leader.
     Leader,
 }
 
-/// Raft log entry.
+/// Opaque canonical command or internal no-op.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum EntryKind {
+    /// Internal leadership barrier, with no application payload.
+    Noop,
+    /// Canonical envelope bytes, replicated without re-encoding.
+    Command(Vec<u8>),
+}
+
+/// One-based log metadata; no physical sentinel entry.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LogEntry {
-    /// The index of the log entry.
+    /// Log position.
     pub index: u64,
-    /// The term of the log entry.
+    /// Creation term.
     pub term: u64,
-    /// The command to be applied.
-    pub command: Vec<u8>,
+    /// Opaque entry body.
+    pub kind: EntryKind,
 }
 
-/// Raft state.
-#[derive(Debug)]
-pub struct RaftState {
-    /// Current term.
+/// Persistent term and vote.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HardState {
+    /// Highest observed term.
     pub current_term: u64,
-    /// ID of the node that received vote in current term.
+    /// Vote in this term.
     pub voted_for: Option<u64>,
-    /// Index of highest log entry known to be committed.
-    pub commit_index: u64,
-    /// Index of highest log entry applied to state machine.
-    pub last_applied: u64,
-    /// Index of last log entry appended to log.
-    pub last_log_index: u64,
-    /// Term of last log entry appended to log.
-    pub last_log_term: u64,
 }
 
-impl Default for RaftState {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-impl RaftState {
-    /// Creates a new Raft state.
-    pub fn new() -> Self {
-        RaftState {
-            current_term: 0,
-            voted_for: None,
-            commit_index: 0,
-            last_applied: 0,
-            last_log_index: 0,
-            last_log_term: 0,
-        }
-    }
-}
-
-/// Raft node configuration.
-#[derive(Debug)]
+/// Core initialization; randomness is explicitly seeded.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RaftConfig {
-    /// The ID of this node.
+    /// Fixed member identity.
     pub node_id: u64,
-    /// The ID of the leader node.
-    pub leader_id: Option<u64>,
+    /// Seed for common::rng::DeterministicRng.
+    pub rng_seed: u64,
 }
 
-/// Raft consensus implementation.
-pub struct RaftNode {
-    /// The Raft state.
-    pub state: RaftState,
-    /// The Raft configuration.
-    pub config: RaftConfig,
-    /// The Raft log.
-    pub log: Vec<LogEntry>,
+/// Read-only safety metadata used to validate delivery and client replies.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CoreStatus {
+    /// Current role.
+    pub role: State,
+    /// Current term.
+    pub term: u64,
+    /// Highest committed index.
+    pub commit_index: u64,
+    /// Term of the current majority-synchronized commitment barrier, if any.
+    pub commit_term: Option<u64>,
 }
 
-impl RaftNode {
-    /// Creates a new Raft node.
-    pub fn new(config: RaftConfig) -> Self {
-        RaftNode {
-            state: RaftState::new(),
-            config,
-            log: Vec::new(),
-        }
-    }
-
-    /// Gets the current state of the Raft node.
-    pub fn state(&self) -> &RaftState {
-        &self.state
-    }
-
-    /// Gets the current configuration of the Raft node.
-    pub fn config(&self) -> &RaftConfig {
-        &self.config
-    }
-
-    /// Gets the current log of the Raft node.
-    pub fn log(&self) -> &[LogEntry] {
-        &self.log
-    }
-
-    /// Appends a new entry to the log.
-    pub fn append_entry(&mut self, entry: LogEntry) {
-        self.state.last_log_term = entry.term;
-        self.log.push(entry);
-        self.state.last_log_index = self.log.len() as u64;
-    }
-
-    /// Updates the commit index.
-    pub fn commit_to(&mut self, index: u64) {
-        if index > self.state.commit_index {
-            self.state.commit_index = index;
-        }
-    }
-
-    /// Updates the last applied index.
-    pub fn apply_to(&mut self, index: u64) {
-        if index > self.state.last_applied {
-            self.state.last_applied = index;
-        }
-    }
+/// Inputs to a single logical owner. Ordinary inputs queue during persistence.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Input {
+    /// Advance logical time by one tick.
+    Tick,
+    /// Receive pure RPC data (no wire framing).
+    Receive {
+        /// Transport-authenticated member identity.
+        from: u64,
+        /// Message metadata and body.
+        message: Message,
+    },
+    /// Propose canonical bytes; the envelope contains the client idempotency key.
+    Propose {
+        /// Canonical request envelope.
+        bytes: Vec<u8>,
+        /// Opaque local reply correlation handle.
+        reply_to: u64,
+    },
+    /// Successful synchronization of the entire ordered persistence batch.
+    PersistCompleted(PersistToken),
+    /// Completion of exactly the outstanding application delivery.
+    Applied {
+        /// Delivered log index.
+        index: u64,
+        /// Application-produced result.
+        outcome: Outcome,
+    },
+    /// Storage failure; permanently halt this owner and release no effects.
+    PersistFailed(PersistToken),
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_raft_node_creation() {
-        let config = RaftConfig {
-            node_id: 1,
-            leader_id: None,
-        };
-        let node = RaftNode::new(config);
-        assert_eq!(node.state().current_term, 0);
-    }
-
-    #[test]
-    fn test_raft_log_append() {
-        let mut node = RaftNode::new(RaftConfig {
-            node_id: 1,
-            leader_id: None,
-        });
-        let entry = LogEntry {
-            index: 1,
-            term: 1,
-            command: vec![1, 2, 3],
-        };
-        node.append_entry(entry);
-        assert_eq!(node.log().len(), 1);
-    }
+/// Pure step interface implemented by consensus cores and deterministic fixtures.
+///
+/// Persist tokens must increase strictly within an incarnation. Ready.apply must
+/// be contiguous and committed; status must reflect transitions immediately.
+/// The coordinator validates completions before forwarding them here. Restarts
+/// construct a fresh owner and replay the committed prefix from index one.
+pub trait RaftCore {
+    /// Advance deterministic in-memory state and describe effects.
+    fn step(&mut self, input: Input) -> Ready;
+    /// Observe leadership and commitment without I/O.
+    fn status(&self) -> CoreStatus;
 }

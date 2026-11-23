@@ -1,11 +1,11 @@
-//! Raft consensus implementation.
-//!
-//! This module provides the Raft consensus implementation with pure core components.
+//! Pure Raft contracts. node, storage and transport placeholders stay unexported.
 
 pub mod core;
 pub mod effects;
 pub mod rpc;
 
-pub use core::{RaftConfig, RaftNode, RaftState, State};
-pub use effects::{Effect, EffectCoordinator, PersistToken};
-pub use rpc::{RpcClient, RpcRequest, RpcResponse, RpcServer};
+pub use core::{CoreStatus, EntryKind, HardState, Input, LogEntry, RaftConfig, RaftCore, State};
+pub use effects::{
+    Apply, Effect, EffectCoordinator, PersistBatch, PersistToken, Proposal, ProtocolError, Ready,
+    Reply, Timer,
+};

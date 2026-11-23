@@ -1,0 +1,4 @@
+$ /opt/homebrew/bin/cargo check
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+
+exit=0

@@ -52,7 +52,6 @@ def load_manifest(path: Path, tasks: dict[str, Task]) -> dict[str, Any]:
         raise ControllerError("model.load and model.verify must be TOML tables")
     expected = {
         "max_seq_length": 131072,
-        "cache_type_kv": "f16",  # this was q4_0
         "n_parallel": 1,
         "n_batch": 2048,
         "n_ubatch": 1024,
@@ -72,6 +71,8 @@ def load_manifest(path: Path, tasks: dict[str, Task]) -> dict[str, Any]:
         )
     if profile.get("gguf_variant") != "UD-Q4_K_XL":
         raise ControllerError("Pin model.load.gguf_variant=UD-Q4_K_XL")
+    if profile.get("cache_type_kv") not in {"f16", "q4_0"}:
+        raise ControllerError("Pin model.load.cache_type_kv to f16 or q4_0")
     if profile.get("speculative_type") not in {"mtp", "auto"}:
         raise ControllerError("Pin model.load.speculative_type to mtp or auto")
     if (
@@ -85,7 +86,7 @@ def load_manifest(path: Path, tasks: dict[str, Task]) -> dict[str, Any]:
     required_verify = {
         "context_length": 131072,
         "parallel_slots": 1,
-        "cache_type_kv": "f16",
+        "cache_type_kv": profile["cache_type_kv"],
         "reasoning_budget": profile["reasoning_budget"],
         "spec_drafter_kind": "mtp",
         "requested_n_batch": 2048,
