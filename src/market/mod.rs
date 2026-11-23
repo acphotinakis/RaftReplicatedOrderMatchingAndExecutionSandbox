@@ -2,6 +2,7 @@
 pub mod alpaca;
 pub mod download;
 pub mod error;
+pub mod normalize;
 pub mod storage;
 
 /// Compatibility exports for existing model imports.

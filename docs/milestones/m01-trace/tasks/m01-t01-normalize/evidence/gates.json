@@ -1,0 +1,68 @@
+{
+  "fmt": {
+    "command": [
+      "/opt/homebrew/bin/cargo",
+      "fmt",
+      "--check"
+    ],
+    "exit": 0
+  },
+  "check": {
+    "command": [
+      "/opt/homebrew/bin/cargo",
+      "check"
+    ],
+    "exit": 0
+  },
+  "clippy": {
+    "command": [
+      "/opt/homebrew/bin/cargo",
+      "clippy",
+      "--all-targets"
+    ],
+    "exit": 0
+  },
+  "test-list": {
+    "command": [
+      "/opt/homebrew/bin/cargo",
+      "test",
+      "--test",
+      "market_normalization",
+      "--",
+      "--list"
+    ],
+    "exit": 0,
+    "count": 13
+  },
+  "market-normalization": {
+    "command": [
+      "/opt/homebrew/bin/cargo",
+      "test",
+      "--test",
+      "market_normalization"
+    ],
+    "exit": 0
+  },
+  "purity": {
+    "command": [
+      "rg",
+      "-n",
+      "\\b(tokio|async|await|SystemTime|f32|f64)\\b|std::(net|fs|io)|Utc::now",
+      "src/market/normalize.rs",
+      "src/raft",
+      "src/execution"
+    ],
+    "exit": 1
+  },
+  "diff-check": {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit": 0
+  },
+  "source-stability": {
+    "unchanged": true
+  }
+}

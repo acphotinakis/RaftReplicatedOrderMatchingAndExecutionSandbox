@@ -1,6 +1,6 @@
 # m01-t01 implementation plan
 
-Status: Proposed. [Contract](TASK.md). Dependencies: m00.
+Status: Complete; independent reviewer READY and verifier PASS (2026-11-23). [Contract](TASK.md). Dependencies: m00 (accepted with READY/PASS).
 
 ## Baseline evidence
 
@@ -18,11 +18,11 @@ experiments.md §2.2; execution-model.md §2. Resolve mandatory ambiguities thro
 
 ## Dependency-ordered atomic checklist
 
-* [ ] Confirm predecessor evidence and relevant contract. Condition: experiments.md §2.2; execution-model.md §2 assumptions and required decisions recorded.
-* [ ] Implement normalize raw records into exact integer events in scoped deliverables. Condition: Representable decimal prices map exactly to ticks; invalid/nonrepresentable inputs fail; timestamps and tie order remain stable.
-* [ ] Add substantive adverse fixtures to market_normalization. Condition: nonzero listed cases and assertions that detect the named regressions.
-* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [x] Confirm predecessor evidence and relevant contract. Condition: experiments.md §2.2; execution-model.md §2 assumptions and required decisions recorded.
+* [x] Implement normalize raw records into exact integer events in scoped deliverables. Condition: Representable decimal prices map exactly to ticks; invalid/nonrepresentable inputs fail; timestamps and tie order remain stable.
+* [x] Add substantive adverse fixtures to market_normalization. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [x] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [x] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 
@@ -48,3 +48,13 @@ Adversarial schedules and incomplete contracts can invalidate apparently correct
 Parse original JSON decimal tokens or decimal text with checked integer scaling; never normalize from f64 DTOs or round binary floats. Price 470.9605 must map to 4709605 ticks; 9007199.2547 must map exactly to 90071992547; 471.001212 must reject as unrepresentable. Preserve source token precision and reject invalid/nonfinite/overflow quantities and times.
 
 The normalization target must include these adversarial decimal fixtures, integer overflow, malformed timestamps and stable tie ordering.
+
+## Completion evidence — 2026-11-23
+
+All five items are complete. The [implementation report](REPORT.md) records
+policies, limits and validation. Independent [review](evidence/review.md) is
+READY with no actionable findings; independent
+[verification](evidence/verification.md) is PASS. The final target lists and
+passes 13 substantive cases, including all required decimal, overflow,
+malformed timestamp and stable ordering fixtures. No new task-file warnings,
+purity violations or reviewed-source changes were observed.
