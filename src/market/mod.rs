@@ -4,6 +4,7 @@ pub mod download;
 pub mod error;
 pub mod normalize;
 pub mod storage;
+pub mod trace;
 
 /// Compatibility exports for existing model imports.
 pub mod model {

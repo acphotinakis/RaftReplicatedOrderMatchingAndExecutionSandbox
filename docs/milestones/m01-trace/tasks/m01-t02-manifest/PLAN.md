@@ -1,6 +1,6 @@
 # m01-t02 implementation plan
 
-Status: Proposed. [Contract](TASK.md). Dependencies: m01-t01.
+Status: Complete; independent reviewer READY and verifier PASS. [Contract](TASK.md). Dependencies: m01-t01.
 
 ## Baseline evidence
 
@@ -20,11 +20,11 @@ experiments.md §2.2, §8. Resolve mandatory ambiguities through the [m00 ADR](.
 
 ## Dependency-ordered atomic checklist
 
-* [ ] Confirm predecessor evidence and relevant contract. Condition: experiments.md §2.2, §8 assumptions and required decisions recorded.
-* [ ] Implement publish immutable traces and verified manifests in scoped deliverables. Condition: Identical normalized inputs produce identical event bytes/hash; changing or truncating a trace fails verification before replay.
-* [ ] Add substantive adverse fixtures to trace_manifest. Condition: nonzero listed cases and assertions that detect the named regressions.
-* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [x] Confirm predecessor evidence and relevant contract. Condition: experiments.md §2.2, §8 assumptions and required decisions recorded.
+* [x] Implement publish immutable traces and verified manifests in scoped deliverables. Condition: Identical normalized inputs produce identical event bytes/hash; changing or truncating a trace fails verification before replay.
+* [x] Add substantive adverse fixtures to trace_manifest. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [x] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [x] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 
@@ -50,3 +50,7 @@ Adversarial schedules and incomplete contracts can invalidate apparently correct
 Reuse the canonical Command:: MarketEvent payload encoder from m00-t02. Trace framing/manifest bytes are distinct from command payload bytes; the payload embedded in each trace record is byte-identical to the payload proposed to Raft. No second economic codec is permitted.
 
 Verify byte equality between stored trace payload and m00-t02 encoding, mutation/truncation rejection, and stable manifest hashes.
+
+## Completion evidence
+
+All five checklist items are complete; see [REPORT.md](REPORT.md), [review](evidence/review.md), and [verification](evidence/verification.md).
