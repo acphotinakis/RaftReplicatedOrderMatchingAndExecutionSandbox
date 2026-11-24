@@ -15,6 +15,7 @@ fn fixture() -> (TraceManifest, Vec<MarketEvent>) {
         sha256: String::new(),
         generated_at: "1970-01-01T00:00:00Z".into(),
         publisher_id: 42,
+        bar: None,
     };
     let e = MarketEvent {
         trace_seq: 1,
@@ -109,4 +110,27 @@ fn verification_rejects_forged_gap_with_recomputed_hash() {
     assert!(forged.verify(&bytes).is_err());
     events[0].trace_seq = (i64::MAX as u64) + 1;
     assert!(forged.build(&events).is_err());
+}
+
+#[test]
+fn bar_metadata_survives_publication_and_invalid_metadata_fails() {
+    use rromes::market::bar_adapter::{BarParameters, BarTraceMetadata};
+    let (mut manifest, events) = fixture();
+    let metadata = BarTraceMetadata::new(BarParameters {
+        half_spread: 5,
+        size: 3,
+        collar: 10,
+    })
+    .unwrap();
+    manifest.bar = Some(metadata);
+    let (manifest, bytes) = manifest.build(&events).unwrap();
+    let root = std::env::temp_dir().join(format!("rromes-trace-bar-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    rromes::market::trace::publish(&root, &manifest, &bytes).unwrap();
+    let (loaded, _) = rromes::market::trace::load_published(&root).unwrap();
+    assert_eq!(loaded.bar, Some(metadata));
+    std::fs::remove_dir_all(root).unwrap();
+    let mut invalid = loaded;
+    invalid.bar.as_mut().unwrap().version = 2;
+    assert!(invalid.verify(&bytes).is_err());
 }

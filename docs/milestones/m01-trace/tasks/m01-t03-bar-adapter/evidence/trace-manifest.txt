@@ -1,0 +1,17 @@
+$ cargo test --test trace_manifest
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running tests/trace_manifest.rs (target/debug/build/raft_replicated_order_matching_and_execution_sandbox/69e878320e2f3dde/out/trace_manifest-69e878320e2f3dde)
+
+running 7 tests
+test payload_equals_canonical_request ... ok
+test identical_input_produces_identical_trace_and_hash ... ok
+test sequence_must_start_at_one_and_have_no_gaps ... ok
+test mutation_and_truncation_are_rejected_before_replay ... ok
+test verification_rejects_forged_gap_with_recomputed_hash ... ok
+test publication_refuses_overwrite_and_verifies_before_replay ... ok
+test bar_metadata_survives_publication_and_invalid_metadata_fails ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+exit=0

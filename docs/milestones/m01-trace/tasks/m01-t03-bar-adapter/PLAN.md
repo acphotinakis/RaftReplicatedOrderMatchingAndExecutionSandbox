@@ -1,6 +1,6 @@
 # m01-t03 implementation plan
 
-Status: Proposed. [Contract](TASK.md). Dependencies: m01-t02.
+Status: Implementation complete; reviewer READY and verifier PASS. GTC state/digest integration remains deferred. [Contract](TASK.md). Dependencies: m01-t02.
 
 ## Baseline evidence
 
@@ -19,11 +19,11 @@ execution-model.md §5.3, §11; limitations.md §4.5. Resolve mandatory ambiguit
 
 ## Dependency-ordered atomic checklist
 
-* [ ] Confirm predecessor evidence and relevant contract. Condition: execution-model.md §5.3, §11; limitations.md §4.5 assumptions and required decisions recorded.
-* [ ] Implement build explicit ohlcv adapter and strategy information boundary in scoped deliverables. Condition: Opening quote then liquidity-clear ordering is fixed; spread/size/collar parameters are recorded; future open never reaches strategy decision callback.
-* [ ] Add substantive adverse fixtures to bar_adapter. Condition: nonzero listed cases and assertions that detect the named regressions.
-* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [x] Confirm predecessor evidence and relevant contract. Condition: execution-model.md §5.3, §11; limitations.md §4.5 assumptions and required decisions recorded.
+* [x] Implement build explicit ohlcv adapter and strategy information boundary in scoped deliverables. Condition: Opening quote then liquidity-clear ordering is fixed; spread/size/collar parameters are recorded; future open never reaches strategy decision callback.
+* [x] Add substantive adverse fixtures to bar_adapter. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [x] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [x] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 
@@ -49,3 +49,7 @@ Adversarial schedules and incomplete contracts can invalidate apparently correct
 Freeze `StrategyCallback` and the observation schedule in `market/bar_adapter.rs` . `market/replay.rs` owns only pure trace iteration/bar reveal scheduling, not cluster submission. m06-t02 implements this exact callback with the SMA strategy and owns the production driver. Final close intents are NotSubmitted(NoNextBar); pre-existing GTC orders remain in state/digests.
 
 A recording callback must observe only closed bars; prove the next open is unavailable until the prior decision is complete. Test final-bar policy and parameterized spread/size/collar.
+
+## Verification evidence
+
+Independent [review](evidence/review.md) is READY and [verification](evidence/verification.md) is PASS. Actual GTC state/digest retention remains a downstream integration check, as the execution state machine is a stub.

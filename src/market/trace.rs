@@ -46,6 +46,9 @@ pub struct TraceManifest {
     pub sha256: String,
     /// Caller-supplied generation time.
     pub generated_at: String,
+    /// Optional versioned bar conversion and observation metadata.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bar: Option<super::bar_adapter::BarTraceMetadata>,
     /// Market publisher id used in every canonical request.
     pub publisher_id: u64,
 }
@@ -105,6 +108,9 @@ impl TraceManifest {
     }
 
     fn validate_metadata(&self) -> Result<(), TraceError> {
+        if let Some(bar) = &self.bar {
+            bar.validate().map_err(|_| TraceError::Integrity)?;
+        }
         if self.manifest_version != "1.0.0"
             || self.scale_exponent != -4
             || self.trace_id.is_empty()

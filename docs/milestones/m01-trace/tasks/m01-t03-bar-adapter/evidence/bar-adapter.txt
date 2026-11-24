@@ -1,0 +1,15 @@
+$ cargo test --test bar_adapter
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running tests/bar_adapter.rs (target/debug/build/raft_replicated_order_matching_and_execution_sandbox/435e77aae1cbbd48/out/bar_adapter-435e77aae1cbbd48)
+
+running 5 tests
+test invalid_parameters_bars_and_sequence_overflow_are_rejected ... ok
+test collar_spread_and_size_are_explicit_and_integer_only ... ok
+test final_close_intent_is_not_submitted ... ok
+test opening_clear_and_callback_precede_next_open ... ok
+test replay_events_build_and_verify_as_canonical_trace ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+exit=0

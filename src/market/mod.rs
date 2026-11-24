@@ -1,8 +1,10 @@
 //! Market-data acquisition, resumable downloads, and dataset storage.
 pub mod alpaca;
+pub mod bar_adapter;
 pub mod download;
 pub mod error;
 pub mod normalize;
+pub mod replay;
 pub mod storage;
 pub mod trace;
 

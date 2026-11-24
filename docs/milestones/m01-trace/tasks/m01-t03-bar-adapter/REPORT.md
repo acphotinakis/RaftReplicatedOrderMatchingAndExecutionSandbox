@@ -1,0 +1,17 @@
+# m01-t03 implementation report
+
+Base revision `4ab255b30a9bd10f037004eb74024360f60fc709` plus scoped uncommitted changes. m01-t02 REPORT and review/verifier evidence record READY and PASS. Independent reviewer READY and verifier PASS are recorded below.
+
+Implemented integer OHLCV opening quote, clear and synchronous closed-bar callback schedule in `bar_adapter` and pure per-action iteration in `replay`. Callback sees only its completed bar; the next opening event is returned only after its decision action. Final intents become `NotSubmitted(NoNextBar)`. The adapter never takes or mutates execution state, so existing GTC orders and their digests are owned by the later execution/driver integration; no actual matching or digest preservation test is claimed here. Spread, size and collar are exposed as serializable run parameters with a fixed documented schedule. The existing m01-t02 `TraceManifest` now carries optional versioned `BarTraceMetadata` with all parameters and the fixed quote/clear/close schedule. Published-manifest reload validates the metadata; non-bar manifests remain compatible. A fresh scheduler emits contiguous one-based market sequences accepted by the trace builder.
+
+Caller must process each market event and decision before requesting the next action; this pure scheduler neither submits nor awaits replicated application. Integer checks reject malformed bars, invalid parameters and sequence arithmetic overflow. If an intent cannot be constructed, the scheduler halts instead of repeating a callback.
+
+Observed implementation validation, after formatting, in order: `cargo fmt --check` exit 0; `cargo check` exit 0; `cargo clippy --all-targets` exit 0, no warnings in task files (existing unrelated warnings remain); `cargo test --test bar_adapter` exit 0, 5 passed; `cargo test --test market_normalization --test trace_manifest --test bar_adapter` passed 13, 7 and 5 tests respectively. Tests cover opening/clear order, closed-bar callback, next opening order, final intent disposition, parameterized spread/size/collar, invalid data and overflow. Independent evidence is owned by the verifier. Implementation and independent review/verification checks are complete; the GTC state/digest integration limit remains below.
+
+Reviewer-directed remediation extends `src/market/trace.rs` and `tests/trace_manifest.rs` to persist and validate bar metadata and test publication/reload; these were necessary cross-task integrations. Fresh replay sequences are bounded and start at one. A trace build/verify fixture exercises all four emitted quote events. Existing GTC and digest retention remains a later integration check: no execution state machine exists yet.
+
+## Independent review and verification
+
+Reviewer **READY** after correcting manifest metadata binding, sequence compatibility, and a final Clippy cleanup. See [review evidence](evidence/review.md). Verifier **PASS** on the re-reviewed stable source; see [verification and logs](evidence/verification.md). Format, check and Clippy passed with 28 existing unrelated warnings and no new task warnings. The five bar-adapter, thirteen normalization and seven trace-manifest tests passed.
+
+The scheduler is structurally unable to mutate existing GTC state; actual state and digest retention cannot be demonstrated until the execution state machine and runtime driver exist. The caller must process each returned action before requesting the next.
