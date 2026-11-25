@@ -1,6 +1,6 @@
 # m02: Implement deterministic matching and portfolio state
 
-- State: Proposed
+- State: Accepted (READY + PASS for all three tasks)
 - Predecessors: m00, m01
 - Last reviewed: 2026-11-18
 
