@@ -1,0 +1,11 @@
+$ git status --short
+ M docs/milestones/m02-execution/tasks/m02-t02-accounting/PLAN.md
+ M src/execution/mod.rs
+ M src/execution/validation.rs
+?? docs/milestones/m02-execution/tasks/m02-t02-accounting/REPORT.md
+?? docs/milestones/m02-execution/tasks/m02-t02-accounting/evidence/
+?? src/execution/portfolio.rs
+?? src/execution/state.rs
+?? tests/execution_accounting.rs
+
+exit=0

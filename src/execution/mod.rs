@@ -4,6 +4,12 @@
 /// Deterministic price-time matching book.
 pub mod book;
 pub mod command;
+/// Portfolio balances and reservations.
+pub mod portfolio;
+/// Composed deterministic command application.
+pub mod state;
+/// Typed application validation failures.
+pub mod validation;
 
 pub use crate::common::error::Outcome;
 pub use command::{

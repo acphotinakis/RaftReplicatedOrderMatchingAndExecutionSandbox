@@ -1,0 +1,19 @@
+$ /opt/homebrew/bin/cargo test --test execution_matching
+   Compiling raft_replicated_order_matching_and_execution_sandbox v0.1.0 (/Users/acphotinakis/dev/raft_replicated_order_matching_and_execution_sandbox)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.39s
+     Running tests/execution_matching.rs (target/debug/build/raft_replicated_order_matching_and_execution_sandbox/fee364a2c9bac514/out/execution_matching-fee364a2c9bac514)
+
+running 8 tests
+test rejected_operations_leave_book_unchanged ... ok
+test trade_does_not_change_orders_or_generate_fills ... ok
+test quote_expires_old_liquidity_and_processes_bid_before_ask ... ok
+test same_price_fifo_and_non_crossing_remainder ... ok
+test quote_bid_aggressor_uses_resting_price_and_leaves_ask ... ok
+test large_resting_orders_are_valid_but_overflowing_fill_is_atomic ... ok
+test hand_calculated_quote_expiry_golden ... ok
+test hand_calculated_golden_price_priority_and_remainder ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+exit=0

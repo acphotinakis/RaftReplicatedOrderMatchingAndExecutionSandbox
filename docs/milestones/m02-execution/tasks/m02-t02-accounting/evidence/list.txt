@@ -1,0 +1,15 @@
+$ /opt/homebrew/bin/cargo test --test execution_accounting -- --list
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running tests/execution_accounting.rs (target/debug/build/raft_replicated_order_matching_and_execution_sandbox/77f25612dd4ff11c/out/execution_accounting-77f25612dd4ff11c)
+actual_settlement_overflow_rolls_back_all_state: test
+authorization_and_sequence_fail_without_mutation: test
+external_bid_and_ask_settle_multiple_clients_with_conservation: test
+multi_fill_releases_each_resting_buyer_reservation: test
+quote_fill_expiry_and_trade_reference_only: test
+reject_insufficient_and_bounds_without_any_mutation: test
+reservations_price_improvement_and_conservation: test
+self_match_releases_both_reservations_without_balance_changes: test
+
+8 tests, 0 benchmarks
+
+exit=0

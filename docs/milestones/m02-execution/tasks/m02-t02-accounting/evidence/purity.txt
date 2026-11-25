@@ -1,0 +1,3 @@
+$ rg -n \b(tokio|async|await|SystemTime|f32|f64)\b|std::(net|fs|io)|Utc::now src/execution
+
+exit=1
