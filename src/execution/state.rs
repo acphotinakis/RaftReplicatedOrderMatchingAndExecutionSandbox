@@ -1,8 +1,10 @@
-//! Pure composed application. Replicated sessions and digests belong to m02-t03.
+//! Pure composed application and replicated sessions.
 use super::{
     book::{Book, BookResult},
     command::{Command, Genesis, MarketEventBody, OrderId, Request, Side},
+    command::{DedupeDecision, SessionState, dedupe_decision, rejection_for_decision},
     portfolio::{Account, Portfolio},
+    sessions::{ApplyResponse, Session, Sessions},
     validation::ApplyError,
 };
 use std::collections::BTreeMap;
@@ -25,6 +27,10 @@ pub struct AppState {
     portfolio: Portfolio,
     market: MarketReference,
     last_index: u64,
+    pub(crate) sessions: Sessions,
+    pub(crate) fills: Vec<super::command::Fill>,
+    pub(crate) history: BTreeMap<(u64, u64), (u64, Result<BookResult, ApplyError>)>,
+    pub(crate) last_quote: Option<super::command::Quote>,
 }
 impl AppState {
     /// Empty state before Genesis.
@@ -51,12 +57,50 @@ impl AppState {
     pub fn last_applied(&self) -> u64 {
         self.last_index
     }
+    /// Session rows sorted by client identity.
+    pub fn sessions(&self) -> &Sessions {
+        &self.sessions
+    }
     /// Apply one already-ordered request transactionally at its committed index.
-    /// Session sequencing and cached outcomes are added by m02-t03; callers must
-    /// not treat this component alone as a deduplicating replicated application.
-    pub fn apply(&mut self, index: u64, request: &Request) -> Result<BookResult, ApplyError> {
+    /// Only an invalid log position is returned as an outer error; deterministic
+    /// application and sequencing rejections are carried by the response.
+    pub fn apply(&mut self, index: u64, request: &Request) -> Result<ApplyResponse, ApplyError> {
         if index == 0 || index <= self.last_index {
             return Err(ApplyError::InvalidIndex);
+        }
+        let digest = request.payload_digest();
+        let row = self.sessions.get(&request.client_id);
+        let view = row.map_or(SessionState::INITIAL, |s| SessionState {
+            last_seq: s.sequence,
+            payload_digest: s.payload_digest,
+        });
+        let decision = dedupe_decision(&view, request.request_sequence, &digest);
+        if decision == DedupeDecision::DuplicateCached {
+            self.last_index = index;
+            if let Some(row) = row {
+                return Ok(ApplyResponse {
+                    duplicate: true,
+                    outcome: row.outcome.clone(),
+                });
+            }
+            return Ok(ApplyResponse {
+                duplicate: false,
+                outcome: Err(ApplyError::Invalid(
+                    crate::common::CommandError::StaleSequence {
+                        offered: 0,
+                        committed: 0,
+                    },
+                )),
+            });
+        }
+        if let Some(error) =
+            rejection_for_decision(decision, request.client_id, request.request_sequence, &view)
+        {
+            self.last_index = index;
+            return Ok(ApplyResponse {
+                duplicate: false,
+                outcome: Err(error.into()),
+            });
         }
         let validation = Request::new(
             request.schema_version,
@@ -64,21 +108,30 @@ impl AppState {
             request.request_sequence,
             request.command.clone(),
         );
-        if let Err(error) = validation {
-            self.last_index = index;
-            return Err(error.into());
-        }
         let mut next = self.clone();
-        let result = match next.plan(index, request) {
-            Ok(result) => result,
-            Err(error) => {
-                self.last_index = index;
-                return Err(error);
-            }
-        };
-        next.last_index = index;
-        *self = next;
-        Ok(result)
+        let outcome = validation
+            .map_err(ApplyError::from)
+            .and_then(|_| next.plan(index, request));
+        if outcome.is_ok() {
+            *self = next;
+        }
+        self.last_index = index;
+        self.history.insert(
+            (request.client_id, request.request_sequence),
+            (index, outcome.clone()),
+        );
+        self.sessions.insert(
+            request.client_id,
+            Session {
+                sequence: request.request_sequence,
+                payload_digest: digest,
+                outcome: outcome.clone(),
+            },
+        );
+        Ok(ApplyResponse {
+            duplicate: false,
+            outcome,
+        })
     }
     fn plan(&mut self, index: u64, request: &Request) -> Result<BookResult, ApplyError> {
         if let Command::Genesis(g) = &request.command {
@@ -179,7 +232,10 @@ impl AppState {
                 }
                 let book = self.book.as_mut().ok_or(ApplyError::NotInitialized)?;
                 let result = match event.body {
-                    MarketEventBody::Quote(q) => book.quote(index, q)?,
+                    MarketEventBody::Quote(q) => {
+                        self.last_quote = Some(q);
+                        book.quote(index, q)?
+                    }
                     MarketEventBody::Trade(t) => {
                         self.market.last_trade_px = Some(t.px);
                         self.market.last_trade_qty = Some(t.qty);
@@ -191,6 +247,7 @@ impl AppState {
             }
             Command::Genesis(_) => return Err(ApplyError::AlreadyInitialized),
         };
+        self.fills.extend(result.fills.iter().cloned());
         for fill in &result.fills {
             let (buyer, buy_limit, seller) = {
                 let book = self.book.as_ref().ok_or(ApplyError::NotInitialized)?;
@@ -265,5 +322,43 @@ impl AppState {
             }
         }
         Ok(result)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::execution::command::{MAX_REQUEST_SEQUENCE, SCHEMA_VERSION, Side, SubmitOrder};
+    #[test]
+    fn exhausted_session_does_not_wrap_or_replace_cache() {
+        let mut state = AppState::new();
+        state.sessions.insert(
+            1,
+            Session {
+                sequence: MAX_REQUEST_SEQUENCE,
+                payload_digest: [9; 32],
+                outcome: Err(ApplyError::InsufficientCash),
+            },
+        );
+        let request = Request::new(
+            SCHEMA_VERSION,
+            1,
+            u64::MAX,
+            Command::SubmitOrder(SubmitOrder {
+                side: Side::Buy,
+                limit_px: 1,
+                qty: 1,
+            }),
+        )
+        .unwrap();
+        let outcome = state.apply(1, &request).unwrap();
+        assert_eq!(
+            outcome.outcome,
+            Err(ApplyError::Invalid(
+                crate::common::CommandError::SequenceExhausted(MAX_REQUEST_SEQUENCE)
+            ))
+        );
+        assert_eq!(state.sessions[&1].sequence, MAX_REQUEST_SEQUENCE);
+        assert_eq!(state.sessions[&1].payload_digest, [9; 32]);
     }
 }

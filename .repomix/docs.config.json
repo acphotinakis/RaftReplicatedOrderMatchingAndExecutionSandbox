@@ -20,7 +20,7 @@
         "useGitignore": false,
         "useDefaultPatterns": true,
         "customPatterns": [
-            "docs/research/**/*.{md,tex,txt,pdf}",
+            "docs/research/**/*.{md,tex,,pdf}",
             "repomix_build/**",
             "**/target/**",
             "**/build/**",

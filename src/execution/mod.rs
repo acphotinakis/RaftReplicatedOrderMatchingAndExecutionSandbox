@@ -4,8 +4,12 @@
 /// Deterministic price-time matching book.
 pub mod book;
 pub mod command;
+/// Canonical state encoding and hashes.
+pub mod digest;
 /// Portfolio balances and reservations.
 pub mod portfolio;
+/// Replicated client session records.
+pub mod sessions;
 /// Composed deterministic command application.
 pub mod state;
 /// Typed application validation failures.

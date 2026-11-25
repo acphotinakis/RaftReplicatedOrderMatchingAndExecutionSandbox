@@ -6,12 +6,25 @@ use rromes::execution::{
     state::AppState,
     validation::ApplyError,
 };
+fn run(
+    s: &mut AppState,
+    index: u64,
+    request: &Request,
+) -> Result<rromes::execution::book::BookResult, ApplyError> {
+    let mut request = request.clone();
+    request.request_sequence = s
+        .sessions()
+        .get(&request.client_id)
+        .map_or(1, |row| row.sequence + 1);
+    s.apply(index, &request)?.outcome
+}
 fn req(id: u64, command: Command) -> Request {
     Request::new(SCHEMA_VERSION, id, 1, command).unwrap()
 }
 fn setup() -> AppState {
     let mut s = AppState::new();
-    s.apply(
+    run(
+        &mut s,
         1,
         &req(
             0,
@@ -66,9 +79,9 @@ fn assert_economic_eq(a: &AppState, b: &AppState) {
 #[test]
 fn reservations_price_improvement_and_conservation() {
     let mut s = setup();
-    s.apply(2, &req(2, order(Side::Sell, 80, 4))).unwrap();
+    run(&mut s, 2, &req(2, order(Side::Sell, 80, 4))).unwrap();
     assert_eq!(s.portfolio().account(2).unwrap().reserved_qty, 4);
-    let result = s.apply(3, &req(1, order(Side::Buy, 100, 6))).unwrap();
+    let result = run(&mut s, 3, &req(1, order(Side::Buy, 100, 6))).unwrap();
     assert_eq!(result.fills.len(), 1);
     assert_eq!(result.fills[0].px, 80);
     let b = s.portfolio().account(1).unwrap();
@@ -83,38 +96,38 @@ fn reject_insufficient_and_bounds_without_any_mutation() {
     let mut s = setup();
     let before = s.clone();
     assert_eq!(
-        s.apply(2, &req(1, order(Side::Buy, 1000, 2))),
+        run(&mut s, 2, &req(1, order(Side::Buy, 1000, 2))),
         Err(ApplyError::InsufficientCash)
     );
     assert_economic_eq(&s, &before);
     assert_eq!(s.last_applied(), 2);
     assert_eq!(
-        s.apply(2, &req(1, order(Side::Sell, 1, 1))),
+        run(&mut s, 2, &req(1, order(Side::Sell, 1, 1))),
         Err(ApplyError::InvalidIndex)
     );
     assert_eq!(
-        s.apply(3, &req(1, order(Side::Sell, 1, 11))),
+        run(&mut s, 3, &req(1, order(Side::Sell, 1, 11))),
         Err(ApplyError::InsufficientPosition)
     );
     assert_economic_eq(&s, &before);
     assert_eq!(
-        s.apply(4, &req(1, order(Side::Buy, 1001, 1))),
+        run(&mut s, 4, &req(1, order(Side::Buy, 1001, 1))),
         Err(ApplyError::Bound)
     );
     assert_economic_eq(&s, &before);
-    s.apply(5, &req(1, order(Side::Buy, 1, 1))).unwrap();
+    run(&mut s, 5, &req(1, order(Side::Buy, 1, 1))).unwrap();
 }
 #[test]
 fn quote_fill_expiry_and_trade_reference_only() {
     let mut s = setup();
-    s.apply(2, &req(1, order(Side::Buy, 100, 5))).unwrap();
+    run(&mut s, 2, &req(1, order(Side::Buy, 100, 5))).unwrap();
     let q = Quote {
         bid_px: 80,
         bid_qty: 2,
         ask_px: 90,
         ask_qty: 3,
     };
-    let result = s.apply(3, &event(1, MarketEventBody::Quote(q))).unwrap();
+    let result = run(&mut s, 3, &event(1, MarketEventBody::Quote(q))).unwrap();
     assert_eq!(result.fills.len(), 1);
     let b = s.portfolio().account(1).unwrap();
     assert_eq!((b.cash, b.position, b.reserved_cash), (700, 13, 200));
@@ -122,7 +135,8 @@ fn quote_fill_expiry_and_trade_reference_only() {
     assert_eq!((external.cash, external.position), (300, -3));
     let previous = s.book().unwrap().orders().cloned().collect::<Vec<_>>();
     let portfolio = s.portfolio().clone();
-    s.apply(
+    run(
+        &mut s,
         4,
         &event(2, MarketEventBody::Trade(Trade { px: 95, qty: 8 })),
     )
@@ -140,7 +154,8 @@ fn quote_fill_expiry_and_trade_reference_only() {
         ),
         (Some(95), Some(8), 2)
     );
-    s.apply(
+    run(
+        &mut s,
         5,
         &event(
             3,
@@ -168,16 +183,18 @@ fn authorization_and_sequence_fail_without_mutation() {
             body: MarketEventBody::Trade(Trade { px: 1, qty: 1 }),
         }),
     );
-    assert_eq!(s.apply(2, &bad), Err(ApplyError::Unauthorized));
+    assert_eq!(run(&mut s, 2, &bad), Err(ApplyError::Unauthorized));
     assert_economic_eq(&s, &before);
-    s.apply(
+    run(
+        &mut s,
         3,
         &event(1, MarketEventBody::Trade(Trade { px: 1, qty: 1 })),
     )
     .unwrap();
     let before = s.clone();
     assert_eq!(
-        s.apply(
+        run(
+            &mut s,
             4,
             &event(1, MarketEventBody::Trade(Trade { px: 2, qty: 2 }))
         ),
@@ -188,8 +205,8 @@ fn authorization_and_sequence_fail_without_mutation() {
 #[test]
 fn self_match_releases_both_reservations_without_balance_changes() {
     let mut s = setup();
-    s.apply(2, &req(1, order(Side::Sell, 80, 3))).unwrap();
-    s.apply(3, &req(1, order(Side::Buy, 100, 5))).unwrap();
+    run(&mut s, 2, &req(1, order(Side::Sell, 80, 3))).unwrap();
+    run(&mut s, 3, &req(1, order(Side::Buy, 100, 5))).unwrap();
     let a = s.portfolio().account(1).unwrap();
     assert_eq!(
         (a.cash, a.position, a.reserved_cash, a.reserved_qty),
@@ -199,7 +216,8 @@ fn self_match_releases_both_reservations_without_balance_changes() {
 #[test]
 fn actual_settlement_overflow_rolls_back_all_state() {
     let mut s = AppState::new();
-    s.apply(
+    run(
+        &mut s,
         1,
         &req(
             0,
@@ -226,10 +244,10 @@ fn actual_settlement_overflow_rolls_back_all_state() {
         ),
     )
     .unwrap();
-    s.apply(2, &req(2, order(Side::Sell, 10, 1))).unwrap();
+    run(&mut s, 2, &req(2, order(Side::Sell, 10, 1))).unwrap();
     let before = s.clone();
     assert_eq!(
-        s.apply(3, &req(1, order(Side::Buy, 10, 1))),
+        run(&mut s, 3, &req(1, order(Side::Buy, 10, 1))),
         Err(ApplyError::Arithmetic)
     );
     assert_economic_eq(&s, &before);
@@ -238,39 +256,39 @@ fn actual_settlement_overflow_rolls_back_all_state() {
 #[test]
 fn external_bid_and_ask_settle_multiple_clients_with_conservation() {
     let mut s = setup();
-    s.apply(2, &req(1, order(Side::Buy, 100, 3))).unwrap();
-    s.apply(3, &req(2, order(Side::Sell, 110, 4))).unwrap();
+    run(&mut s, 2, &req(1, order(Side::Buy, 100, 3))).unwrap();
+    run(&mut s, 3, &req(2, order(Side::Sell, 110, 4))).unwrap();
     // A noncrossed quote can hit both sides at resting prices.
-    let result = s
-        .apply(
-            5,
-            &event(
-                1,
-                MarketEventBody::Quote(Quote {
-                    bid_px: 110,
-                    bid_qty: 2,
-                    ask_px: 111,
-                    ask_qty: 2,
-                }),
-            ),
-        )
-        .unwrap();
+    let result = run(
+        &mut s,
+        5,
+        &event(
+            1,
+            MarketEventBody::Quote(Quote {
+                bid_px: 110,
+                bid_qty: 2,
+                ask_px: 111,
+                ask_qty: 2,
+            }),
+        ),
+    )
+    .unwrap();
     assert_eq!(result.fills.len(), 1);
     assert_eq!((result.fills[0].px, result.fills[0].qty), (110, 2));
-    let result = s
-        .apply(
-            6,
-            &event(
-                2,
-                MarketEventBody::Quote(Quote {
-                    bid_px: 90,
-                    bid_qty: 1,
-                    ask_px: 100,
-                    ask_qty: 2,
-                }),
-            ),
-        )
-        .unwrap();
+    let result = run(
+        &mut s,
+        6,
+        &event(
+            2,
+            MarketEventBody::Quote(Quote {
+                bid_px: 90,
+                bid_qty: 1,
+                ask_px: 100,
+                ask_qty: 2,
+            }),
+        ),
+    )
+    .unwrap();
     assert_eq!(result.fills.len(), 1);
     assert_eq!((result.fills[0].px, result.fills[0].qty), (100, 2));
     let a = s.portfolio().account(1).unwrap();
@@ -286,22 +304,22 @@ fn external_bid_and_ask_settle_multiple_clients_with_conservation() {
 #[test]
 fn multi_fill_releases_each_resting_buyer_reservation() {
     let mut s = setup();
-    s.apply(2, &req(1, order(Side::Buy, 100, 2))).unwrap();
-    s.apply(3, &req(2, order(Side::Buy, 90, 3))).unwrap();
-    let result = s
-        .apply(
-            4,
-            &event(
-                1,
-                MarketEventBody::Quote(Quote {
-                    bid_px: 0,
-                    bid_qty: 0,
-                    ask_px: 80,
-                    ask_qty: 4,
-                }),
-            ),
-        )
-        .unwrap();
+    run(&mut s, 2, &req(1, order(Side::Buy, 100, 2))).unwrap();
+    run(&mut s, 3, &req(2, order(Side::Buy, 90, 3))).unwrap();
+    let result = run(
+        &mut s,
+        4,
+        &event(
+            1,
+            MarketEventBody::Quote(Quote {
+                bid_px: 0,
+                bid_qty: 0,
+                ask_px: 80,
+                ask_qty: 4,
+            }),
+        ),
+    )
+    .unwrap();
     assert_eq!(
         result
             .fills

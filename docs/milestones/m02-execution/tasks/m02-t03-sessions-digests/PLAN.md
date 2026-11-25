@@ -1,6 +1,6 @@
 # m02-t03 implementation plan
 
-Status: Proposed. [Contract](TASK.md). Dependencies: m02-t02.
+Status: Complete; reviewer READY and verifier PASS. [Contract](TASK.md). Dependencies: m02-t02.
 
 ## Baseline evidence
 
@@ -22,11 +22,11 @@ execution-model.md §4, §9–10. Resolve mandatory ambiguities through the [m00
 
 ## Dependency-ordered atomic checklist
 
-* [ ] Confirm predecessor evidence and relevant contract. Condition: execution-model.md §4, §9–10 assumptions and required decisions recorded.
-* [ ] Implement add replicated sessions and canonical state digests in scoped deliverables. Condition: Duplicate requests return original outcomes without repeat effects; sequences follow contract; repeated prefix application produces identical component SHA-256 digests.
-* [ ] Add substantive adverse fixtures to execution_determinism. Condition: nonzero listed cases and assertions that detect the named regressions.
-* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [x] Confirm predecessor evidence and relevant contract. Condition: execution-model.md §4, §9–10 assumptions and required decisions recorded.
+* [x] Implement add replicated sessions and canonical state digests in scoped deliverables. Condition: Duplicate requests return original outcomes without repeat effects; sequences follow contract; repeated prefix application produces identical component SHA-256 digests.
+* [x] Add substantive adverse fixtures to execution_determinism. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [x] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [x] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 
@@ -52,3 +52,7 @@ Adversarial schedules and incomplete contracts can invalidate apparently correct
 Extend that same `AppState::apply` with replicated sessions before economic mutation; do not add a parallel apply path for digest tests. Own canonical D_market with the other component digests. SHA-256 comes from m00-t02's dependency/codec freeze.
 
 Replay complete book/portfolio/session command prefixes through composed apply. Check exact golden state encodings, expected component hashes from independent byte fixtures, duplicate last response, KeyConflict without caching, stale/gap/exhaustion cases, and no repeated economic effects.
+
+## Completion evidence
+
+See [REPORT.md](REPORT.md), independent [review](evidence/review.md), and [verification](evidence/verification.md). The final determinism target lists and passes eight tests; all three m02 integration suites pass.
