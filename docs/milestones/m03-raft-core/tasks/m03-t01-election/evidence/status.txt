@@ -1,0 +1,9 @@
+$ git status --short
+ M docs/milestones/m03-raft-core/tasks/m03-t01-election/PLAN.md
+ M src/raft/election.rs
+ M src/raft/mod.rs
+ M src/raft/timer.rs
+ M tests/raft_election.rs
+?? docs/milestones/m03-raft-core/tasks/m03-t01-election/REPORT.md
+?? docs/milestones/m03-raft-core/tasks/m03-t01-election/evidence/
+exit=0

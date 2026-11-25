@@ -1,0 +1,3 @@
+$ /opt/homebrew/bin/cargo fmt --check
+
+exit=0
