@@ -1,6 +1,6 @@
 # m01: Make historical datasets replayable
 
-- State: Proposed
+- State: Accepted (READY + PASS for all three tasks)
 - Predecessors: m00
 - Last reviewed: 2026-11-18
 
@@ -29,3 +29,13 @@ Snapshots, membership changes, real brokerage, cancellation extensions and specu
 3. Opening quote then liquidity-clear ordering is fixed; spread/size/collar parameters are recorded; future open never reaches strategy decision callback.
 
 All three tasks require substantive tests/inspection, reviewer READY and verifier PASS. See [TASK-MAP](TASK-MAP.md).
+
+## Acceptance record — 2026-11-25
+
+All three m01 tasks have implementation reports, independent reviewer READY and
+verifier PASS records: [normalization](tasks/m01-t01-normalize/REPORT.md),
+[manifest](tasks/m01-t02-manifest/REPORT.md), and
+[bar adapter](tasks/m01-t03-bar-adapter/REPORT.md). The m01-t03 verifier notes
+that actual GTC state/digest preservation requires the execution state machine;
+that is an expected downstream m02 integration check, not an incomplete m01
+deliverable. Acceptance does not establish replicated execution guarantees.

@@ -10,9 +10,9 @@
 
 | ID | Task | State | Dependencies | Outputs |
 |---|---|---|---|---|
-| [m01-t01](tasks/m01-t01-normalize/TASK.md) | Normalize raw records into exact integer events | Proposed | m00 | src/market/normalize.rs; src/market/mod.rs; tests/market_normalization.rs |
-| [m01-t02](tasks/m01-t02-manifest/TASK.md) | Publish immutable traces and verified manifests | Proposed | m01-t01 | Cargo.toml; src/market/trace.rs; src/market/mod.rs; tests/trace_manifest.rs |
-| [m01-t03](tasks/m01-t03-bar-adapter/TASK.md) | Build explicit OHLCV adapter and strategy information boundary | Proposed | m01-t02 | src/market/bar_adapter.rs; src/market/replay.rs; src/market/mod.rs; tests/bar_adapter.rs |
+| [m01-t01](tasks/m01-t01-normalize/TASK.md) | Normalize raw records into exact integer events | Accepted | m00 | src/market/normalize.rs; src/market/mod.rs; tests/market_normalization.rs |
+| [m01-t02](tasks/m01-t02-manifest/TASK.md) | Publish immutable traces and verified manifests | Accepted | m01-t01 | Cargo.toml; src/market/trace.rs; src/market/mod.rs; tests/trace_manifest.rs |
+| [m01-t03](tasks/m01-t03-bar-adapter/TASK.md) | Build explicit OHLCV adapter and strategy information boundary | Accepted | m01-t02 | src/market/bar_adapter.rs; src/market/replay.rs; src/market/mod.rs; tests/bar_adapter.rs |
 
 ## Dependency graph and execution phases
 
