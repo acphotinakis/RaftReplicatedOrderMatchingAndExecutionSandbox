@@ -1,6 +1,6 @@
 # m03-t02 implementation plan
 
-Status: Proposed. [Contract](TASK.md). Dependencies: m03-t01.
+Status: Implementation complete; independent review and verification pending. [Contract](TASK.md). Dependencies: m03-t01.
 
 ## Baseline evidence
 
@@ -21,10 +21,10 @@ raft-design.md §8.5, §8.7. Resolve mandatory ambiguities through the [m00 ADR]
 
 ## Dependency-ordered atomic checklist
 
-* [ ] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §8.5, §8.7 assumptions and required decisions recorded.
-* [ ] Implement append, heartbeat checks, and suffix repair in scoped deliverables. Condition: Empty AppendEntries undergo prefix checks; only real conflicts truncate; committed entries never truncate; stale replies cannot invent match progress.
-* [ ] Add substantive adverse fixtures to raft_replication. Condition: nonzero listed cases and assertions that detect the named regressions.
-* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [x] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §8.5, §8.7 assumptions and required decisions recorded.
+* [x] Implement append, heartbeat checks, and suffix repair in scoped deliverables. Condition: Empty AppendEntries undergo prefix checks; only real conflicts truncate; committed entries never truncate; stale replies cannot invent match progress.
+* [x] Add substantive adverse fixtures to raft_replication. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [x] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
 * [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands

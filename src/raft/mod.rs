@@ -3,6 +3,8 @@
 pub mod core;
 pub mod effects;
 pub mod election;
+pub mod log;
+pub mod replication;
 pub mod rpc;
 pub mod timer;
 
@@ -13,3 +15,4 @@ pub use effects::{
 };
 
 pub use election::{ElectionCore, ElectionError, RecoveredElection};
+pub use replication::{ReplicationCore, ReplicationError};

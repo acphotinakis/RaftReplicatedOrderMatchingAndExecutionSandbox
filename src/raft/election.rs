@@ -121,7 +121,7 @@ impl ElectionCore {
     pub fn vote_count(&self) -> usize {
         self.votes.len()
     }
-    fn persist(&mut self, ready: &mut Ready) -> bool {
+    pub(crate) fn persist(&mut self, ready: &mut Ready) -> bool {
         let Some(id) = self.token.checked_add(1) else {
             self.failure = Some(ElectionError::CounterExhausted);
             return false;
@@ -136,6 +136,10 @@ impl ElectionCore {
             append: vec![],
         });
         true
+    }
+    pub(crate) fn set_log_end(&mut self, index: u64, term: u64) {
+        self.last_index = index;
+        self.last_term = term;
     }
     fn reset_timer(&mut self, ready: &mut Ready) {
         let ticks = self.timer.reset();

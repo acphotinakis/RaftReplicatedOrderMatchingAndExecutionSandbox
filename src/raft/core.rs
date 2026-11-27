@@ -108,4 +108,8 @@ pub trait RaftCore {
     fn step(&mut self, input: Input) -> Ready;
     /// Observe leadership and commitment without I/O.
     fn status(&self) -> CoreStatus;
+    /// Whether a safety invariant or counter failure requires the owner to halt.
+    fn failed(&self) -> bool {
+        false
+    }
 }

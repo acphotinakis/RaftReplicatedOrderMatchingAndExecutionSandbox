@@ -238,6 +238,12 @@ impl<C: RaftCore> EffectCoordinator<C> {
     }
 
     fn enqueue(&mut self, ready: Ready) -> Result<(), ProtocolError> {
+        if self.core.failed() {
+            self.halted = true;
+            self.effects.clear();
+            self.inputs.clear();
+            return Err(ProtocolError::Halted);
+        }
         // Step-down invalidates abandoned reply evidence even if no reply follows.
         let status = self.core.status();
         self.completed.retain(|_, (proposal, _)| {
