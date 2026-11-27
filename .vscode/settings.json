@@ -73,7 +73,7 @@
         // "**/.opencode/**": true,
         // "**/.repomix/**": true,
         // "**/repomix_build/**": true,
-        "**/data/**": true,
+        // "**/data/**": true,
     },
     "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
     "python.testing.pytestEnabled": true,

@@ -2,7 +2,7 @@
 
 - **Task:** `m04-t03` — Run protocol fault matrix and bounded formal model (Increment A only)
 - **Base HEAD:** `764d589392665491a4263c164649dc6b156f6078` (plus working-tree changes)
-- **Status:** Increment A Status: Verified (PASS); Increment B (TLA+/TLC) Pending (`scripts/tla/raft.tla`, `scripts/tla/raft.cfg`, `scripts/check_model.sh` excluded from Increment A scope)
+- **Status:** Increment A Status: Verified (`PASS`); Increment B (TLA+/TLC): `BLOCKED` (TLC / `tla2tools.jar` unavailable on host)
 
 ## Summary of Changes (Increment A)
 
@@ -28,3 +28,12 @@
 - `cargo clippy --test simulation_faults`: exit `0` (0 warnings in `tests/simulation_faults.rs`; 28 pre-existing warnings in `src/market/` and `src/plots/`)
 - `cargo test --test simulation_faults -- --list`: exit `0`, 11 named tests listed (`>= 9` required)
 - `cargo test --test simulation_faults`: exit `0`, `11 passed; 0 failed; 0 ignored`
+
+
+## Increment B Status (TLA+ / TLC Bounded Model)
+
+- **Verdict:** **`BLOCKED`** (host prerequisite missing; no TLC results fabricated).
+- **Host Provenance ([evidence/formal/tool-provenance.txt](evidence/formal/tool-provenance.txt)):**
+  - JDK present: `openjdk version "25.0.5.0.3" 2026-10-24` (OpenJDK Runtime Environment Homebrew).
+  - TLC absent: `tlc not found` on `PATH`, no `tla2tools*.jar` found in `/opt/homebrew`, `/usr/local`, or `$HOME`, and no `/Applications/TLA+*` or Homebrew `tla`/`tlc` formula installed.
+- **Impact:** Increment A (`tests/simulation_faults.rs`) remains `READY` + `PASS`. Increment B (`scripts/tla/raft.tla`, `scripts/tla/raft.cfg`, `scripts/check_model.sh`) cannot be executed or verified until `tla2tools.jar` (or `tlc`) is installed on the host.

@@ -1,0 +1,20 @@
+TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
+Running breadth-first search Model-Checking with fp 75 and seed 4003377588785255034 with 18 workers on 18 cores with 10923MB heap and 64MB offheap memory [pid: 94874] (Mac OS X 26.6.2 aarch64, Homebrew 25.0.5.0.3 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/acphotinakis/dev/raft_replicated_order_matching_and_execution_sandbox/scripts/tla/raft.tla
+Parsing file /private/var/folders/xd/qyf7ywsj1fs1yxy0kd754jsc0000gn/T/Naturals.tla
+Parsing file /private/var/folders/xd/qyf7ywsj1fs1yxy0kd754jsc0000gn/T/Sequences.tla
+Parsing file /private/var/folders/xd/qyf7ywsj1fs1yxy0kd754jsc0000gn/T/FiniteSets.tla
+Parsing file /private/var/folders/xd/qyf7ywsj1fs1yxy0kd754jsc0000gn/T/TLC.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module raft
+Starting... (2026-11-27 17:32:00)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-11-27 17:32:00.
+Progress(22) at 2026-11-27 17:32:03: 2,515,107 states generated (2,515,107 s/min), 443,495 distinct states found (443,495 ds/min), 154,260 states left on queue.
+Progress(31) at 2026-11-27 17:33:03: 71,290,237 states generated (68,775,130 s/min), 9,586,274 distinct states found (9,142,779 ds/min), 2,353,358 states left on queue.
+Progress(34) at 2026-11-27 17:34:03: 143,044,162 states generated (71,753,925 s/min), 18,008,465 distinct states found (8,422,191 ds/min), 3,675,846 states left on queue.
+Progress(36) at 2026-11-27 17:35:03: 217,618,913 states generated (74,574,751 s/min), 26,204,526 distinct states found (8,196,061 ds/min), 4,665,496 states left on queue.
+Progress(37) at 2026-11-27 17:36:03: 291,712,565 states generated (74,093,652 s/min), 34,378,881 distinct states found (8,174,355 ds/min), 5,544,710 states left on queue.
