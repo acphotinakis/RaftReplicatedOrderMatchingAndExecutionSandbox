@@ -21,11 +21,11 @@ execution-model.md §1, §10–11; raft-design.md §8.9. Resolve mandatory ambig
 
 ## Dependency-ordered atomic checklist
 
-* [ ] Confirm predecessor evidence and relevant contract. Condition: execution-model.md §1, §10–11; raft-design.md §8.9 assumptions and required decisions recorded.
-* [ ] Implement wire committed application and retrying clients in scoped deliverables. Condition: Genesis and market events enter log; only committed entries apply; retry after response loss yields one logical order and original outcome at successor.
-* [ ] Add substantive adverse fixtures to cluster_simulation. Condition: nonzero listed cases and assertions that detect the named regressions.
-* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [x] Confirm predecessor evidence and relevant contract. Condition: execution-model.md §1, §10–11; raft-design.md §8.9 assumptions and required decisions recorded.
+* [x] Implement wire committed application and retrying clients in scoped deliverables. Condition: Genesis and market events enter log; only committed entries apply; retry after response loss yields one logical order and original outcome at successor.
+* [x] Add substantive adverse fixtures to cluster_simulation. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [x] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [x] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 

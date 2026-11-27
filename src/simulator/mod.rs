@@ -5,10 +5,14 @@ use std::collections::BTreeMap;
 
 use crate::common::DeterministicRng;
 
+pub mod cluster;
 pub mod network;
 pub mod observer;
 pub mod storage;
 
+pub use cluster::{
+    ClusterConfig, ClusterError, ClusterEvent, SIM_DURABILITY_CLASS, SimulatedCluster,
+};
 pub use network::{
     NetworkConfig, NetworkError, NetworkStats, PPM_SCALE, ScheduledDelivery, SimulatedNetwork,
 };

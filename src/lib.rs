@@ -1,6 +1,7 @@
 //! Raft sandbox tooling and historical market-data ingestion.
 #![warn(missing_docs)]
 pub mod args;
+pub mod client;
 pub mod common;
 pub mod execution;
 pub mod market;
