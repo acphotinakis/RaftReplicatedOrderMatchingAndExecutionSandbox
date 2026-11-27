@@ -18,10 +18,10 @@ raft-design.md §8.6, §8.8–9. Resolve mandatory ambiguities through the [m00 
 
 ## Dependency-ordered atomic checklist
 
-* [ ] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §8.6, §8.8–9 assumptions and required decisions recorded.
-* [ ] Implement safe commitment, no-op and ordered delivery in scoped deliverables. Condition: Self counts only after persistence completion; direct commitment requires current term; leader no-op advances prior prefix; applies remain contiguous without duplicate in-flight delivery.
-* [ ] Add substantive adverse fixtures to raft_commit. Condition: nonzero listed cases and assertions that detect the named regressions.
-* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [x] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §8.6, §8.8–9 assumptions and required decisions recorded.
+* [x] Implement safe commitment, no-op and ordered delivery in scoped deliverables. Condition: Self counts only after persistence completion; direct commitment requires current term; leader no-op advances prior prefix; applies remain contiguous without duplicate in-flight delivery.
+* [x] Add substantive adverse fixtures to raft_commit. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [x] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
 * [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands

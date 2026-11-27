@@ -1,10 +1,11 @@
 //! Pure log replication layered on the election state machine.
 use super::{
-    CoreStatus, EffectCoordinator, ElectionCore, ElectionError, HardState, Input, LogEntry,
-    RaftConfig, RaftCore, Ready, RecoveredElection, State,
+    Apply, CoreStatus, EffectCoordinator, ElectionCore, ElectionError, EntryKind, HardState, Input,
+    LogEntry, PersistToken, Proposal, RaftConfig, RaftCore, Ready, RecoveredElection, Reply, State,
     log::Log,
     rpc::{Correlation, Message, Rpc},
 };
+use crate::common::Outcome;
 use std::collections::BTreeMap;
 
 /// Fail-stop replication invariant or counter failure.
@@ -32,8 +33,7 @@ pub struct Progress {
     pub inflight: Option<Correlation>,
 }
 
-/// Replication and election share one term, role, log and persistence owner.
-/// Commitment advancement and the leader Noop belong to m03-t03.
+/// Replication, commitment, leader no-op, and ordered application layered on election.
 #[derive(Debug)]
 pub struct ReplicationCore {
     election: ElectionCore,
@@ -41,6 +41,11 @@ pub struct ReplicationCore {
     members: [u64; 3],
     log: Log,
     committed: u64,
+    self_synchronized_index: u64,
+    pending_sync: Option<(PersistToken, u64)>,
+    queued_apply: u64,
+    last_applied: u64,
+    pending_proposals: BTreeMap<u64, Proposal>,
     progress: BTreeMap<u64, Progress>,
     request_id: u64,
     failure: Option<ReplicationError>,
@@ -81,6 +86,11 @@ impl ReplicationCore {
             members,
             log,
             committed,
+            self_synchronized_index: last,
+            pending_sync: None,
+            queued_apply: 0,
+            last_applied: 0,
+            pending_proposals: BTreeMap::new(),
             progress: BTreeMap::new(),
             request_id: 0,
             failure: None,
@@ -93,6 +103,18 @@ impl ReplicationCore {
     /// In-memory log; dependent effects wait for synchronization.
     pub fn log(&self) -> &Log {
         &self.log
+    }
+    /// Highest own log index known to be synchronized.
+    pub fn self_synchronized_index(&self) -> u64 {
+        self.self_synchronized_index
+    }
+    /// Highest log index with a completed application delivery.
+    pub fn last_applied(&self) -> u64 {
+        self.last_applied
+    }
+    /// Number of client proposals awaiting application and response.
+    pub fn pending_proposals(&self) -> usize {
+        self.pending_proposals.len()
     }
     /// Per-peer progress, if currently leader.
     pub fn progress(&self, peer: u64) -> Option<Progress> {
@@ -177,6 +199,20 @@ impl ReplicationCore {
             self.failure = Some(ReplicationError::CounterExhausted);
             return;
         };
+        let term = self.election.hard_state().current_term;
+        let noop = LogEntry {
+            index: next,
+            term,
+            kind: EntryKind::Noop,
+        };
+        if ready.persist.is_none() && !self.election.persist(ready) {
+            return;
+        }
+        self.log.entries.push(noop.clone());
+        if let Some(persist) = &mut ready.persist {
+            persist.append.push(noop);
+        }
+        self.election.set_log_end(next, term);
         self.progress.clear();
         for peer in self.members {
             if peer != self.node {
@@ -197,7 +233,7 @@ impl ReplicationCore {
             correlation,
             prev_log_term,
             entries,
-            ..
+            leader_commit,
         } = &message.rpc
         else {
             return;
@@ -249,6 +285,7 @@ impl ReplicationCore {
                         return;
                     };
                     self.log.entries.truncate(offset);
+                    self.self_synchronized_index = self.self_synchronized_index.min(start - 1);
                 }
                 self.log.entries.extend(suffix.iter().cloned());
                 if let Some(persist) = &mut ready.persist {
@@ -258,6 +295,12 @@ impl ReplicationCore {
                 let end = self.log.last_index();
                 self.election
                     .set_log_end(end, self.log.term(end).unwrap_or(0));
+            }
+            if *leader_commit > self.committed {
+                let next_commit = (*leader_commit).min(c.last_log_index);
+                if next_commit > self.committed {
+                    self.committed = next_commit;
+                }
             }
             success = true;
         }
@@ -324,6 +367,104 @@ impl ReplicationCore {
             self.send_append(from, ready);
         }
     }
+    fn propose(&mut self, bytes: Vec<u8>, reply_to: u64, ready: &mut Ready) {
+        let Some(index) = self.log.last_index().checked_add(1) else {
+            self.failure = Some(ReplicationError::CounterExhausted);
+            return;
+        };
+        let term = self.election.hard_state().current_term;
+        let entry = LogEntry {
+            index,
+            term,
+            kind: EntryKind::Command(bytes),
+        };
+        if ready.persist.is_none() && !self.election.persist(ready) {
+            return;
+        }
+        self.log.entries.push(entry.clone());
+        if let Some(persist) = &mut ready.persist {
+            persist.append.push(entry);
+        }
+        self.election.set_log_end(index, term);
+        self.pending_proposals
+            .insert(index, Proposal { reply_to, term });
+        for peer in self.members {
+            if peer != self.node
+                && self
+                    .progress
+                    .get(&peer)
+                    .is_some_and(|p| p.inflight.is_none())
+            {
+                self.send_append(peer, ready);
+            }
+        }
+    }
+    fn applied(&mut self, index: u64, outcome: Outcome, ready: &mut Ready) {
+        self.last_applied = self.last_applied.max(index);
+        if let Some(proposal) = self.pending_proposals.remove(&index) {
+            let status = self.election.status();
+            if status.role == State::Leader
+                && status.term == proposal.term
+                && self.log.term(index) == Some(proposal.term)
+                && self.committed >= index
+            {
+                ready.respond.push((
+                    proposal.reply_to,
+                    Reply::Applied {
+                        index,
+                        proposal_term: proposal.term,
+                        outcome,
+                    },
+                ));
+            } else {
+                ready.respond.push((proposal.reply_to, Reply::Retryable));
+            }
+        }
+    }
+    fn advance_commit(&mut self) {
+        let term = self.election.hard_state().current_term;
+        let max_peer_match = self
+            .progress
+            .values()
+            .map(|p| p.match_index)
+            .max()
+            .unwrap_or(0);
+        let upper = self
+            .self_synchronized_index
+            .min(self.log.last_index())
+            .min(max_peer_match);
+        for n in (self.committed + 1..=upper).rev() {
+            if self.log.term(n) == Some(term) {
+                self.committed = n;
+                break;
+            }
+        }
+    }
+    fn emit_apply(&mut self, ready: &mut Ready) {
+        let role = self.election.status().role;
+        let term = self.election.hard_state().current_term;
+        while self.queued_apply < self.committed {
+            let Some(next) = self.queued_apply.checked_add(1) else {
+                self.failure = Some(ReplicationError::CounterExhausted);
+                return;
+            };
+            let Some(offset) = next.checked_sub(1).and_then(|v| usize::try_from(v).ok()) else {
+                self.failure = Some(ReplicationError::CounterExhausted);
+                return;
+            };
+            let Some(entry) = self.log.entries.get(offset).cloned() else {
+                self.failure = Some(ReplicationError::InvalidRecovery);
+                return;
+            };
+            let proposal = self
+                .pending_proposals
+                .get(&next)
+                .copied()
+                .filter(|p| role == State::Leader && term == p.term);
+            ready.apply.push(Apply { entry, proposal });
+            self.queued_apply = next;
+        }
+    }
 }
 
 impl RaftCore for ReplicationCore {
@@ -333,6 +474,18 @@ impl RaftCore for ReplicationCore {
         }
         let before = self.election.status().role;
         let is_tick = matches!(input, Input::Tick);
+        let propose = match &input {
+            Input::Propose { bytes, reply_to } => Some((bytes.clone(), *reply_to)),
+            _ => None,
+        };
+        let persist_completed = match &input {
+            Input::PersistCompleted(token) => Some(*token),
+            _ => None,
+        };
+        let applied = match &input {
+            Input::Applied { index, outcome } => Some((*index, outcome.clone())),
+            _ => None,
+        };
         let msg = match &input {
             Input::Receive { from, message }
                 if *from == message.from && *from != self.node && self.members.contains(from) =>
@@ -346,8 +499,17 @@ impl RaftCore for ReplicationCore {
             return Ready::default();
         }
         let role = self.election.status().role;
+        if let Some(token) = persist_completed
+            && let Some((expected, synced_idx)) = self.pending_sync.take()
+            && expected == token
+        {
+            self.self_synchronized_index = self.self_synchronized_index.max(synced_idx);
+        }
         if role != State::Leader {
             self.progress.clear();
+            for (_, proposal) in std::mem::take(&mut self.pending_proposals) {
+                ready.respond.push((proposal.reply_to, Reply::Retryable));
+            }
         }
         if before != State::Leader && role == State::Leader {
             self.become_leader(&mut ready);
@@ -366,6 +528,24 @@ impl RaftCore for ReplicationCore {
                 _ => {}
             }
         }
+        if let Some((bytes, reply_to)) = propose
+            && role == State::Leader
+        {
+            ready.respond.clear();
+            self.propose(bytes, reply_to, &mut ready);
+        }
+        if let Some((index, outcome)) = applied {
+            self.applied(index, outcome, &mut ready);
+        }
+        if role == State::Leader {
+            self.advance_commit();
+        }
+        if self.committed > self.queued_apply {
+            self.emit_apply(&mut ready);
+        }
+        if let Some(persist) = &ready.persist {
+            self.pending_sync = Some((persist.token, self.log.last_index()));
+        }
         if self.failure.is_some() {
             Ready::default()
         } else {
@@ -375,6 +555,9 @@ impl RaftCore for ReplicationCore {
     fn status(&self) -> CoreStatus {
         CoreStatus {
             commit_index: self.committed,
+            commit_term: (self.committed > 0)
+                .then(|| self.log.term(self.committed))
+                .flatten(),
             ..self.election.status()
         }
     }

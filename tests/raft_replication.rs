@@ -130,7 +130,7 @@ fn f08_higher_term_stepdown_and_repair_persist_together() {
         },
     };
     o.submit(vote).unwrap();
-    drain(&mut o);
+    synced(&mut o);
     assert_eq!(o.core().status().role, State::Leader);
     o.submit(append(term + 1, 9, 1, 1, vec![entry(2, 3)]))
         .unwrap();
@@ -163,6 +163,7 @@ fn leader() -> Owner {
         },
     })
     .unwrap();
+    synced(&mut o);
     assert_eq!(o.core().status().role, State::Leader);
     o
 }
@@ -200,7 +201,7 @@ fn f12_backtracking_correlates_and_rejects_invented_success() {
     reply(&mut o, c, false, 0, 0);
     assert_eq!(o.core().progress(2).unwrap(), p);
     reply(&mut o, newer, true, newer.last_log_index, 3);
-    assert_eq!(o.core().progress(2).unwrap().match_index, 3);
+    assert_eq!(o.core().progress(2).unwrap().match_index, 4);
 }
 
 #[test]
@@ -226,7 +227,7 @@ fn heartbeat_retry_preserves_inflight_identity_and_delayed_response() {
     let current = o.core().progress(2).unwrap().inflight.unwrap();
     assert_eq!(old, current);
     reply(&mut o, old, true, old.last_log_index, 3);
-    assert_eq!(o.core().progress(2).unwrap().match_index, 3);
+    assert_eq!(o.core().progress(2).unwrap().match_index, 4);
 }
 
 #[test]
