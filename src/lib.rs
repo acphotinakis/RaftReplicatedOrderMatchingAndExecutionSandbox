@@ -6,6 +6,7 @@ pub mod execution;
 pub mod market;
 pub mod plots;
 pub mod raft;
+pub mod simulator;
 pub mod utils;
 
 pub use common::{DeterministicRng, DigestRecord, InvalidRange, Price, Quantity};

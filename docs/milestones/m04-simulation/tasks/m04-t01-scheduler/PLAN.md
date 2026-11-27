@@ -23,11 +23,11 @@ architecture.md §7–8; experiments.md §7.1. Resolve mandatory ambiguities thr
 
 ## Dependency-ordered atomic checklist
 
-* [ ] Confirm predecessor evidence and relevant contract. Condition: architecture.md §7–8; experiments.md §7.1 assumptions and required decisions recorded.
-* [ ] Implement build seeded simulator and memory adapters in scoped deliverables. Condition: Event priority includes stable tie-break; drops/duplicates/reordering and asymmetric partitions replay identically from seed; memory crash loses unsynced writes only by explicit model.
-* [ ] Add substantive adverse fixtures to simulator_replay. Condition: nonzero listed cases and assertions that detect the named regressions.
-* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [x] Confirm predecessor evidence and relevant contract. Condition: architecture.md §7–8; experiments.md §7.1 assumptions and required decisions recorded.
+* [x] Implement build seeded simulator and memory adapters in scoped deliverables. Condition: Event priority includes stable tie-break; drops/duplicates/reordering and asymmetric partitions replay identically from seed; memory crash loses unsynced writes only by explicit model.
+* [x] Add substantive adverse fixtures to simulator_replay. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [x] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [x] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 
