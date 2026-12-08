@@ -25,11 +25,11 @@ raft-design.md §10.1–10.3. Resolve mandatory ambiguities through the [m00 ADR
 
 ## Dependency-ordered atomic checklist
 
-* [ ] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §10.1–10.3 assumptions and required decisions recorded.
-* [ ] Implement bounded checksummed wal records in scoped deliverables. Condition: Canonical record roundtrip and length bounds pass; short writes/interruption handled; hard state/truncation/append flush order is observable in tests.
-* [ ] Add substantive adverse fixtures to wal_format. Condition: nonzero listed cases and assertions that detect the named regressions.
-* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [x] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §10.1–10.3 assumptions and required decisions recorded.
+* [x] Implement bounded checksummed wal records in scoped deliverables. Condition: Canonical record roundtrip and length bounds pass; short writes/interruption handled; hard state/truncation/append flush order is observable in tests.
+* [x] Add substantive adverse fixtures to wal_format. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [x] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [x] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 

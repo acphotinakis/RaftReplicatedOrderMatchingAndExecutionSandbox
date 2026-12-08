@@ -21,4 +21,6 @@ log = "0.4.34"
 csv = "1.4.0"
 thiserror = "2"   # Typed domain errors for the shared contract layer (AGENTS.md convention)
 sha2 = "0.11.1"   # SHA-256 for payload digests and canonical state digests (ADR 0001 row 3; FIPS 180-4)
+crc32c = "0.6.9"  # Castagnoli CRC32C for WAL records and hard-state checksums (raft-design §10.1–10.2)
+libc = "0.2"      # Platform durability primitives (fcntl F_FULLFSYNC on macOS, fdatasync/fsync on Linux)
 plotters = "0.3.7"
