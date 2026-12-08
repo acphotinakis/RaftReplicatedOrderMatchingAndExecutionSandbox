@@ -29,3 +29,7 @@ Snapshots, membership changes, real brokerage, cancellation extensions and specu
 3. F01,F02,F05–F10,F12,F14 pass under simulated storage assumptions; every failure records seed/history; bounded model checks declared invariants with retained TLC output.
 
 All three tasks require substantive tests/inspection, reviewer READY and verifier PASS. See [TASK-MAP](TASK-MAP.md).
+
+## Owner waiver for m06 entry — 2026-12-08
+
+`m04-t01`, `m04-t02`, and `m04-t03` Increment A (simulator fault matrix) have `REPORT.md`, reviewer `READY`, and verifier `PASS`. `m04-t03` Increment B (bounded TLA+/TLC model) remains `INCOMPLETE` and is explicitly waived/deferred by the project owner as non-blocking for `m06-cluster` entry; `m04` remains `Proposed` until Increment B is completed later.
