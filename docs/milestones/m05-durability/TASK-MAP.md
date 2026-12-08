@@ -10,9 +10,9 @@
 
 | ID | Task | State | Dependencies | Outputs |
 |---|---|---|---|---|
-| [m05-t01](tasks/m05-t01-wal/TASK.md) | Implement bounded checksummed WAL records | Proposed | m03 | src/storage/memory.rs; src/storage/sync.rs; src/storage/mod.rs; src/storage/wal.rs; src/storage/hard_state.rs; src/lib.rs; tests/wal_format.rs; Cargo.toml |
-| [m05-t02](tasks/m05-t02-recovery/TASK.md) | Recover validated logs without inventing commitment | Proposed | m05-t01 | src/storage/mod.rs; src/storage/recovery.rs; tests/raft_recovery.rs |
-| [m05-t03](tasks/m05-t03-failpoints/TASK.md) | Validate persistence-before-response at crash boundaries | Proposed | m05-t02 | src/storage/mod.rs; src/storage/failpoints.rs; tests/storage_crashes.rs; scripts/test_storage_crashes.sh |
+| [m05-t01](tasks/m05-t01-wal/TASK.md) | Implement bounded checksummed WAL records | Accepted | m03 | src/storage/memory.rs; src/storage/sync.rs; src/storage/mod.rs; src/storage/wal.rs; src/storage/hard_state.rs; src/lib.rs; tests/wal_format.rs; Cargo.toml |
+| [m05-t02](tasks/m05-t02-recovery/TASK.md) | Recover validated logs without inventing commitment | Accepted | m05-t01 | src/storage/mod.rs; src/storage/recovery.rs; tests/raft_recovery.rs |
+| [m05-t03](tasks/m05-t03-failpoints/TASK.md) | Validate persistence-before-response at crash boundaries | Accepted | m05-t02 | src/storage/mod.rs; src/storage/failpoints.rs; tests/storage_crashes.rs; scripts/test_storage_crashes.sh |
 
 ## Dependency graph and execution phases
 

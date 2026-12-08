@@ -1,6 +1,6 @@
 # m05: Implement WAL and crash recovery adapters
 
-- State: Proposed
+- State: Accepted (READY + PASS for all three tasks)
 - Predecessors: m03
 - Last reviewed: 2026-11-18
 
