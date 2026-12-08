@@ -19,11 +19,11 @@ raft-design.md §10.4–10.5; limitations.md §4.3. Resolve mandatory ambiguitie
 
 ## Dependency-ordered atomic checklist
 
-* [ ] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §10.4–10.5; limitations.md §4.3 assumptions and required decisions recorded.
-* [ ] Implement recover validated logs without inventing commitment in scoped deliverables. Condition: Every byte-cut tail fixture yields approved prefix or refusal; mid-log corruption refuses startup; term/vote restored while commit/apply start at zero.
-* [ ] Add substantive adverse fixtures to raft_recovery. Condition: nonzero listed cases and assertions that detect the named regressions.
-* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [x] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §10.4–10.5; limitations.md §4.3 assumptions and required decisions recorded.
+* [x] Implement recover validated logs without inventing commitment in scoped deliverables. Condition: Every byte-cut tail fixture yields approved prefix or refusal; mid-log corruption refuses startup; term/vote restored while commit/apply start at zero.
+* [x] Add substantive adverse fixtures to raft_recovery. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [x] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [x] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 

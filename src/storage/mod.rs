@@ -5,6 +5,7 @@
 
 pub mod hard_state;
 pub mod memory;
+pub mod recovery;
 pub mod sync;
 pub mod wal;
 
@@ -127,6 +128,32 @@ pub enum StorageError {
         term: u64,
         /// Entry index.
         index: u64,
+    },
+
+    /// Log entry term decreased relative to the preceding entry.
+    #[error(
+        "non-monotonic WAL entry term at index {index}: term {actual_term} < previous {prev_term}"
+    )]
+    NonMonotonicEntryTerm {
+        /// Entry index.
+        index: u64,
+        /// Preceding entry's term.
+        prev_term: u64,
+        /// Current entry's term.
+        actual_term: u64,
+    },
+
+    /// Log entry term exceeded the synchronized `HardState::current_term`.
+    #[error(
+        "WAL entry term {entry_term} at index {index} exceeds hardstate current_term {hard_state_term}"
+    )]
+    TermExceedsHardState {
+        /// Entry index.
+        index: u64,
+        /// Entry's term.
+        entry_term: u64,
+        /// Synchronized `HardState::current_term`.
+        hard_state_term: u64,
     },
 
     /// Truncation index was 0 or beyond `last_index + 1`.
@@ -306,6 +333,23 @@ impl<S: StorageIo> NodeStorage<S> {
     /// Returns a mutable reference to the underlying I/O backend (e.g. for fault injection).
     pub fn io_mut(&mut self) -> &mut S {
         &mut self.io
+    }
+
+    pub(crate) fn from_recovered(
+        io: S,
+        node_dir: PathBuf,
+        hard_state: HardState,
+        wal: WalFile<S>,
+        entries: Vec<LogEntry>,
+    ) -> Self {
+        Self {
+            io,
+            node_dir,
+            hard_state,
+            wal,
+            entries,
+            last_token: None,
+        }
     }
 }
 

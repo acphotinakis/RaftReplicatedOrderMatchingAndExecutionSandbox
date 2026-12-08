@@ -117,6 +117,42 @@ pub fn decode_wal_record(
     offset_in_file: u64,
     max_payload_len: u32,
 ) -> Result<(LogEntry, usize), StorageError> {
+    if bytes.len() >= 4 {
+        let magic = u32::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
+        if magic != WAL_MAGIC {
+            return Err(StorageError::InvalidWalMagic {
+                expected: WAL_MAGIC,
+                actual: magic,
+            });
+        }
+    }
+    if bytes.len() >= 6 {
+        let schema_version = u16::from_be_bytes([bytes[4], bytes[5]]);
+        if schema_version != WAL_SCHEMA_VERSION {
+            return Err(StorageError::UnsupportedWalSchema(schema_version));
+        }
+    }
+    if bytes.len() >= 7 {
+        let record_type = bytes[6];
+        if record_type != RECORD_TYPE_ENTRY {
+            return Err(StorageError::InvalidRecordType(record_type));
+        }
+    }
+    if bytes.len() >= 8 {
+        let entry_kind = bytes[7];
+        if entry_kind != ENTRY_KIND_NOOP && entry_kind != ENTRY_KIND_COMMAND {
+            return Err(StorageError::InvalidEntryKind(entry_kind));
+        }
+    }
+    if bytes.len() >= 12 {
+        let payload_len = u32::from_be_bytes([bytes[8], bytes[9], bytes[10], bytes[11]]);
+        if payload_len > max_payload_len {
+            return Err(StorageError::PayloadTooLarge {
+                len: payload_len as usize,
+                max: max_payload_len,
+            });
+        }
+    }
     if bytes.len() < WAL_HEADER_LEN {
         return Err(StorageError::TruncatedWalRecord {
             offset: offset_in_file,
@@ -125,36 +161,8 @@ pub fn decode_wal_record(
         });
     }
 
-    let magic = u32::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
-    if magic != WAL_MAGIC {
-        return Err(StorageError::InvalidWalMagic {
-            expected: WAL_MAGIC,
-            actual: magic,
-        });
-    }
-
-    let schema_version = u16::from_be_bytes([bytes[4], bytes[5]]);
-    if schema_version != WAL_SCHEMA_VERSION {
-        return Err(StorageError::UnsupportedWalSchema(schema_version));
-    }
-
-    let record_type = bytes[6];
-    if record_type != RECORD_TYPE_ENTRY {
-        return Err(StorageError::InvalidRecordType(record_type));
-    }
-
     let entry_kind = bytes[7];
-    if entry_kind != ENTRY_KIND_NOOP && entry_kind != ENTRY_KIND_COMMAND {
-        return Err(StorageError::InvalidEntryKind(entry_kind));
-    }
-
     let payload_len = u32::from_be_bytes([bytes[8], bytes[9], bytes[10], bytes[11]]);
-    if payload_len > max_payload_len {
-        return Err(StorageError::PayloadTooLarge {
-            len: payload_len as usize,
-            max: max_payload_len,
-        });
-    }
 
     let payload_len_usize = payload_len as usize;
     let total_len = WAL_OVERHEAD_LEN + payload_len_usize;
@@ -290,6 +298,20 @@ impl<S: StorageIo> WalFile<S> {
     /// Returns the current byte length of the WAL file.
     pub fn file_len(&self) -> u64 {
         self.file_len
+    }
+
+    pub(crate) fn from_parts(
+        file: S::FileHandle,
+        file_len: u64,
+        record_offsets: Vec<u64>,
+        config: WalConfig,
+    ) -> Self {
+        Self {
+            file,
+            file_len,
+            record_offsets,
+            config,
+        }
     }
 
     /// Physically truncates the WAL at the byte offset of `from_index` and

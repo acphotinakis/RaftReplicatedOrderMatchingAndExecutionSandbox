@@ -1,0 +1,11 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running tests/raft_recovery.rs (target/debug/build/raft_replicated_order_matching_and_execution_sandbox/c0d5e646fc578422/out/raft_recovery-c0d5e646fc578422)
+complete_bad_final_crc_refuses_startup_without_truncation: test
+every_header_payload_trailer_byte_cut_truncates_and_syncs_prefix: test
+invalid_length_index_and_term_refuse_startup: test
+mid_log_corruption_refuses_startup_without_scanning_ahead: test
+partial_or_empty_directory_fixtures_refuse_startup: test
+recovery_restores_term_vote_log_without_inventing_commitment: test
+valid_empty_wal_and_hardstate_restores_follower_at_zero: test
+
+7 tests, 0 benchmarks
