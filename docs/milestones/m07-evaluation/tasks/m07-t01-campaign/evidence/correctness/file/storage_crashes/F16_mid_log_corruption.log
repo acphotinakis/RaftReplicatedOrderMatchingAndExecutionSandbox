@@ -1,0 +1,7 @@
+scenario=F16_mid_log_corruption
+os=macos
+durability_label=non-durable
+g3_certifiable=false
+child_exit=46
+refused_startup=true
+error=WalChecksumMismatch

@@ -1,0 +1,16 @@
+   Compiling raft_replicated_order_matching_and_execution_sandbox v0.1.0 (/Users/acphotinakis/dev/raft_replicated_order_matching_and_execution_sandbox)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.36s
+     Running tests/raft_replication.rs (target/debug/build/raft_replicated_order_matching_and_execution_sandbox/3ab3b5bf4815aa8c/out/raft_replication-3ab3b5bf4815aa8c)
+
+running 8 tests
+test malformed_ranges_and_wrong_sender_cannot_change_log ... ok
+test fatal_conflict_clears_older_queued_effects ... ok
+test empty_heartbeat_checks_prefix_without_truncating ... ok
+test conflict_with_valid_committed_prefix_halts_without_mutation ... ok
+test duplicate_and_empty_do_not_truncate_but_real_conflict_does ... ok
+test f12_backtracking_correlates_and_rejects_invented_success ... ok
+test f08_higher_term_stepdown_and_repair_persist_together ... ok
+test heartbeat_retry_preserves_inflight_identity_and_delayed_response ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -6,6 +6,14 @@ edition = "2024"
 [lib]
 name = "rromes" # or "sandbox", "matching_engine", etc.
 
+[[bin]]
+name = "raft_replicated_order_matching_and_execution_sandbox"
+path = "src/main.rs"
+
+[[bin]]
+name = "check-digest-history"
+path = "scripts/check_digest_history.rs"
+
 
 [dependencies]
 clap = { version = "4.6.7", features = ["derive", "env"] }

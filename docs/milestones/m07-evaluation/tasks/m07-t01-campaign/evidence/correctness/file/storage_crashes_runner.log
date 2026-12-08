@@ -1,0 +1,16 @@
+   Compiling raft_replicated_order_matching_and_execution_sandbox v0.1.0 (/Users/acphotinakis/dev/raft_replicated_order_matching_and_execution_sandbox)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+     Running tests/storage_crashes.rs (target/debug/build/raft_replicated_order_matching_and_execution_sandbox/ab3140c5c1d7ecc8/out/storage_crashes-ab3140c5c1d7ecc8)
+
+running 7 tests
+test platform_durability_label_never_claims_g3_on_non_linux ... ok
+test sync_failpoint_error_halts_coordinator_without_dependent_sends ... ok
+test truncate_failpoint_crash_before_sync_and_recovery ... ok
+test rename_failpoint_hardstate_preserves_prior_atomic_state ... ok
+test f03_f13_append_partial_write_torn_tail_and_recovery ... ok
+test f16_mid_log_corruption_subprocess_refuses_startup ... ok
+test f03_append_before_sync_crash_and_recovery ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+All 7 storage crash scenarios verified (durability=non-durable, output=docs/milestones/m07-evaluation/tasks/m07-t01-campaign/evidence/correctness/file/storage_crashes).
