@@ -10,9 +10,9 @@
 
 | ID | Task | State | Dependencies | Outputs |
 |---|---|---|---|---|
-| [m06-t01](tasks/m06-t01-runtime/TASK.md) | Implement production owner loop and bounded transport | Proposed | m04, m05; D-05 acceptance | src/node/digest_history.rs; src/common/config.rs; src/node/mod.rs; src/transport/mod.rs; src/transport/wire.rs; src/lib.rs; Cargo.toml; config/cluster.toml; tests/runtime_transport.rs |
-| [m06-t02](tasks/m06-t02-replay-client/TASK.md) | Expose node/replay/inspect CLI and SMA driver | Proposed | m06-t01 | src/replay/mod.rs; src/replay/driver.rs; src/common/config.rs; config/market.toml; src/args.rs; src/cli.rs; src/client/mod.rs; src/strategy/mod.rs; src/strategy/sma_crossover.rs; src/lib.rs; config/strategy.toml; tests/replay_cli.rs |
-| [m06-t03](tasks/m06-t03-process-failover/TASK.md) | Demonstrate real-process leader failure and recovery | Proposed | m06-t02 | tests/end_to_end.rs; scripts/run_cluster.sh; scripts/run_failover.sh |
+| [m06-t01](tasks/m06-t01-runtime/TASK.md) | Implement production owner loop and bounded transport | Accepted | m04, m05; D-05 acceptance | src/node/digest_history.rs; src/common/config.rs; src/node/mod.rs; src/transport/mod.rs; src/transport/wire.rs; src/lib.rs; Cargo.toml; config/cluster.toml; tests/runtime_transport.rs |
+| [m06-t02](tasks/m06-t02-replay-client/TASK.md) | Expose node/replay/inspect CLI and SMA driver | Accepted | m06-t01 | src/replay/mod.rs; src/replay/driver.rs; src/common/config.rs; config/market.toml; src/args.rs; src/cli.rs; src/client/mod.rs; src/strategy/mod.rs; src/strategy/sma_crossover.rs; src/lib.rs; config/strategy.toml; tests/replay_cli.rs |
+| [m06-t03](tasks/m06-t03-process-failover/TASK.md) | Demonstrate real-process leader failure and recovery | Accepted | m06-t02 | tests/end_to_end.rs; scripts/run_cluster.sh; scripts/run_failover.sh |
 
 ## Dependency graph and execution phases
 

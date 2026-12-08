@@ -1,6 +1,6 @@
 # m06: Run three real nodes and lockstep replay
 
-- State: Proposed
+- State: Accepted (READY + PASS for all three tasks)
 - Predecessors: m04, m05
 - Last reviewed: 2026-11-18
 
