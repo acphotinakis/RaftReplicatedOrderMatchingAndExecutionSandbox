@@ -5,10 +5,12 @@ pub mod client;
 pub mod common;
 pub mod execution;
 pub mod market;
+pub mod node;
 pub mod plots;
 pub mod raft;
 pub mod simulator;
 pub mod storage;
+pub mod transport;
 pub mod utils;
 
 pub use common::{DeterministicRng, DigestRecord, InvalidRange, Price, Quantity};
