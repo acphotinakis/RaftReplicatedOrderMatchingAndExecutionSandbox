@@ -1,0 +1,2 @@
+3-node cluster running (runtime=/var/folders/xd/qyf7ywsj1fs1yxy0kd754jsc0000gn/T//rromes_failover.1ykMKO/cluster, ports=51817,51818,51819)
+Cluster smoke verified; shutting down child PIDs cleanly.

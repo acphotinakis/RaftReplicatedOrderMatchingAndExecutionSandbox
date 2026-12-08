@@ -282,13 +282,6 @@ pub fn run(command: MarketCommand) -> Result<(), Box<dyn Error>> {
                 .await?;
                 let sink_path =
                     Path::new(&node_cfg.data_dir).join(format!("digest-{incarnation}.log"));
-                let sink = DigestSink::with_file_sink(
-                    node_id,
-                    incarnation,
-                    cfg.max_digest_history,
-                    cfg.evidence_mode,
-                    sink_path,
-                )?;
                 let owner_cfg = NodeOwnerConfig {
                     node_id,
                     incarnation,
@@ -309,6 +302,13 @@ pub fn run(command: MarketCommand) -> Result<(), Box<dyn Error>> {
                         } else {
                             NodeStorage::open_os(data_path, WalConfig::default())?
                         };
+                        let sink = DigestSink::with_file_sink(
+                            node_id,
+                            incarnation,
+                            cfg.max_digest_history,
+                            cfg.evidence_mode,
+                            sink_path,
+                        )?;
                         let core = ReplicationCore::new(
                             RaftConfig { node_id, rng_seed },
                             members,
@@ -329,6 +329,13 @@ pub fn run(command: MarketCommand) -> Result<(), Box<dyn Error>> {
                         runtime.shutdown().await?;
                     }
                     DurabilityMode::MemoryOnly => {
+                        let sink = DigestSink::with_file_sink(
+                            node_id,
+                            incarnation,
+                            cfg.max_digest_history,
+                            cfg.evidence_mode,
+                            sink_path,
+                        )?;
                         let core = ReplicationCore::new(
                             RaftConfig { node_id, rng_seed },
                             members,
