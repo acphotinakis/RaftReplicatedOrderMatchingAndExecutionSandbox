@@ -1,0 +1,20 @@
+# Market and Genesis initialization configuration (m06-t02).
+symbol = "SPY"
+price_scale_exp = -4
+max_price = 10000000
+max_quantity = 100000
+market_publisher_id = 1
+external_account_id = 99
+half_spread_ticks = 100
+quote_size_lots = 100
+collar_ticks = 500
+
+[[initial_accounts]]
+client_id = 1
+cash = 1000000000
+position = 1000
+
+[[initial_accounts]]
+client_id = 2
+cash = 1000000000
+position = 1000

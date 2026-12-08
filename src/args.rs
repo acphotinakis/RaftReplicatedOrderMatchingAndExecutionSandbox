@@ -160,4 +160,64 @@ pub enum MarketCommand {
         #[arg(long)]
         output_file: Option<PathBuf>,
     },
+
+    /// Start a single Raft cluster node runtime (`D-16`, `m06-t02`).
+    Node {
+        /// Path to cluster TOML configuration.
+        #[arg(long, default_value = "config/cluster.toml")]
+        cluster_config: PathBuf,
+        /// Target cluster node ID (1, 2, or 3).
+        #[arg(long)]
+        node_id: u64,
+        /// Monotonic incarnation counter for this process start.
+        #[arg(long, default_value_t = 1)]
+        incarnation: u64,
+        /// Deterministic PRNG seed for election timers.
+        #[arg(long, default_value_t = 1)]
+        rng_seed: u64,
+        /// Explicitly initialize a fresh node storage directory (refuses if already initialized).
+        #[arg(long, default_value_t = false)]
+        init_fresh: bool,
+    },
+
+    /// Run lockstep trace/bar replay with the integer 5/20 SMA strategy (`D-16`, `m06-t02`).
+    Replay {
+        /// Path to cluster TOML configuration.
+        #[arg(long, default_value = "config/cluster.toml")]
+        cluster_config: PathBuf,
+        /// Path to market TOML configuration.
+        #[arg(long, default_value = "config/market.toml")]
+        market_config: PathBuf,
+        /// Path to strategy TOML configuration.
+        #[arg(long, default_value = "config/strategy.toml")]
+        strategy_config: PathBuf,
+        /// Optional verified trace manifest JSON file.
+        #[arg(long)]
+        manifest: Option<PathBuf>,
+        /// Optional normalized trace JSONL file.
+        #[arg(long)]
+        trace: Option<PathBuf>,
+        /// Deterministic PRNG seed for client retry jitter.
+        #[arg(long, default_value_t = 1)]
+        rng_seed: u64,
+    },
+
+    /// Inspect node configuration, storage, or digest history (`D-16`, `m06-t02`).
+    Inspect {
+        /// Path to cluster TOML configuration.
+        #[arg(long, default_value = "config/cluster.toml")]
+        cluster_config: PathBuf,
+        /// Target cluster node ID (1, 2, or 3).
+        #[arg(long)]
+        node_id: u64,
+        /// Optional path to an append-only digest log file.
+        #[arg(long)]
+        digest_log: Option<PathBuf>,
+        /// Starting 1-based log index to display.
+        #[arg(long, default_value_t = 1)]
+        from_index: u64,
+        /// Maximum number of digest records to display.
+        #[arg(long, default_value_t = 100)]
+        count: usize,
+    },
 }

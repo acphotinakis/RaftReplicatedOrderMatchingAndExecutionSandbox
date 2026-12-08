@@ -141,6 +141,18 @@ impl RetryingClient {
             command,
         };
         let bytes = req.encode();
+        self.prepare_encoded_request(bytes)
+    }
+
+    /// Submits pre-encoded canonical [`Request`] bytes using `(client_id, next_sequence)`
+    /// and retains the exact original bytes for any retry (`m06-t02`).
+    pub fn prepare_encoded_request(
+        &mut self,
+        bytes: Vec<u8>,
+    ) -> Result<(u64, Vec<u8>), ClientError> {
+        if self.pending.is_some() {
+            return Err(ClientError::RequestInFlight);
+        }
         let target_index = self
             .leader_hint
             .and_then(|hint| self.peers.iter().position(|&p| p == hint))
@@ -160,6 +172,11 @@ impl RetryingClient {
             target_index,
         });
         Ok((target, bytes))
+    }
+
+    /// Returns the exact canonical bytes currently in flight, if any.
+    pub fn pending_bytes(&self) -> Option<&[u8]> {
+        self.pending.as_ref().map(|p| p.bytes.as_slice())
     }
 
     /// Processes a reply or timeout for the current in-flight request.

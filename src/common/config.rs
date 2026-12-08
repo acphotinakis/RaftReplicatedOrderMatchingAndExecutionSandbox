@@ -8,6 +8,12 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
+use crate::common::types::{
+    MAX_GENESIS_ACCOUNTS, MAX_INSTRUMENT_LEN, MAX_PRICE_TICKS, MAX_QUANTITY_LOTS, PRICE_SCALE_EXP,
+};
+use crate::execution::command::{Genesis, GenesisAccount};
+use crate::market::bar_adapter::BarParameters;
+
 /// Fixed cluster size for the 3-node Raft sandbox.
 pub const CLUSTER_NODE_COUNT: usize = 3;
 
@@ -246,5 +252,236 @@ impl ClusterConfig {
     /// Looks up a node configuration by ID.
     pub fn node(&self, node_id: u64) -> Option<&ClusterNodeConfig> {
         self.nodes.iter().find(|n| n.id == node_id)
+    }
+}
+
+/// Initial account balance entry in `market.toml`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MarketAccountConfig {
+    /// Pre-declared client/account identifier.
+    pub client_id: u64,
+    /// Initial cash in ticks (`10^-4` USD).
+    pub cash: i64,
+    /// Initial inventory in integer lots.
+    pub position: i64,
+}
+
+/// Validated market and `Genesis` configuration parsed from `market.toml`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MarketConfig {
+    /// Instrument symbol (1..=32 UTF-8 bytes).
+    pub symbol: String,
+    /// Price scale exponent (must equal `-4`).
+    pub price_scale_exp: i8,
+    /// Maximum orderable price in ticks.
+    pub max_price: i64,
+    /// Maximum orderable quantity in lots.
+    pub max_quantity: i64,
+    /// Client ID of the market publisher submitting `MarketEvent`s.
+    pub market_publisher_id: u64,
+    /// External counterparty account ID for synthetic quote fills.
+    pub external_account_id: u64,
+    /// Synthetic opening quote half-spread in ticks (> 0).
+    pub half_spread_ticks: i64,
+    /// Synthetic opening quote size in lots (> 0).
+    pub quote_size_lots: i64,
+    /// Marketable limit collar in ticks (>= 0).
+    pub collar_ticks: i64,
+    /// Pre-declared accounts seeded by `Genesis`.
+    pub initial_accounts: Vec<MarketAccountConfig>,
+}
+
+impl MarketConfig {
+    /// Parses and validates a [`MarketConfig`] from a TOML string.
+    pub fn from_toml_str(raw: &str) -> Result<Self, ConfigError> {
+        let cfg: Self = toml::from_str(raw)?;
+        cfg.validate()?;
+        Ok(cfg)
+    }
+
+    /// Reads, parses, and validates a [`MarketConfig`] from a TOML file.
+    pub fn from_toml_file(path: &Path) -> Result<Self, ConfigError> {
+        let raw = fs::read_to_string(path).map_err(|source| ConfigError::Io {
+            path: path.display().to_string(),
+            source,
+        })?;
+        Self::from_toml_str(&raw)
+    }
+
+    /// Validates market bounds, scale, publisher/external IDs, and initial accounts.
+    pub fn validate(&self) -> Result<(), ConfigError> {
+        if self.symbol.is_empty() || self.symbol.len() > MAX_INSTRUMENT_LEN as usize {
+            return Err(ConfigError::InvalidParameter {
+                field: "symbol",
+                reason: format!("length must be in 1..={MAX_INSTRUMENT_LEN}"),
+            });
+        }
+        if self.price_scale_exp != PRICE_SCALE_EXP {
+            return Err(ConfigError::InvalidParameter {
+                field: "price_scale_exp",
+                reason: format!("must equal {PRICE_SCALE_EXP}"),
+            });
+        }
+        if self.max_price <= 0 || self.max_price > MAX_PRICE_TICKS {
+            return Err(ConfigError::InvalidParameter {
+                field: "max_price",
+                reason: format!("must be in 1..={MAX_PRICE_TICKS}"),
+            });
+        }
+        if self.max_quantity <= 0 || self.max_quantity > MAX_QUANTITY_LOTS {
+            return Err(ConfigError::InvalidParameter {
+                field: "max_quantity",
+                reason: format!("must be in 1..={MAX_QUANTITY_LOTS}"),
+            });
+        }
+        if self.market_publisher_id == 0 {
+            return Err(ConfigError::InvalidParameter {
+                field: "market_publisher_id",
+                reason: "must be non-zero".to_string(),
+            });
+        }
+        if self.external_account_id == 0 {
+            return Err(ConfigError::InvalidParameter {
+                field: "external_account_id",
+                reason: "must be non-zero".to_string(),
+            });
+        }
+        if self.half_spread_ticks <= 0 {
+            return Err(ConfigError::InvalidParameter {
+                field: "half_spread_ticks",
+                reason: "must be > 0".to_string(),
+            });
+        }
+        if self.quote_size_lots <= 0 {
+            return Err(ConfigError::InvalidParameter {
+                field: "quote_size_lots",
+                reason: "must be > 0".to_string(),
+            });
+        }
+        if self.collar_ticks < 0 {
+            return Err(ConfigError::InvalidParameter {
+                field: "collar_ticks",
+                reason: "must be >= 0".to_string(),
+            });
+        }
+        if self.initial_accounts.is_empty()
+            || self.initial_accounts.len() > MAX_GENESIS_ACCOUNTS as usize
+        {
+            return Err(ConfigError::InvalidParameter {
+                field: "initial_accounts",
+                reason: format!("count must be in 1..={MAX_GENESIS_ACCOUNTS}"),
+            });
+        }
+        let mut seen = BTreeSet::new();
+        for acct in &self.initial_accounts {
+            if acct.client_id == 0 || !seen.insert(acct.client_id) {
+                return Err(ConfigError::InvalidParameter {
+                    field: "initial_accounts",
+                    reason: format!("invalid or duplicate client_id {}", acct.client_id),
+                });
+            }
+            if acct.cash < 0 || acct.position < 0 {
+                return Err(ConfigError::InvalidParameter {
+                    field: "initial_accounts",
+                    reason: format!("negative cash or position for client_id {}", acct.client_id),
+                });
+            }
+        }
+        Ok(())
+    }
+
+    /// Converts this market config into a canonical [`Genesis`] command body.
+    pub fn to_genesis(&self) -> Genesis {
+        Genesis {
+            instrument: self.symbol.as_bytes().to_vec(),
+            price_scale_exp: self.price_scale_exp,
+            max_price: self.max_price,
+            max_quantity: self.max_quantity,
+            market_publisher: self.market_publisher_id,
+            external_account: self.external_account_id,
+            accounts: self
+                .initial_accounts
+                .iter()
+                .map(|a| GenesisAccount {
+                    client_id: a.client_id,
+                    cash: a.cash,
+                    position: a.position,
+                })
+                .collect(),
+        }
+    }
+
+    /// Returns validated [`BarParameters`] derived from this market config.
+    pub fn bar_parameters(&self) -> BarParameters {
+        BarParameters {
+            half_spread: self.half_spread_ticks,
+            size: self.quote_size_lots,
+            collar: self.collar_ticks,
+        }
+    }
+}
+
+/// Validated strategy configuration parsed from `strategy.toml`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StrategyConfig {
+    /// Short SMA window in closed bars (default 5).
+    pub short_window: usize,
+    /// Long SMA window in closed bars (default 20).
+    pub long_window: usize,
+    /// Order size in integer lots (default 10).
+    pub order_qty_lots: i64,
+    /// Client ID used by the strategy when submitting orders.
+    pub strategy_client_id: u64,
+    /// Short-selling flag (MVP requires `false`).
+    pub allow_short: bool,
+}
+
+impl StrategyConfig {
+    /// Parses and validates a [`StrategyConfig`] from a TOML string.
+    pub fn from_toml_str(raw: &str) -> Result<Self, ConfigError> {
+        let cfg: Self = toml::from_str(raw)?;
+        cfg.validate()?;
+        Ok(cfg)
+    }
+
+    /// Reads, parses, and validates a [`StrategyConfig`] from a TOML file.
+    pub fn from_toml_file(path: &Path) -> Result<Self, ConfigError> {
+        let raw = fs::read_to_string(path).map_err(|source| ConfigError::Io {
+            path: path.display().to_string(),
+            source,
+        })?;
+        Self::from_toml_str(&raw)
+    }
+
+    /// Validates SMA windows, order quantity, client ID, and MVP no-short constraint.
+    pub fn validate(&self) -> Result<(), ConfigError> {
+        if self.short_window == 0 || self.long_window <= self.short_window {
+            return Err(ConfigError::InvalidParameter {
+                field: "short_window",
+                reason: format!(
+                    "must satisfy 1 <= short_window ({}) < long_window ({})",
+                    self.short_window, self.long_window
+                ),
+            });
+        }
+        if self.order_qty_lots <= 0 {
+            return Err(ConfigError::InvalidParameter {
+                field: "order_qty_lots",
+                reason: "must be > 0".to_string(),
+            });
+        }
+        if self.strategy_client_id == 0 {
+            return Err(ConfigError::InvalidParameter {
+                field: "strategy_client_id",
+                reason: "must be non-zero".to_string(),
+            });
+        }
+        if self.allow_short {
+            return Err(ConfigError::InvalidParameter {
+                field: "allow_short",
+                reason: "short selling is not supported in the MVP".to_string(),
+            });
+        }
+        Ok(())
     }
 }

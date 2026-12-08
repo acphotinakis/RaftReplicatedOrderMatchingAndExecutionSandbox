@@ -8,8 +8,10 @@ pub mod market;
 pub mod node;
 pub mod plots;
 pub mod raft;
+pub mod replay;
 pub mod simulator;
 pub mod storage;
+pub mod strategy;
 pub mod transport;
 pub mod utils;
 
