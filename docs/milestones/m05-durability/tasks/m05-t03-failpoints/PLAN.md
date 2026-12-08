@@ -20,11 +20,11 @@ raft-design.md §9; F03 storage certification and supporting F13/F16 fixtures; F
 
 ## Dependency-ordered atomic checklist
 
-* [ ] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §9; experiments.md F03, F04, F11, F13, F15, F16 assumptions and required decisions recorded.
-* [ ] Implement validate persistence-before-response at crash boundaries in scoped deliverables. Condition: Named append/sync/truncate/rename failpoints produce reproducible subprocess histories; failure halts dependent responses; restart retains synchronized protocol prefix under documented storage assumptions; full acknowledged economic effects are accepted in m06.
-* [ ] Add substantive adverse fixtures to storage_crashes. Condition: nonzero listed cases and assertions that detect the named regressions.
-* [ ] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
-* [ ] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
+* [x] Confirm predecessor evidence and relevant contract. Condition: raft-design.md §9; experiments.md F03, F04, F11, F13, F15, F16 assumptions and required decisions recorded.
+* [x] Implement validate persistence-before-response at crash boundaries in scoped deliverables. Condition: Named append/sync/truncate/rename failpoints produce reproducible subprocess histories; failure halts dependent responses; restart retains synchronized protocol prefix under documented storage assumptions; full acknowledged economic effects are accepted in m06.
+* [x] Add substantive adverse fixtures to storage_crashes. Condition: nonzero listed cases and assertions that detect the named regressions.
+* [x] Execute validation commands below. Condition: exact revision/output and existing-versus-new warnings recorded in REPORT.md.
+* [x] Obtain reviewer READY, resolve findings, and independent verifier PASS. Condition: no pending required exit criterion.
 
 ## Exact validation commands
 

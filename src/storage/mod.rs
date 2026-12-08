@@ -3,6 +3,7 @@
 //! Effectful filesystem and synchronization code lives here, outside `src/raft/`
 //! and `src/execution/` to preserve pure-core isolation.
 
+pub mod failpoints;
 pub mod hard_state;
 pub mod memory;
 pub mod recovery;
