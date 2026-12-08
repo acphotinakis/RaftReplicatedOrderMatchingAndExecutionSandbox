@@ -1,0 +1,113 @@
+{
+  "schema_version": "2.0.0",
+  "verdict": "PASS",
+  "shared_workload_sha256": "85912bed3ede2735270bc8723116e8296cac4c2ea478f9d495fca568f12eca41",
+  "shared_genesis_sha256": "f1538ffba56750b950ecf1dc0ae5bf9f6f40dae7a5ddb49d6598acdaaf723adc",
+  "shared_final_state_digest": "57af67cf6f805da61e845df2514e9f67778aca7fd89534bb644dda943b9fe5b2",
+  "baselines": {
+    "B1": {
+      "mode_verified": "b1_apply_only",
+      "sync_enabled": false,
+      "consensus_enabled": false,
+      "durability_class": "non-durable",
+      "g3_eligible": false,
+      "flush_policy": "none",
+      "throughput_median_ops_per_sec": 5050.133177062012,
+      "intended_p99_ns_median": 2167.0,
+      "repeat_count": 5
+    },
+    "B2": {
+      "mode_verified": "b2_apply_plus_wal",
+      "sync_enabled": true,
+      "consensus_enabled": false,
+      "durability_class": "non-durable",
+      "g3_eligible": false,
+      "flush_policy": "F_FULLFSYNC",
+      "throughput_median_ops_per_sec": 200.8267200625821,
+      "intended_p99_ns_median": 3818125.0,
+      "repeat_count": 5
+    },
+    "B3": {
+      "mode_verified": "b3_memory_only_cluster",
+      "sync_enabled": false,
+      "consensus_enabled": true,
+      "durability_class": "non-durable",
+      "g3_eligible": false,
+      "flush_policy": "none",
+      "throughput_median_ops_per_sec": 504.83622756868135,
+      "intended_p99_ns_median": 158291.0,
+      "repeat_count": 5
+    },
+    "B4": {
+      "mode_verified": "b4_durable_quorum_cluster",
+      "sync_enabled": true,
+      "consensus_enabled": true,
+      "durability_class": "non-durable",
+      "g3_eligible": false,
+      "flush_policy": "F_FULLFSYNC",
+      "throughput_median_ops_per_sec": 36.49618775713134,
+      "intended_p99_ns_median": 1735925833.0,
+      "repeat_count": 5
+    }
+  },
+  "provenance": {
+    "os": "Darwin",
+    "kernel": "25.6.0",
+    "arch": "aarch64",
+    "cpu_model": "Apple M5 Pro",
+    "rustc_version": "rustc 1.100.0 (0ef1bc386 2026-11-09) (Homebrew)",
+    "git_commit": "d0e78de",
+    "git_dirty": true,
+    "cpu_pinning": "unpinned",
+    "frequency_governor": "uncontrolled",
+    "flush_policy": "F_FULLFSYNC",
+    "durability_class": "non-durable",
+    "g3_eligible": false,
+    "perf_counters": {
+      "available": false,
+      "reason": "unsupported_host_not_linux"
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/milestones/m07-evaluation/tasks/m07-t02-benchmarks/evidence/performance/b1.json",
+      "sha256": "1d1e9205beaf6bf8e0b1d8d2d03e7d5401b7bd4a072cccdec64de4f5071edd17",
+      "kind": "json-report"
+    },
+    {
+      "path": "docs/milestones/m07-evaluation/tasks/m07-t02-benchmarks/evidence/performance/b1.log",
+      "sha256": "00b3f3f7ecc7ee31ccaa5035baccf8b27ad5a486b2eb91bd311bc955932c298a",
+      "kind": "log"
+    },
+    {
+      "path": "docs/milestones/m07-evaluation/tasks/m07-t02-benchmarks/evidence/performance/b2.json",
+      "sha256": "2f965c4b9189a619819aee4ea6466ea784b932a7739b2413861b2b36bdc5d777",
+      "kind": "json-report"
+    },
+    {
+      "path": "docs/milestones/m07-evaluation/tasks/m07-t02-benchmarks/evidence/performance/b2.log",
+      "sha256": "1ed82fd6fff426feb035e967eb56d9e452490e06c742a54252edd7a0bc779c06",
+      "kind": "log"
+    },
+    {
+      "path": "docs/milestones/m07-evaluation/tasks/m07-t02-benchmarks/evidence/performance/b3.json",
+      "sha256": "c03f5dedc31df3dc2db631c26c3d207e98509b3677588974e8d5896035f5cee3",
+      "kind": "json-report"
+    },
+    {
+      "path": "docs/milestones/m07-evaluation/tasks/m07-t02-benchmarks/evidence/performance/b3.log",
+      "sha256": "a55a71c8be0ff57b14cbbabc4769e7cc772a8b5c0d2b0a3984c07ce16e7438f2",
+      "kind": "log"
+    },
+    {
+      "path": "docs/milestones/m07-evaluation/tasks/m07-t02-benchmarks/evidence/performance/b4.json",
+      "sha256": "b28b41f64d144d996ce7f82956401137a95b9bb7284d59cfa6c8986f9fd939d0",
+      "kind": "json-report"
+    },
+    {
+      "path": "docs/milestones/m07-evaluation/tasks/m07-t02-benchmarks/evidence/performance/b4.log",
+      "sha256": "a55a71c8be0ff57b14cbbabc4769e7cc772a8b5c0d2b0a3984c07ce16e7438f2",
+      "kind": "log"
+    }
+  ]
+}

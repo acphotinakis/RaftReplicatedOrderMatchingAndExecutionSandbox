@@ -1,0 +1,2 @@
+    Finished `bench` profile [optimized] target(s) in 0.08s
+     Running scripts/bench/matcher.rs (target/release/build/raft_replicated_order_matching_and_execution_sandbox/fc87c444d15e7a26/out/matcher-fc87c444d15e7a26)

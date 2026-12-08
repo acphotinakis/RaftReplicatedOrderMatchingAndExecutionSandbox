@@ -1,0 +1,171 @@
+{
+  "schema_version": "2.0.0",
+  "baseline": "B1",
+  "mode_verified": "b1_apply_only",
+  "sync_enabled": false,
+  "consensus_enabled": false,
+  "transport_enabled": false,
+  "repeat_count": 5,
+  "workload": {
+    "seed": 42,
+    "warmup_ops": 20,
+    "measured_ops": 100,
+    "target_rate_ops_per_sec": 5000,
+    "account_count": 12,
+    "initial_cash_per_account": 1000000000,
+    "initial_position_per_account": 10000,
+    "genesis_sha256": "f1538ffba56750b950ecf1dc0ae5bf9f6f40dae7a5ddb49d6598acdaaf723adc",
+    "workload_sha256": "85912bed3ede2735270bc8723116e8296cac4c2ea478f9d495fca568f12eca41"
+  },
+  "provenance": {
+    "os": "Darwin",
+    "kernel": "25.6.0",
+    "arch": "aarch64",
+    "cpu_model": "Apple M5 Pro",
+    "rustc_version": "rustc 1.100.0 (0ef1bc386 2026-11-09) (Homebrew)",
+    "git_commit": "d0e78de",
+    "git_dirty": true,
+    "cpu_pinning": "unpinned",
+    "frequency_governor": "uncontrolled",
+    "flush_policy": "none",
+    "durability_class": "non-durable",
+    "g3_eligible": false,
+    "perf_counters": {
+      "available": false,
+      "reason": "unsupported_host_not_linux"
+    }
+  },
+  "throughput_ci95": {
+    "median": 5050.133177062012,
+    "ci95_low": 5050.079874588337,
+    "ci95_high": 5050.196937479774,
+    "min": 5050.079874588337,
+    "max": 5050.196937479774
+  },
+  "intended_p99_ns_ci95": {
+    "median": 2167.0,
+    "ci95_low": 1708.0,
+    "ci95_high": 2833.0,
+    "min": 1708.0,
+    "max": 2833.0
+  },
+  "raw_histogram_ns": [
+    {
+      "le_ns": 500,
+      "count": 38
+    },
+    {
+      "le_ns": 1000,
+      "count": 294
+    },
+    {
+      "le_ns": 2500,
+      "count": 163
+    },
+    {
+      "le_ns": 5000,
+      "count": 4
+    },
+    {
+      "le_ns": 10000,
+      "count": 1
+    }
+  ],
+  "repeats": [
+    {
+      "repeat_index": 0,
+      "ops": 100,
+      "elapsed_ns": 19801584,
+      "throughput_ops_per_sec": 5050.1010424216565,
+      "target_rate_ops_per_sec": 5000,
+      "saturated_ops": 3,
+      "is_saturated": true,
+      "intended_p50_ns": 917,
+      "intended_p90_ns": 1209,
+      "intended_p99_ns": 2417,
+      "intended_p999_ns": 4334,
+      "intended_max_ns": 4334,
+      "intended_mean_ns": 948.73,
+      "service_p99_ns": 2417,
+      "sync_calls": 0,
+      "sync_p99_ns": 0,
+      "final_state_digest": "57af67cf6f805da61e845df2514e9f67778aca7fd89534bb644dda943b9fe5b2"
+    },
+    {
+      "repeat_index": 1,
+      "ops": 100,
+      "elapsed_ns": 19801292,
+      "throughput_ops_per_sec": 5050.175513799806,
+      "target_rate_ops_per_sec": 5000,
+      "saturated_ops": 7,
+      "is_saturated": true,
+      "intended_p50_ns": 917,
+      "intended_p90_ns": 1292,
+      "intended_p99_ns": 2167,
+      "intended_p999_ns": 2708,
+      "intended_max_ns": 2708,
+      "intended_mean_ns": 967.9,
+      "service_p99_ns": 2167,
+      "sync_calls": 0,
+      "sync_p99_ns": 0,
+      "final_state_digest": "57af67cf6f805da61e845df2514e9f67778aca7fd89534bb644dda943b9fe5b2"
+    },
+    {
+      "repeat_index": 2,
+      "ops": 100,
+      "elapsed_ns": 19801458,
+      "throughput_ops_per_sec": 5050.133177062012,
+      "target_rate_ops_per_sec": 5000,
+      "saturated_ops": 5,
+      "is_saturated": true,
+      "intended_p50_ns": 916,
+      "intended_p90_ns": 1291,
+      "intended_p99_ns": 2833,
+      "intended_p999_ns": 5416,
+      "intended_max_ns": 5416,
+      "intended_mean_ns": 991.71,
+      "service_p99_ns": 2833,
+      "sync_calls": 0,
+      "sync_p99_ns": 0,
+      "final_state_digest": "57af67cf6f805da61e845df2514e9f67778aca7fd89534bb644dda943b9fe5b2"
+    },
+    {
+      "repeat_index": 3,
+      "ops": 100,
+      "elapsed_ns": 19801667,
+      "throughput_ops_per_sec": 5050.079874588337,
+      "target_rate_ops_per_sec": 5000,
+      "saturated_ops": 5,
+      "is_saturated": true,
+      "intended_p50_ns": 917,
+      "intended_p90_ns": 1250,
+      "intended_p99_ns": 1792,
+      "intended_p999_ns": 2917,
+      "intended_max_ns": 2917,
+      "intended_mean_ns": 917.51,
+      "service_p99_ns": 1792,
+      "sync_calls": 0,
+      "sync_p99_ns": 0,
+      "final_state_digest": "57af67cf6f805da61e845df2514e9f67778aca7fd89534bb644dda943b9fe5b2"
+    },
+    {
+      "repeat_index": 4,
+      "ops": 100,
+      "elapsed_ns": 19801208,
+      "throughput_ops_per_sec": 5050.196937479774,
+      "target_rate_ops_per_sec": 5000,
+      "saturated_ops": 6,
+      "is_saturated": true,
+      "intended_p50_ns": 958,
+      "intended_p90_ns": 1250,
+      "intended_p99_ns": 1708,
+      "intended_p999_ns": 1875,
+      "intended_max_ns": 1875,
+      "intended_mean_ns": 898.34,
+      "service_p99_ns": 1708,
+      "sync_calls": 0,
+      "sync_p99_ns": 0,
+      "final_state_digest": "57af67cf6f805da61e845df2514e9f67778aca7fd89534bb644dda943b9fe5b2"
+    }
+  ]
+}
