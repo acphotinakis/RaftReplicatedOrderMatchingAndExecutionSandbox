@@ -1,6 +1,6 @@
 # m03: Implement pure restricted Raft
 
-- State: Proposed
+- State: Accepted (READY + PASS for all three tasks)
 - Predecessors: m00
 - Last reviewed: 2026-11-18
 
