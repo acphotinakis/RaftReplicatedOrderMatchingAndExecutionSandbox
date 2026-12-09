@@ -20,13 +20,14 @@ Preserve the IEEEtran conference document class and bibliography setup in `repor
 ## CSCI 652 Rubric Mapping
 
 `report/artifacts/Project_ReportGuidelines&GradingRubric.pdf` requires the report to include:
-1. **Introduction (including Readme)**: Project motivation, distributed computing focus (consensus, consistency, fault-tolerance), and `README.md` overview (`sections/01_introduction.tex`).
+1. **Introduction (including Readme)**: Project motivation, distributed computing focus (consensus, consistency, fault-tolerance), and self-contained project overview (`sections/01_introduction.tex`).
 2. **Outline of Algorithms and Programs**:
-   - Algorithms/methods: Raft core (`RaftCore`, leader election, replication, `F_FULLFSYNC`/WAL durability) and deterministic CLOB/portfolio state machine (`sections/02_architecture.tex`).
-   - Block diagrams / state diagrams: System architecture, Raft state transitions, and sequence flow (e.g., adapted from `docs/specs/sequence-diagram.mmd`).
-3. **Results**: Correctness campaign (`F01`–`F16` PASS, `F17` DEFERRED, `check-digest-history` $\Delta D = 0$) and performance baselines (`B1`–`B4`) (`sections/03_evaluation.tex`).
-4. **Documented Code & Manual**: Pure-core vs. I/O module structure, key APIs/invariants, build/CLI/cluster demo instructions (`README.md`, `docs/demo.md`) (`sections/02_architecture.tex` / `sections/04_discussion.tex` or dedicated subsections).
-5. **Conclusions & References**: Synthesis, limitations, and BibTeX references (`sections/05_related_work.tex`, `sections/06_conclusion.tex`).
+   - Algorithms/methods: Raft leader election, log replication, WAL durability, deterministic CLOB matching, and integer-only portfolio accounting (`sections/02_algorithms_and_design.tex`).
+   - Block diagrams / state diagrams: System architecture, Raft server state transitions, and client-to-commit sequence flow (`sections/02_algorithms_and_design.tex`).
+3. **Results**: Fault-injection correctness evaluation, deterministic state parity ($\Delta D = 0$), and controlled performance baselines (`sections/03_results.tex`).
+4. **Documented Code**: Self-contained module/crate guide, pure-core invariants, key types, and verification methodology (`sections/04_documented_code.tex`).
+5. **Manual**: Build prerequisites, CLI usage, and 3-node cluster demonstration steps (`sections/05_manual.tex`).
+6. **Conclusions & References**: Synthesis, platform/model limitations, future work, and BibTeX references (`sections/06_conclusion.tex`, `research-library.bib`).
 
 ## Margin Rules, Tables & Floats
 

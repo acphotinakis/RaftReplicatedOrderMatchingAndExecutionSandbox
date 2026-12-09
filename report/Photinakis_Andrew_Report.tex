@@ -12,8 +12,8 @@
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 \setlist[enumerate]{leftmargin=*,nosep,topsep=0.35em}
 
-% --- RIT CS Capstone Running Headers & Footers ---
-\renewcommand{\thispagestyle}[2]{} 
+% --- CSCI 652 Running Headers & Footers ---
+\renewcommand{\thispagestyle}[2]{}
 \fancypagestyle{plain}{
     \fancyhead{}
     \fancyfoot{}
@@ -24,7 +24,7 @@
 \headheight 14pt
 \footskip 20pt
 \rhead{}
-\fancyhead[R]{\textit{RIT Computer Science ~\textbullet~ Capstone Report ~\textbullet~ 2261}}
+\fancyhead[R]{\textit{RIT Computer Science ~\textbullet~ CSCI 652 Distributed Systems}}
 \renewcommand{\headrulewidth}{0pt}
 \fancyfoot[C]{Rochester Institute of Technology}
 \renewcommand{\footrulewidth}{0.5pt}
@@ -32,8 +32,8 @@
 
 \begin{document}
 
-% --- Title & Authors ---
-\title{Standardized Quantum Benchmarking for\\Reproducible Cross-Framework Evaluation}
+% --- Title & Author ---
+\title{Deterministic Order Matching and Portfolio Execution\\over Raft Consensus}
 
 \author{
   \IEEEauthorblockN{Andrew Photinakis}
@@ -42,27 +42,23 @@
   Rochester Institute of Technology\\
   Rochester, New York, USA\\
   acp7795@rit.edu}
-  \and
-  \IEEEauthorblockN{M. Mustafa Rafique}
-  \IEEEauthorblockA{Department of Computer Science\\
-  Golisano College of Computing and Information Sciences\\
-  Rochester Institute of Technology\\
-  Rochester, New York, USA\\
-  mmrvcs@rit.edu}
 }
 
 \maketitle
 
-% --- Modular Section Content ---
+% --- Modular Section Content (Aligned with CSCI 652 Grading Rubric) ---
 \input{sections/00_abstract.tex}
 \input{sections/01_introduction.tex}
-\input{sections/02_architecture.tex}
-\input{sections/03_evaluation.tex}
-\input{sections/04_discussion.tex}
-\input{sections/05_related_work.tex}
+\input{sections/02_algorithms_and_design.tex}
+\input{sections/03_results.tex}
+\input{sections/04_documented_code.tex}
+\input{sections/05_manual.tex}
 \input{sections/06_conclusion.tex}
 
 % --- Bibliography ---
+% Temporary \nocite{*} so BibTeX builds cleanly while section prose is scaffolded;
+% replace with in-text \cite{...} calls as sections are drafted.
+\nocite{*}
 \bibliographystyle{IEEEtran}
 \bibliography{IEEEabrv,research-library}
 

@@ -2,6 +2,9 @@
 
 When editing or citing numbers in `report/sections/*.tex`, trace every claim to its authoritative source artifact in this repository. Never fabricate benchmark metrics, extrapolate beyond the 3-node crash-recovery model, or omit platform qualifications.
 
+> [!NOTE]
+> The internal IDs below (`G1`–`G5`, `F01`–`F17`, `B1`–`B4`) are for **source traceability only**. In the report prose and tables, translate every item into **plain English** and never expose internal milestone/task codes (`m07-t01`, `m07-t02`, etc.) or opaque scenario IDs to the reader.
+
 | Report Topic / Claim | Authoritative Source in Repo | Verified Metrics & Bounds to Preserve |
 | :--- | :--- | :--- |
 | **Pure Core & Determinism** | `AGENTS.md`, `docs/specs/architecture.md`, `src/raft/`, `src/execution/` | No `tokio`, async, sockets, filesystem, or wall-clock (`Utc::now()`, `SystemTime`) inside `src/raft/` or `src/execution/`. Election timers consume explicit `rng_seed: u64`. |

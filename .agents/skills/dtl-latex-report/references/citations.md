@@ -4,19 +4,16 @@ Read `report/research-library.bib` and `docs/research/` before modifying citatio
 
 ## Bibliography State & Primary Literature
 
-All citations in `report/Photinakis_Andrew_Report.tex` and `report/sections/*.tex` must reference verified entries in `report/research-library.bib` (loaded via `\bibliography{IEEEabrv,research-library}`).
+All citations in `report/Photinakis_Andrew_Report.tex` and `report/sections/*.tex` must reference verified entries in `report/research-library.bib` (loaded via `\bibliography{IEEEabrv,research-library}`) and mapped in `report/research-library-index.md`:
 
-> [!IMPORTANT]
-> `report/research-library.bib` currently contains legacy template entries from an earlier project. Before citing Raft/RSM sources in `report/sections/*.tex`, add verified BibTeX entries for the repository's distributed-systems literature in `docs/research/`:
-
-| Local Source in `docs/research/` | Extracted Markdown | Subject / Role in Report |
+| BibTeX Key | Local Source (`docs/research/`) | Subject / Role in Report |
 | :--- | :--- | :--- |
-| `docs/research/ongaro2014-raft.pdf` | — | Ongaro & Ousterhout (USENIX ATC '14): Raft consensus algorithm (leader election, log replication, safety invariants `R1`–`R7`). |
-| `docs/research/ongaro2014-thesis.pdf` | `docs/research/markdown/ongaro2014-thesis.md` | Ongaro (2014 PhD Thesis): Extended Raft specification, cluster membership, log compaction, linearizability, client session semantics. |
-| `docs/research/schneider1990-rsm.pdf` | `docs/research/markdown/schneider1990-rsm.md` | Schneider (ACM Computing Surveys '90): Replicated State Machine (RSM) approach, determinism, agreement, and order invariants. |
-| `docs/research/gjengset2016-raft-guide.pdf` | `docs/research/markdown/gjengset2016-raft-guide.md` | Gjengset (MIT 6.824 guide): Practical Raft implementation pitfalls, term/index edge cases, persistence ordering. |
-| `docs/research/paxos-vs-raft.pdf` | `docs/research/markdown/paxos-vs-raft.md` | Howard et al.: Comparative analysis of Paxos vs. Raft leader election and replication semantics. |
-| `docs/research/tidb-raft-htap.pdf` | `docs/research/markdown/tidb-raft-htap.md` | Huang et al. (VLDB '20): Production Raft-backed state machine architecture (TiDB/TiKV). |
+| `Ongaro2014Raft` | `ongaro2014-raft.pdf` | Ongaro & Ousterhout (USENIX ATC '14): Core Raft consensus algorithm, leader election, log replication, and safety properties. |
+| `Ongaro2014Thesis` | `ongaro2014-thesis.pdf` | Ongaro (Stanford PhD Thesis, 2014): Extended Raft specification, linearizable client interaction, and idempotent session tracking. |
+| `Schneider1990RSM` | `schneider1990-rsm.pdf` | Schneider (ACM Computing Surveys '90): Replicated State Machine (RSM) foundations, deterministic execution, and agreement/order invariants. |
+| `Gjengset2016Raft` | `gjengset2016-raft-guide.pdf` | Gjengset (2016): Practical Raft implementation pitfalls, term/index edge cases, persistence ordering, and log-matching subtleties. |
+| `HowardPaxosRaft` | `paxos-vs-raft.pdf` | Howard (University of Cambridge): Comparative analysis of Paxos vs. Raft leader election and log-up-to-date constraints. |
+| `Huang2020TiDB` | `tidb-raft-htap.pdf` | Huang et al. (PVLDB '20): Production Raft-backed replicated state machine architecture (TiDB/TiKV). |
 
 ## Strict Rules on Citations
 

@@ -1,0 +1,6 @@
+\section{Results}\label{sec:results}
+% - Present the fault-injection correctness results in plain English: leader crash and failover, network partitions, minority isolation, duplicate client retries, and crash recovery.
+% - Report deterministic state parity: all surviving and recovered replicas produce identical canonical state digests at every common applied log index.
+% - Present the four controlled performance baselines (execution only, execution plus WAL flush, memory-only 3-node Raft, and durable 3-node Raft) with throughput and p99 latency comparisons.
+% - Explain the primary bottleneck: synchronous disk flushing dominates commit latency over loopback TCP replication.
+% - Clearly state platform and model qualifications: macOS crash-recovery tests use full sync barriers without claiming physical media durability (which requires Linux fdatasync), and log snapshotting is deferred.

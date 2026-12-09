@@ -12,10 +12,11 @@ Work on the CSCI 652 (Distributed Systems) project report for the **Raft Replica
 Always read the project evidence and rubric before making edits or running verification:
 
 - `AGENTS.md`: Root project contract (pure core isolation, seeded determinism, integer-only ticks/lots, idempotency keys).
+- `report/AGENTS.md`: Report-specific operating contract, rubric mapping, and prose/honesty rules.
 - `report/Photinakis_Andrew_Report.tex`: Active master LaTeX document (`\documentclass[conference, letterpaper]{IEEEtran}`).
-- `report/sections/`: Modular section files (`00_abstract.tex` through `06_conclusion.tex`).
+- `report/sections/`: Modular section files (`00_abstract.tex`, `01_introduction.tex`, `02_algorithms_and_design.tex`, `03_results.tex`, `04_documented_code.tex`, `05_manual.tex`, `06_conclusion.tex`).
 - `report/Makefile`: Build driver targeting `report/build/Photinakis_Andrew_Report/Photinakis_Andrew_Report.pdf` via `latexmk`.
-- `report/research-library.bib`: Canonical BibTeX bibliography (loaded after `IEEEabrv.bib`).
+- `report/research-library.bib` and `report/research-library-index.md`: Canonical BibTeX bibliography mapped to `docs/research/`.
 - `report/artifacts/Project_ReportGuidelines&GradingRubric.pdf`: Official CSCI 652 report format and grading rubric.
 - `docs/report.md`: Authoritative scientific evaluation report (`G1`–`G5`, `m07-t01` `F01`–`F17`, `m07-t02` `B1`–`B4`, platform qualifications).
 - `docs/specs/`: System specifications (`architecture.md`, `raft-design.md`, `execution-model.md`, `experiments.md`, `limitations.md`, `sequence-diagram.mmd`).
@@ -26,12 +27,15 @@ Always read the project evidence and rubric before making edits or running verif
 
 1. **IEEEtran Conference Format**: Preserve `\documentclass[conference, letterpaper]{IEEEtran}`, `IEEEabrv,research-library` bibliography order, and `report/Makefile` build conventions. Never load `geometry`, `titlesec`, `biblatex`, or `biber`.
 2. **CSCI 652 Rubric Coverage**: Per `report/artifacts/Project_ReportGuidelines&GradingRubric.pdf`, the report must cover:
-   - Introduction (including README/project overview)
-   - Outline of Algorithms and Programs (algorithms/methods + block/state diagrams)
-   - Results (correctness campaign `F01`–`F16`, performance baselines `B1`–`B4`)
-   - Documented Code (architecture, pure core vs. I/O boundary, key modules)
-   - Manual (build, CLI usage, cluster demo execution)
-   - Conclusions and References
+   - Introduction (including README/project overview) (`sections/01_introduction.tex`)
+   - Outline of Algorithms and Programs (algorithms/methods + block/state diagrams) (`sections/02_algorithms_and_design.tex`)
+   - Results (fault-injection correctness evaluation, deterministic state parity, controlled performance baselines) (`sections/03_results.tex`)
+   - Documented Code (module architecture, pure-core vs. I/O boundary, key invariants) (`sections/04_documented_code.tex`)
+   - Manual (build, CLI usage, 3-node cluster demo execution) (`sections/05_manual.tex`)
+   - Conclusions and References (`sections/06_conclusion.tex`, `research-library.bib`)
+3. **Plain English & Self-Contained Prose (No Internal Codes)**:
+   - Write **only in plain English**. Never include internal milestone or task codes (such as `m07-t01`, `m07-t02`, `m05-t03`, `m06-t03`, `m04-t03`) or opaque internal test/scenario IDs (`F01`–`F17`, `B1`–`B4`, `R1`–`R7`, `G1`–`G5`, `LIVE-01`) without plain-English names and full explanations.
+   - Write **as if the reader does not have direct access to the codebase**. Do not use internal file paths (`src/...`, `docs/milestones/...`) as substitutes for explanation; explain every algorithm, data structure, protocol, and experiment directly in prose, diagrams, and tables.
 3. **Empirical Honesty & Platform Qualification**:
    - **Safety, Determinism, Recovery, Idempotency, Conditional Liveness (`G1`, `G2`, `G4`, `G5`)**: Verified by `m07-t01` (`F01`–`F16` `PASS`, `F17` snapshot installation `DEFERRED`) and `check-digest-history` ($\Delta D = 0$).
    - **Crash Durability (`G3`)**: Platform-qualified—protocol/recovery tests pass on macOS (`Darwin 25.6.0`, `F_FULLFSYNC`), but `durability_class` is `non-durable` (`g3_eligible: false`). Physical media durability requires Linux `fdatasync` with verified write-cache flushing.
