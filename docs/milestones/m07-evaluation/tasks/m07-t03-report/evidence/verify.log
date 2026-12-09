@@ -1,0 +1,42 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+clippy: exit 0
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running tests/artifact_manifest.rs (target/debug/build/raft_replicated_order_matching_and_execution_sandbox/1c746bb743ebb7e8/out/artifact_manifest-1c746bb743ebb7e8)
+verify_artifacts_passes_valid_manifest_with_positional_and_flag_cli: test
+verify_artifacts_rejects_missing_required_keys: test
+verify_artifacts_rejects_non_pass_verdict_and_invalid_durability_class: test
+verify_artifacts_rejects_sha256_mismatch_and_missing_or_empty_artifact: test
+verify_artifacts_requires_manifest_argument_and_does_not_create_files: test
+
+5 tests, 0 benchmarks
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/artifact_manifest.rs (target/debug/build/raft_replicated_order_matching_and_execution_sandbox/1c746bb743ebb7e8/out/artifact_manifest-1c746bb743ebb7e8)
+
+running 5 tests
+ERROR: manifest path is required
+Usage: /Users/acphotinakis/dev/raft_replicated_order_matching_and_execution_sandbox/scripts/verify_artifacts.sh [--manifest] <MANIFEST_JSON_PATH>
+ERROR: manifest file does not exist: /var/folders/xd/qyf7ywsj1fs1yxy0kd754jsc0000gn/T/rromes_m07_t03_no_create_21308/nonexistent_manifest.json
+test verify_artifacts_requires_manifest_argument_and_does_not_create_files ... ok
+ERROR: validation.verdict is 'FAIL', expected 'PASS'
+ERROR: missing or empty string root.host_arch
+ERROR: sha256 mismatch for /var/folders/xd/qyf7ywsj1fs1yxy0kd754jsc0000gn/T/rromes_m07_t03_sha_mismatch_21308/sample.log: expected 516ad7b388b21e05e8c56229f063d112e70a2fea45fdd357e8ff44e6a5bce689, got 26ee0dd9f7c501fa10a8866cb636e30f0453007fa22f24cf52aa207a5ee73b5c
+ERROR: missing or non-boolean root.git_dirty
+ERROR: artifact file is empty: /var/folders/xd/qyf7ywsj1fs1yxy0kd754jsc0000gn/T/rromes_m07_t03_sha_mismatch_21308/sample.log
+ERROR: invalid config.durability_class: mostly-durable
+test verify_artifacts_passes_valid_manifest_with_positional_and_flag_cli ... ok
+test verify_artifacts_rejects_non_pass_verdict_and_invalid_durability_class ... ok
+ERROR: artifact path does not exist: /var/folders/xd/qyf7ywsj1fs1yxy0kd754jsc0000gn/T/rromes_m07_t03_sha_mismatch_21308/sample.log
+ERROR: missing object root.config
+test verify_artifacts_rejects_sha256_mismatch_and_missing_or_empty_artifact ... ok
+ERROR: missing or empty object root.config_files
+ERROR: missing object root.workload
+ERROR: missing object root.experiment
+ERROR: missing object root.environment
+ERROR: missing or empty array root.artifacts
+ERROR: missing object root.validation
+test verify_artifacts_rejects_missing_required_keys ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+Manifest verified PASS: docs/milestones/m07-evaluation/tasks/m07-t03-report/evidence/manifest.json (9 artifacts checked)
+Manifest verified PASS: docs/milestones/m07-evaluation/tasks/m07-t03-report/evidence/manifest.json (9 artifacts checked)

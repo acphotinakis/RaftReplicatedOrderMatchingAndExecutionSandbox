@@ -41,3 +41,6 @@ unsloth-tmp
 
 # Local agent campaign state, credentials-free checkpoints and isolated workspaces
 .raft-controller/
+
+
+output/

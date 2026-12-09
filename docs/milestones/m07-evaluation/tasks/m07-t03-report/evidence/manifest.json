@@ -1,0 +1,117 @@
+{
+  "run_id": "m07-t03-final-evidence-manifest",
+  "schema_version": "2.0.0",
+  "git_commit": "61b61bb",
+  "git_dirty": true,
+  "host_arch": "arm64",
+  "config": {
+    "cluster_size": 3,
+    "storage_mode": "DurableWAL",
+    "sync_primitive": "F_FULLFSYNC",
+    "durability_class": "non-durable"
+  },
+  "config_files": {
+    "config/cluster.toml": {
+      "sha256": "15478f3c2279ae82beb81c1ae425e2342c3cead88f4dadf160db13a5f459cff8"
+    },
+    "config/market.toml": {
+      "sha256": "299b5d3f07c5b1b2231723a9f3f3abd8d5a85439711dab6e8d93ff7c202e5837"
+    },
+    "config/strategy.toml": {
+      "sha256": "f1347a5caa5634d83662a39ce2693c9e1f7944409525dcf7459f53e1ea5b7a67"
+    }
+  },
+  "workload": {
+    "manifest_id": "m07-evaluation-complete",
+    "manifest_sha256": "18b6c76767757b424ef6a733dadc24be9efe5a4054374d94ed3702d5ef8db62b"
+  },
+  "experiment": {
+    "scenario_id": "F01-F16+B1-B4",
+    "seed": "42"
+  },
+  "environment": {
+    "os": "Darwin 25.6.0",
+    "rustc_version": "rustc 1.98.0 (88d9e12ae 2026-08-18)"
+  },
+  "artifacts": [
+    {
+      "path": "docs/milestones/m07-evaluation/tasks/m07-t01-campaign/evidence/correctness/campaign_manifest.json",
+      "sha256": "538a44489aa3edea6bf0eb8444e103051b1f8a0c58aa77fa5e87e5570d3448c1",
+      "revision": "61b61bb",
+      "kind": "campaign-manifest"
+    },
+    {
+      "path": "docs/milestones/m07-evaluation/tasks/m07-t01-campaign/evidence/correctness/digest_history_check.json",
+      "sha256": "b01bf7492c5cb98580e189d8995b14f79006b0f757e59a18d7d263fb7a897147",
+      "revision": "61b61bb",
+      "kind": "digest-check"
+    },
+    {
+      "path": "docs/milestones/m07-evaluation/tasks/m07-t02-benchmarks/evidence/performance/benchmark_summary.json",
+      "sha256": "76608b8f3e86dff7f231118f65461d8e627f7a4725121378293acb740f540093",
+      "revision": "61b61bb",
+      "kind": "benchmark-summary"
+    },
+    {
+      "path": "docs/milestones/m07-evaluation/tasks/m07-t02-benchmarks/evidence/performance/b1.json",
+      "sha256": "1d1e9205beaf6bf8e0b1d8d2d03e7d5401b7bd4a072cccdec64de4f5071edd17",
+      "revision": "61b61bb",
+      "kind": "benchmark-b1"
+    },
+    {
+      "path": "docs/milestones/m07-evaluation/tasks/m07-t02-benchmarks/evidence/performance/b2.json",
+      "sha256": "2f965c4b9189a619819aee4ea6466ea784b932a7739b2413861b2b36bdc5d777",
+      "revision": "61b61bb",
+      "kind": "benchmark-b2"
+    },
+    {
+      "path": "docs/milestones/m07-evaluation/tasks/m07-t02-benchmarks/evidence/performance/b3.json",
+      "sha256": "c03f5dedc31df3dc2db631c26c3d207e98509b3677588974e8d5896035f5cee3",
+      "revision": "61b61bb",
+      "kind": "benchmark-b3"
+    },
+    {
+      "path": "docs/milestones/m07-evaluation/tasks/m07-t02-benchmarks/evidence/performance/b4.json",
+      "sha256": "b28b41f64d144d996ce7f82956401137a95b9bb7284d59cfa6c8986f9fd939d0",
+      "revision": "61b61bb",
+      "kind": "benchmark-b4"
+    },
+    {
+      "path": "docs/report.md",
+      "sha256": "de6b09e6053793d2da39e48e6401f2982ef8e2b951b920566e9b7e920a9456f2",
+      "revision": "61b61bb",
+      "kind": "scientific-report"
+    },
+    {
+      "path": "docs/demo.md",
+      "sha256": "7df44193bbae753f6d0191ab1e5c879a9bf672889f6a5a0e5ab2014f9a7947ae",
+      "revision": "61b61bb",
+      "kind": "demo-guide"
+    }
+  ],
+  "validation": {
+    "verdict": "PASS",
+    "invariants_checked": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8",
+      "R9",
+      "R10",
+      "R11",
+      "A1",
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "A6",
+      "A7",
+      "A8"
+    ],
+    "divergences_detected": 0
+  }
+}
