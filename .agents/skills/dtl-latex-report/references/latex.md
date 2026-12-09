@@ -1,76 +1,56 @@
-# IEEEtran Single-Column Layout & LaTeX Guidelines
+# IEEEtran Conference Layout & LaTeX Guidelines
 
-Read root `AGENTS.md` and `latex-papers/draft/paper.tex` before modifying layout or styling.
+Read `report/Photinakis_Andrew_Report.tex`, `report/Makefile`, and `report/artifacts/Project_ReportGuidelines&GradingRubric.pdf` before modifying layout or styling.
 
 ## Document Configuration
 
-Preserve the course rubric document class:
+Preserve the IEEEtran conference document class and bibliography setup in `report/Photinakis_Andrew_Report.tex`:
 
 ```latex
-\documentclass[11pt,journal,compsoc,onecolumn]{IEEEtran}
+\documentclass[conference, letterpaper]{IEEEtran}
+...
 \bibliographystyle{IEEEtran}
-\bibliography{ref}
+\bibliography{IEEEabrv,research-library}
 ```
 
-* **Format**: Single-column (`onecolumn`), 11pt font, IEEEtran journal style.
-* **Forbidden Packages**: Do not add `geometry`,  `titlesec`,  `biblatex`, or `biber`.
-* **Structural Sections**: Use standard IEEE `\section{...}` and `\subsection{...}`. Never use chapters or book/report classes.
+* **Format**: Two-column (`conference, letterpaper`), `IEEEtran` style.
+* **Forbidden Packages**: Do not add `geometry`, `titlesec`, `biblatex`, or `biber`. `IEEEtran` natively controls margins, column gutters, and section typography.
+* **Structural Sections**: Use standard `\section{...}` and `\subsection{...}` inside modular `report/sections/*.tex` files. Never use `\chapter` or `book`/`report` classes.
 
-## Page Budget & Margin Rules
+## CSCI 652 Rubric Mapping
 
-1. **6–8 Page Budget**:
-   - The paper must strictly compile to **6 to 8 pages**. Currently pinned at **8.0 pages**.
-   - Spilling onto Page 9 is a critical failure.
-   - Abstract (6–8 lines) and Conclusion (6–8 lines) must remain concise.
-2. **Zero Overfull `\hbox` Margin Violations**:
-   - In single-column format, compound words ( `Megatron-LM` ) or monospace collective tokens ( `\texttt{ReduceScatter}` ) easily push past the right margin.
-   - Always wrap slashes or long identifiers with `\allowbreak` (e.g., `\texttt{ReduceScatter}/\allowbreak\texttt{AllGather}` ).
-   - Check margins immediately with:
+`report/artifacts/Project_ReportGuidelines&GradingRubric.pdf` requires the report to include:
+1. **Introduction (including Readme)**: Project motivation, distributed computing focus (consensus, consistency, fault-tolerance), and `README.md` overview (`sections/01_introduction.tex`).
+2. **Outline of Algorithms and Programs**:
+   - Algorithms/methods: Raft core (`RaftCore`, leader election, replication, `F_FULLFSYNC`/WAL durability) and deterministic CLOB/portfolio state machine (`sections/02_architecture.tex`).
+   - Block diagrams / state diagrams: System architecture, Raft state transitions, and sequence flow (e.g., adapted from `docs/specs/sequence-diagram.mmd`).
+3. **Results**: Correctness campaign (`F01`–`F16` PASS, `F17` DEFERRED, `check-digest-history` $\Delta D = 0$) and performance baselines (`B1`–`B4`) (`sections/03_evaluation.tex`).
+4. **Documented Code & Manual**: Pure-core vs. I/O module structure, key APIs/invariants, build/CLI/cluster demo instructions (`README.md`, `docs/demo.md`) (`sections/02_architecture.tex` / `sections/04_discussion.tex` or dedicated subsections).
+5. **Conclusions & References**: Synthesis, limitations, and BibTeX references (`sections/05_related_work.tex`, `sections/06_conclusion.tex`).
 
-     
+## Margin Rules, Tables & Floats
 
-```bash
-     grep "Overfull \\\\hbox" latex-papers/draft/paper.log || true
-     ```
-
-## Tables & Floats
-
-* Use `tabularx` with `\small` and `\renewcommand{\arraystretch}{1.15}` to maintain compact vertical height.
-* Place table captions above tables.
-* Keep table notes compact using `\multicolumn{...}{l}{\footnotesize ...}`.
-* Ensure large tables don't get deferred past Section 5; Table VII must sit snugly on Page 8 above the Conclusion.
+* **Zero Overfull `\hbox` Margin Violations**:
+  - In two-column `IEEEtran`, long Rust identifiers (`RequestVoteResponse`, `F_FULLFSYNC`, `check-digest-history`), file paths, or CLI flags easily overflow column margins.
+  - Insert `\allowbreak` at underscores/slashes/hyphens inside `\texttt{...}` where needed.
+  - Check margins in `report/build/Photinakis_Andrew_Report/Photinakis_Andrew_Report.log`.
+* **Tables**:
+  - Place `\caption{...}` and `\label{...}` **above** `\begin{tabular}` or `\begin{tabularx}`.
+  - Use `booktabs` (`\toprule`, `\midrule`, `\bottomrule`) and `tabularx` with `\small` where columns are dense.
+* **Floats**:
+  - Use top placement specifiers (`[!t]`): `\begin{table}[!t]`, `\begin{table*}[!t]`, `\begin{figure}[!t]`, `\begin{figure*}[!t]`. Avoid `[h]`.
 
 ## Compilation Pipeline
 
-Execute commands from `latex-papers/draft/` :
+Execute `make` inside `report/` (or `make -C report` from the repository root):
 
 ```bash
-pdflatex -interaction=nonstopmode paper.tex
-bibtex paper
-pdflatex -interaction=nonstopmode paper.tex
-pdflatex -interaction=nonstopmode paper.tex
+make -C report
 ```
 
-Artifacts to inspect:
-* `paper.pdf`: Target PDF.
-* `paper.log`: Build log; verify `Output written on paper.pdf (8 pages)` and zero overfull warnings.
-* `paper.blg` & `paper.bbl`: BibTeX logs; ensure zero unresolved citations or missing entries.
+`report/Makefile` invokes `latexmk -g -pdf -interaction=nonstopmode -halt-on-error -file-line-error -outdir=build/Photinakis_Andrew_Report Photinakis_Andrew_Report.tex`.
 
-## Formats specific to the paper
-
-Title: You may have a more specific title to reflect the content covered in the papers you read. The length of the title should be 10 to15 words in length. The title should attract the attention of the reader and at the same time it should not be misleading.
-
-Abstract: The abstract of your term paper is an abstract of the contents in the rest of the paper. The abstract should be comprehensible to a layperson in computer science. Anyone who reads the abstract should be able to visualize what is in the rest of the paper at a high level. The abstract should be self-contained.
-
-Introduction: This section introduces the reader to the –
-* topics discussed in the term paper; 
-* problems addressed; and
-* term paper itself.
-
-Literature Review: Compare and contrast the work presented in the research articles you have read.
-
-Critique, Scope and Discussion: This is one section where your comprehension andcreativity can be demonstrated. Here, you can criticize the work presented in the three papers. You are free to compare contributions in the three papers and beyond. Your criticism should be justified. For example, if you say ‘scheme A is not scalable’, you should back up your statement with justification. You can use more than 2 pages if you need to however, every sentence should be carefully crafted.
-
-Conclusion: Conclude the term paper in your own words. This is not a summary of the conclusions in papers you have read.
-
-References: Provide complete citation for each of the references (3 papers of focus plus others (optional)).
+Artifacts to inspect under `report/build/Photinakis_Andrew_Report/`:
+* `Photinakis_Andrew_Report.pdf`: Target compiled PDF.
+* `Photinakis_Andrew_Report.log`: Verify zero `Overfull \hbox`, zero `LaTeX Error`, and zero undefined references.
+* `Photinakis_Andrew_Report.blg` & `.bbl`: Verify zero BibTeX errors or missing keys.

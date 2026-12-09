@@ -1,0 +1,40 @@
+# LaTeX build artifacts
+# /build/
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.synctex
+*.synctex(busy)
+*.synctex.gz(busy)
+*.toc
+*.lot
+*.lof
+*.xdv
+*.dvi
+*.nav
+*.snm
+*.vrb
+
+# Ignore root-level generated PDFs (build/ is canonical)
+/*.pdf
+
+!build/main/main.pdf
+
+# OS-specific
+.DS_Store
+._*
+
+# Editor artifacts
+.vscode/
+
+# Local archives and reference templates
+projreport/
+archive/
+capstone_template/

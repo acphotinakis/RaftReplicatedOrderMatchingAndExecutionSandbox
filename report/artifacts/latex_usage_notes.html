@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta http-equiv="Content-Style-Type" content="text/css">
+<link href='http://fonts.googleapis.com/css?family=Old+Standard+TT:400,400italic|UnifrakturMaguntia' rel='stylesheet' type='text/css'>
+
+<style type="text/css">
+body {
+  font-family: serif;
+}
+h1, h2, h3, h4, h5, h6 {
+  font-family: Helvetica, Arial, Geneva, sans-serif;
+}
+h2 {
+  font-size: large;
+}
+.tin {
+  font-family: monospace;
+}
+.tout, td.to pre {
+  font-family: Times, Times New Roman, serif;
+}
+td.ti pre, td.to pre {
+  margin: 0;
+}
+div.tset {
+  display: table;
+}
+div.tset, pre.tin {
+  background: #ffffee;
+}
+pre.tout {
+  background: #eeeeff;
+}
+pre.tin, pre.tout {
+  padding: 10px;
+}
+td.ti, td.to {
+  padding: 0.2ex 1em 0.2ex 0;
+}
+td.ti.tst, td.to.tst {
+  padding-top: 10px;
+}
+td.ti.tsb, td.to.tsb {
+  padding-bottom: 10px;
+}
+div.tset, pre.tin, pre.tout, img.ex {
+  -moz-box-shadow: 0 0 5px #888;
+  -webkit-box-shadow: 0 0 5px #888;
+  box-shadow: 0 0 5px #888;
+}
+tr.tx {
+  color: #880000;
+}
+td.tm, td.tmm {
+  text-align: center;
+  padding: 0 0.3em 0 10px;
+}
+td.tio {
+  background: -webkit-linear-gradient(left, #ffffee, #eeeeff);
+  background: -moz-linear-gradient(left, #ffffee, #eeeeff);
+  text-align: center;
+  padding: 0 5px;
+  font-size: 60%;
+}
+table.noti td.tm, td.to {
+  background: #eeeeff;
+}
+td.to {
+  padding-left: 1em;
+}
+table.noti td.to {
+  padding-left: 0;
+}
+dt {
+  margin-top: 1em;
+  font-weight: bold;
+  font-size: larger;
+}
+dt a {
+  text-decoration: none;
+}
+table, tr, td {
+  padding: 0;
+  border-spacing: 0;
+  border: 0 none;
+  border-collapse: collapse;
+  empty-cells: show;
+}
+tr {
+  vertical-align: baseline;
+}
+table.ex2 pre {
+  line-height: 16pt;
+}
+td.exl {
+  padding-right: 16pt;
+}
+.cm {
+  font-family: "Old Standard TT", Georgia, sans-serif;
+}
+.sans {
+  font-family: Helvetica, sans-serif;
+}
+.fraktur {
+  font-family: "UnifrakturMaguntia", fantasy;
+}
+.xx {
+  font-family: sans-serif;
+  font-weight: bold;
+  color: red;
+  font-size: 90%;
+}
+.ck {
+  font-family: sans-serif;
+  color: #00aa00;
+}
+.xx, .ck, .nn {
+  display: inline-block;
+  width: 12pt;
+  height: 10pt;
+}
+.sc {
+  font-variant: small-caps;
+}
+</style>
+
+<title>LaTeX Usage Notes</title>
+
+</head>
+
+<body bgcolor="#F2F4ED" text="#000000" link="#7c1503" vlink="#000080">
+
+<h1>LaTeX Usage Notes</h1>
+
+<hr />
+
+<p>TeX, LaTeX, and Bibtex are hard to use well. Papers often
+demonstrate problems that are easy to fix once you know how. This page
+describes some common LaTeX problems, indexed by mnemonic for quick
+reference, and explains how to fix them.</p>
+
+<p><a href='#dash'>dash</a> ·
+<a href='#dots'>dots</a> ·
+<a href='#extraspace'>extraspace</a> ·
+<a href='#footnote'>footnote</a> ·
+<a href='#frenchspace'>frenchspace</a> ·
+<a href='#hyphen'>hyphen</a> ·
+<a href='#mathptmx'>mathptmx</a> ·
+<a href='#mathunit'>mathunit</a> ·
+<a href='#mathvar'>mathvar</a> ·
+<a href='#mid'>mid</a> ·
+<a href='#namefont'>namefont</a> ·
+<a href='#negative'>negative</a> ·
+<a href='#ordinal'>ordinal</a> ·
+<a href='#quote'>quote</a> ·
+<a href='#range'>range</a> ·
+<a href='#refcap'>refcap</a> ·
+<a href='#refnoun'>refnoun</a> ·
+<a href='#thousands'>thousands</a> ·
+<a href='#verbatim'>verbatim</a>
+
+<hr />
+
+<dl>
+
+<dt id='dash'><a href='#dash'>dash</a></dt>
+
+<dd><p>Typeset parenthetical dashes as en dashes with word space, or
+as em dashes without word space. Don’t put spaces around em dashes. Either
+dash style is fine, but be consistent. (Or try the <a href="https://ctan.org/pkg/extdash">extdash package</a>.)</p>
+
+<div class='tset'><table class='tset'>
+  <tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti'><pre>This style -- spaced en dashes -- looks great, and is common in Europe.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tst'><pre>This style – spaced en dashes – looks great, and is common in Europe.</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti'><pre>This style---unspaced em dashes---looks great, and is common in America.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to'><pre>This style—unspaced em dashes—looks great, and is common in America.</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti'><pre>Use TeX comments---which hide space---%
+     when breaking lines after em dashes.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to'><pre>Use TeX comments—which hide space—when breaking lines after em dashes.</pre></td>
+  </tr><tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>This style --- spaced em dashes --- goes too far. Avoid it.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to'><pre>This style — spaced em dashes — goes too far. Avoid it.</pre></td>
+  </tr><tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>Hyphens - like these - are not dashes.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to'><pre>Hyphens - like these - are not dashes.</pre></td>
+  </tr><tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>Yes---you contain multitudes -- but pick \emph{one} dash style.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to'><pre>Yes—you contain multitudes – but pick <em>one</em> dash style.</pre></td>
+  </tr><tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>En dashes require space on both sides-- so that was wrong.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tsb'><pre>En dashes require space on both sides– so that was wrong.</pre></td>
+  </tr>
+</table></div></dd>
+
+
+<dt id='dots'><a href='#dots'>dots</a></dt>
+
+<dd><p>Use TeX’s <code>\dots</code> command for ellipses. Use the
+  <code>amsmath</code> package so <code>\dots</code> adapts to its
+  mathematical context. Never use periods to get an ellipsis:
+  <code>\dots</code> has better spacing and line-break behavior.</p>
+
+<div class='tset'><table class='tset'>
+  <tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti'><pre>I wanted to tell you\dots something.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tst'><pre>I wanted to tell you&thinsp;…&thinsp;something.</pre></td>
+  </tr><tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>Periods...look too cramped...for most of us.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to'><pre>Periods...look too cramped...for most of us.</pre></td>
+  </tr><tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>Real ellipses .. have three dots, not two.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to'><pre>Real ellipses .. have three dots, not two.</pre></td>
+  </tr><tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>Spaces leave . . . ugly . . . gaps (and line breaks get weird).</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tsb'><pre>Spaces leave . . . ugly . .<br/>. gaps (and line breaks get weird).</pre></td>
+</tr></table></div>
+
+<p>In mathematical text, <code>\dots</code> must occur between a pair
+  of operators. Say “<em>A</em> + &#xB7;&#x200A;&#xB7;&#x200A;&#xB7; +
+  <em>B</em>”, not “<em>A</em> + &#xB7;&#x200A;&#xB7;&#x200A;&#xB7;
+  <em>B</em>”. This also goes for commas: “<em>A</em>,
+  .&#x200A;.&#x200A;.&#x200A;, <em>B</em>”. The dots should appear at
+  the baseline when between commas, and in the center of the line when
+  between other operators. If you <code>\usepackage{amsmath}</code>,
+  <code>\dots</code> will figure out the vertical positioning
+  automatically; otherwise use <code>\cdots</code> to get centered
+  dots.</p>
+
+<div class='tset'><table class='tset'>
+  <tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>Sort $a_1 ... a_n$. Operator missing!</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tst'><pre>Sort <em>a</em><sub>1</sub>...<em>a</em><sub><em>n</em></sub>. Operator missing!</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti'><pre>Sort $a_1, \dots, a_n$.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to'><pre>Sort <em>a</em><sub>1</sub>, .&#x200A;.&#x200A;.&#x200A;, <em>a</em><sub><em>n</em></sub>.</pre></td>
+  </tr><tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>Let $s = a + b \ldots z$.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to'><pre>Let <em>s</em> = <em>a</em> + <em>b</em>&nbsp;.&#x200A;.&#x200A;.&nbsp;<em>z</em>.</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'></td>
+    <td class='ti tst'><pre>\usepackage{amsmath}</pre></td>
+    <td class='tio'></td>
+    <td class='to'></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti'><pre>Let $s = a + b + \dots + z$.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tsb'><pre>Let <em>s</em> = <em>a</em> + <em>b</em> + &#xB7;&#x200A;&#xB7;&#x200A;&#xB7; + <em>z</em>.</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti'><pre>Let $s = a + b + \cdots + z$.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tsb'><pre>Let <em>s</em> = <em>a</em> + <em>b</em> + &#xB7;&#x200A;&#xB7;&#x200A;&#xB7; + <em>z</em>.</pre></td>
+  </tr>
+</table></div>
+
+<p>In normal text, ellipsis spacing has semantic meaning. The
+  ellipsis—that is, the three spaced dots, <em>plus thin spaces on
+  either side</em>—represents an omission from a source text. The
+  <code>\dots</code> command will often elide meaningful spaces. So if
+  the ellipsis <em>precedes</em> a punctuation mark, separate the
+  ellipsis from the preceding word with a thin space
+  (<code>\,</code>). If the ellipsis <em>follows</em> a punctuation
+  mark, use a thin space to set it off. A punctuation mark should
+  touch the preceding word only if it occurred there in the source.
+  This also goes for the first period in an ellipsis: it should touch
+  the preceding word only if a period occurred there in the
+  source.</p>
+
+<div class='tset'><table class='tset noti'>
+  <tr class='tc'>
+    <td class='tm'></td>
+    <td class='to tst'><pre>Here is a source text. It contains punctuation, somewhat contrived. Everyone loves examples!</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='to'><pre>Here is a source text.&#x200A;.&#x200A;.&#x200A;. <em>(The sentence-ending period is part of the source text, so no space is necessary.)</em></pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='to'><pre>Here is a source&#x200A;.&#x200A;.&#x200A;.&#x200A;. <em>(Words were omitted between “source” and the sentence-ending period, requiring a thin space after “source.”)</em></pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='to'><pre>Here is a source&#x200A;.&#x200A;.&#x200A;.&#x200A;, somewhat&#x200A;.&#x200A;.&#x200A;.&#x200A;!</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='to tsb'><pre>Here .&#x200A;.&#x200A;. punctuation,&#x200A;.&#x200A;.&#x200A;. examples!</pre></td>
+  </tr>
+</table></div>
+
+<p>Typeset these examples like so:</p>
+
+<div class='tset'><table class='tset'>
+  <tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti tst'><pre>Here is a source text\dots. % NB not “.\dots”, which gets the spacing wrong!</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti'><pre>Here is a source\,\dots.</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti'><pre>Here is a source\,\dots, somewhat\,\dots!</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti tsb'><pre>Here\,\dots punctuation,\,\dots examples!</pre></td>
+  </tr>
+</table></div>
+
+<p>Although it’s OK to use word spaces around <code>\dots</code>, thin
+spaces look better. This is because the <code>\dots</code> command
+normally eats the following word space and replaces it with a thin
+space. If you use a word space before <code>\dots</code>, the ellipsis
+ends up unbalanced.</p>
+</dd>
+
+
+<dt id='extraspace'><a href='#extraspace'>extraspace</a></dt>
+
+<dd><p>TeX’s non-breaking space character, <code>~</code>, should
+  <em>replace</em> a normal space. Don’t use it <em>in addition to</em>
+  a normal space or you’ll get extraneous extra space in the output. This
+  problem is common around citations and section references.</p>
+
+<div class='tset'><table class='tset'>
+  <tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>Zebras occur in the Serengeti ~\cite{zebras} and elsewhere ~\cite{otherzebras}.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tst'><pre>Zebras occur in the Serengeti   [1] and elsewhere   [2].</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti tsb'><pre>Zebras occur in the Serengeti~\cite{zebras} and elsewhere~\cite{otherzebras}.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tsb'><pre>Zebras occur in the Serengeti [1] and elsewhere [2].</pre></td>
+  </tr>
+</table></div></dd>
+
+
+<dt id='footnote'><a href='#footnote'>footnote</a></dt>
+
+<dd><p>Footnote and endnote markers should appear without space and after
+punctuation. (Or try the <a href="https://ctan.org/pkg/fnpct">fnpct package</a>.)</p>
+
+<div class='tset'><table class='tset'>
+  <tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>We see~\footnote{Or hear.} the problems here\footnote{Or there}.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tst'><pre>We see <sup>1</sup> the problems here<sup>2</sup>.</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti'><pre>We saw\footnote{Or heard.} the problems there.\footnote{Not here.}</pre></td>
+    <td class='tio'>→</td>
+    <td class='to'><pre>We saw<sup>1</sup> the problems there.<sup>2</sup></pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti tsb'><pre>TeX comments hide space, which can be useful.%
+     \footnote{This TeX source looks better.}</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tsb'><pre>TeX comments hide space, which can be useful.<sup>3</sup></pre></td>
+  </tr>
+</table></div>
+
+<p>Here’s <i>The Chicago Manual of Style</i> (15th edition):</p>
+
+<blockquote><p><b>16.30</b> <i>Placement of number.</i> A note number
+should be placed at the end of a sentence or at the end of a clause. The
+number follows any punctuation mark except for the dash, which it
+precedes. It follows a closing parenthesis.</p></blockquote>
+
+<p>The <em>Manual</em> sets its footnote numbers without spaces.</p>
+
+<p><a href='http://en.wikipedia.org/wiki/Jan_Tschichold'>Jan
+Tschichold</a>, probably the 20th century’s greatest typographer,
+advocates setting footnote markers with very thin spaces. In
+“Typesetting Superscript Numbers and Footnotes” (in <em>The Form of the
+Book</em>, translated by Hajo Hadeler), he writes “Good typesetting
+demands a hairspace between superscript and word; otherwise the number
+doesn’t stand out.” But a hair space is <em>less than half</em> the
+width of a word space. It’s so small that TeX doesn’t offer a control
+sequence by default. (The thin space command <code>\,</code> produces a
+space about 2/3 the width of a Times Roman word space.) To produce a
+hair space you could redefine <code>\thefootnote</code>, or add a new
+command like this:</p>
+
+<div class='tset'><table class='tset'>
+  <tr class='tc'>
+    <td class='tm'></td>
+    <td class='ti tst'><pre>\newcommand{\Hair}{\ifmmode\mskip1mu\else\kern0.08em\fi}</pre></td>
+    <td class='tio'></td>
+    <td class='to'></td>
+  </tr><tr class='tc'>
+    <td class='tm'></td>
+    <td class='ti tsb'><pre>Hello.\Hair\footnote{Whatever\dots.}</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tsb'><pre>Hello.&#x200A;<Sup>3</sup></pre></td>
+  </tr>
+</table></div>
+
+<p>But this is a pain to type. Unspaced footnotes aren’t a pain to type,
+and they look fine—much better than word-spaced footnotes.</p>
+
+<p>(The opening line in Tschichold’s footnote essay is “To begin with,
+let us enumerate what is repulsive and therefore wrong.”—a phrase
+perhaps useful for reviewing.)</p>
+
+<p>Footnotes are separate texts and should be punctuated as such.
+Start the footnote body with a capital letter and end it with a
+punctuation mark, such as a period.</p>
+
+<div class='tset'><table class='tset'>
+  <tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti tst'><pre>This footnote is confused\footnote{that is to say,
+wrong} about its textual role.</pre></td>
+    <td class='tio'></td>
+    <td class='to'><pre>This footnote is confused<sup>1</sup> about its role.
+
+<small><sup>1</sup>that is to say, wrong</small></pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti tst'><pre>This footnote is less confused\footnote{That is to
+say, less wrong.} about its textual role.</pre></td>
+    <td class='tio'></td>
+    <td class='to tsb'><pre>This footnote is less confused<sup>2</sup> about its role.
+
+<small><sup>2</sup>That is to say, less wrong.</small></pre></td>
+  </tr>
+</table></div>
+</dd>
+
+
+<dt id='frenchspace'><a href='#frenchspace'>frenchspace</a></dt>
+
+<dd><p>Add <code>\frenchspacing</code> to your document prelude, like
+this:</p>
+
+<pre class='tin'>
+\documentclass...
+\usepackage...
+\frenchspacing
+\begin{document}
+</pre>
+
+<p>This will stop adding extra space between sentences.</p>
+
+<p>Why? There are aesthetic reasons and pragmatic reasons. Aesthetics
+first: Professionally typeset documents in English
+<a href='http://en.wikipedia.org/wiki/Sentence_spacing'>almost always</a>
+use a normal word space between sentences. Here is <a href='http://en.wikipedia.org/wiki/Robert_Bringhurst'>Robert Bringhurst</a> in
+<a href='http://www.amazon.com/Elements-Typographic-Style-Robert-Bringhurst/dp/0881792063'><em>The
+Elements of Typographic Style</em></a>:</p>
+
+<blockquote><p>2.1.4&nbsp;<em>Use a single word space between sentences.</em></p>
+
+<p>In the nineteenth century, which was a dark and inflationary age in
+typography and type design, many compositors were encouraged to stuff extra
+space between sentences. … Your typing as well as your typesetting will
+benefit from unlearning this quaint Victorian habit.</p></blockquote>
+
+<p>Here is <em>The Chicago Manual of Style</em> (15th edition):</p>
+
+<blockquote><p><b>6.11</b> <em>Space between sentences.</em> In typeset
+matter, one space, not two (in other words, a regular word space), follows
+any mark of punctuation that ends a sentence….</p></blockquote>
+
+<p>Here is Geoffrey Dowding in
+<a href='http://www.amazon.com/Points-Spacing-Arrangement-Classic-Typography/dp/0881791199'><em>Finer
+Points in the Spacing &amp; Arrangement of Type</em></a>:</p>
+
+<blockquote>Frequently an unnecessarily large amount of space in inserted
+either before or after—and sometimes on both sides of—marks of
+punctuation. For instance, it is customary to find far too much space
+<i>after</i> full points in text settings of all kinds. In some houses an
+en or em quad seems to be the rule. If the spacing after each point
+approximates to that of the remainder of the setting it will be
+ample. (p29)</blockquote>
+
+<p>Here is <a href='http://en.wikipedia.org/wiki/Jan_Tschichold'>Jan Tschichold</a> in
+<em>Asymmetric Typography</em>:</p>
+
+<blockquote>The space after a full point should normally be the regular
+word space of the line. Em spaces, last remnant of the degenerate
+typography of the second half of the nineteenth century, break up the
+appearance of the page and should not be tolerated. (p36)</blockquote>
+
+<p>And
+<a href='http://www.slate.com/articles/technology/technology/2011/01/space_invaders.html'>here</a>
+is Farhad Manjoo’s article
+<a href='http://www.slate.com/articles/technology/technology/2011/01/space_invaders.html'>“Space
+Invaders: Why you should never, ever use two spaces after a
+period.”</a></p>
+
+<p>Now, the pragmatic reason. However you feel about the aesthetics,
+authors often omit the magic incantations that teach TeX about
+sentences. For instance, here are some examples without
+<code>\frenchspacing</code>. The typeset spacing is exaggerated, as might
+happen in a loose line.</p>
+
+<div class='tset'><table class='tset'>
+  <tr class='tc'>
+    <td class='tm'></td>
+    <td class='ti'><pre>1. This is a normal sentence. LaTeX gets it ``right.''</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tst'><pre>1. This is a normal sentence.    LaTeX gets it “right.”</pre></td>
+  </tr><tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>2. Certain situations, e.g. abbreviations, go wrong.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to'><pre>2. Certain situations, e.g.    abbreviations, go wrong.</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'></td>
+    <td class='ti'><pre>3. Control sequences, e.g.\ that, help.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to'><pre>3. Control sequences, e.g. that, help.</pre></td>
+  </tr><tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>4. Talk to USENIX. Whoops, no extra space because capital.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to'><pre>4. Talk to USENIX. Whoops, no extra space because capital.</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'></td>
+    <td class='ti'><pre>5. Talk to USENIX\@. That's better.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tsb'><pre>5. Talk to USENIX.    That’s better.</pre></td>
+  </tr>
+</table></div>
+
+<p>Lines 2 and 4 are ugly bugs that violate the rules. If
+you leave extra space after sentences, you <em>must</em> add control sequences to
+fix the bugs. But why bother? Use <code>\frenchspacing</code> and the
+bugs vanish.</p>
+
+<p>(<code>\frenchspacing</code> should be the default, but many of Knuth’s
+typographic choices are odd.)</p>
+
+</dd>
+
+
+<dt id='hyphen'><a href='#hyphen'>hyphen</a></dt>
+
+<dd><p>Hyphens are sometimes used to join the words in a compound
+   adjective:</p>
+
+<pre class='tout'>
+<span class='ck'>✔ </span>She’s got the seven-year itch.
+</pre>
+
+<p>(Words in a compound <em>noun</em> are more often joined,
+  as in “sleepwalker” and “moneybags.”) But writers often overhyphenate.
+  One common mistake is to hyphenate words that aren’t functioning as a
+  compound:</p>
+
+<pre class='tout'>
+<span class='ck'>✔ </span>The memory-local store is more efficient.
+<span class='xx'>X </span>The efficient store has better memory-locality.
+<span class='ck'>✔ </span>The efficient store has better memory locality.
+</pre>
+
+<p>In the first example, “memory-local” is a compound adjective modifying
+  “store.” The hyphen resolves the ambiguity between “the local store with
+  memory” and “the store with local memory” in favor of the latter. (Compare
+  “third uncached block,” in which “third” clearly modifies “uncached
+  block”; no ambiguity means no hyphen.) But in
+  the second example, “memory locality” isn’t a compound noun, it’s an
+  adjective (“memory”) modifying a noun (“locality”). The hyphen is
+  inappropriate: hyphens never join words functioning as
+  distinct parts of speech.</p>
+
+<p><a href='http://en.wikipedia.org/wiki/English_compound#Hyphenated_compound_adjectives'>The
+  rules for hyphenating compound adjectives</a> are complex and good
+  writers differ on their application. For common phrases, check a
+  dictionary; for rarer phrases, at least avoid grammatical mistakes.
+  Often rewriting is best: too many compounds can hinder
+  understanding.</p>
+
+<p>Hyphens should not be used as punctuation dashes (see <a
+  href='#dash'>dash</a>), range dashes (<a href='#range'>range</a>), or
+  minus signs (<a href='#negative'>negative</a>).</p></dd>
+
+
+<dt id='mathptmx'><a href='#mathptmx'>mathptmx</a></dt>
+
+<dd><p>Add <code>\usepackage{mathptmx}</code> to the preamble of papers
+written in Times Roman fonts.</p>
+
+<p>Most conferences now prefer papers typeset in Times Roman or Times New
+Roman. Unfortunately, characters in TeX’s math mode continue using the
+default Computer Modern fonts, leading to ugly clashes like this (note the
+font changes):</p>
+
+<div class='tset'><table class='tset'>
+  <tr class='tx'>
+    <td class='tm'></td>
+    <td class='ti'><pre>The 2nd number is \(2\).</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tst'><pre>The 2nd number is <span class='cm'>2</span>.</pre></td>
+  </tr><tr class='tx'>
+    <td class='tm'></td>
+    <td class='ti'><pre>For integers, \textit{any} \(y\) can be expressed as \(2z\) or \(2z+1\).</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tsb'><pre>For integers, <em>any</em> <span class='cm'><em>y</em></span> can be expressed as <span class='cm'>2<em>z</em></span> or <span class='cm'>2<em>z</em> + 1</span>.</pre></td>
+  </tr>
+</table></div>
+
+<p>The <code>mathptmx</code> package tells TeX to typeset math mode
+characters in Times-compatible fonts, which looks much better. (Of course,
+if your whole document is in Computer Modern, leave the math mode fonts as
+they are.)</p>
+</dd>
+
+
+<dt id='mathunit'><a href='#mathunit'>mathunit</a></dt>
+
+<dd><p>Use the <code>\text</code> command (available from the
+  <code>amsmath</code> package: <code>\usepackage{amsmath}</code>) for
+  units in math mode. (Or try the more advanced <a href="https://ctan.org/pkg/siunitx">siunitx package</a>.)</p>
+
+<div class='tset'><table class='tset'>
+  <tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>Our disk holds \(40TB\) of data.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tst'><pre>Our disk holds 40<em>TB</em> of data.</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti'><pre>Our disk holds \(40~\text{TB}\) of data.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to'><pre>Our disk holds 40 TB of data.</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti tsb'><pre>Our disk holds \(40\,\text{TB}\) of data (thin spaces look good).</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tsb'><pre>Our disk holds 40&thinsp;TB of data (thin spaces look good).</pre></td>
+  </tr>
+</table></div></dd>
+
+
+<dt id='mathvar'><a href='#mathvar'>mathvar</a></dt>
+
+<dd>
+<p>Use <code>\textit</code> for multi-letter variables in math mode.</p>
+
+<p>Computer scientists commonly give variables multi-letter names. This
+salutary trend causes problems in math mode, where TeX adds extra space
+around each letter. The spaces are particularly visible on letters with
+ascenders and/or descenders, like <em>f</em>, <em>l</em>, and capitals.  A
+(slightly) exaggerated example:</p>
+
+<div class='tset'><table class='tset'>
+  <tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>\(x.fwd.link.prev \gets y\)</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tst'><pre><em>x. f wd .l ink . prev</em> ← <em>y</em></pre></td>
+  </tr><tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>\(SD = 10\)</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tsb'><pre><em>S D</em> = 10</pre></td>
+  </tr>
+</table></div>
+
+<p>The reason is that TeX’s math-mode italic differs from its regular
+italic in subtle, mostly-useless ways. Enclose multi-letter words in
+<code>\textit</code> to solve the problem:</p>
+
+<div class='tset'><table class='tset'>
+  <tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti'><pre>\(x.\textit{fwd}.\textit{link}.\textit{prev} \gets y\)</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tst'><pre><em>x.fwd.link.prev</em> ← <em>y</em></pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'></td>
+    <td class='ti'><pre>\newcommand{\V}[1]{\textit{#1}}</pre></td>
+    <td class='tio'></td>
+    <td class='to'</td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti'><pre>\(x.\V{fwd}.\V{link}.\V{prev} \gets y\)</pre></td>
+    <td class='tio'>→</td>
+    <td class='to'><pre><em>x.fwd.link.prev</em> ← <em>y</em></pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti'><pre>\(\V{SD} = 10\)</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tsb'><pre><em>SD</em> = 10</pre></td>
+  </tr>
+</table></div>
+
+<p>These images show how LaTeX typesets the “wrong” and “right” examples
+in Computer Modern and Times fonts—not as dramatic, but still bad,
+especially around the <em>f</em>:</p>
+
+<table><tr><td class='exl'>
+<img class='ex' src='latex-mathvar-1.png' alt='Math italic example' />
+</td><td>
+<img class='ex' src='latex-mathvar-2.png' alt='Math italic example' />
+</td></tr></table>
+</dd>
+
+
+<dt id='mid'><a href='#mid'>mid</a></dt>
+
+<dd>
+<p>Type vertical bars as <code>|</code> for absolute values, but as
+  <code>\mid</code> for set comprehensions. <code>\mid</code> adds required
+  spacing.</p>
+
+<div class='tset'><table class='tset'>
+  <tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>\(S = \{x | |x| < 5\}\)</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tst'><pre><em>S</em> = {<em>x</em>||<em>x</em>| &lt; 5}</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti'><pre>\(S = \{x \mid |x| < 5\}\)</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tsb'><pre><em>S</em> = {<em>x</em> | |<em>x</em>| &lt; 5}</pre></td>
+  </tr>
+</table></div>
+</dd>
+
+
+<dt id='namefont'><a href='#namefont'>namefont</a></dt>
+
+<dd><p>Take a religious text of your choice, in Latin script, and
+find the name of a deity. How’s it printed? Perhaps in ALL CAPITALS,
+perhaps in <span class='sc'>Caps and Small Caps</span>, but I bet not
+in a <span class='fraktur'>Different Font</span>. Frequent font changes
+would look silly and distract from the message of the text.</p>
+
+<p>What’s good enough for deities is good enough for you. Use the main body
+font for the name of your system.</p>
+
+<div class='tset'><table class='tset noti'>
+  <tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='to tst'><pre>Our system is called <span class='sans'>DONGULATOR</span>.</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='to tsb'><pre>Our system is called DONGULATOR.</pre></td>
+  </tr>
+</table></div>
+
+<p>It is best to use the main body font for everything, except possibly
+code fragments (where typewriter text is acceptable). Even <em>italics</em>
+can be distracting; default to roman, with caps or small caps if you really
+must.</p>
+
+<div class='tset'><table class='tset noti'>
+  <tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='to tst'><pre>The <em>Dongulator</em> server speaks <em>Dongulation</em> over TCP/IP to <em>DONGLE</em> clients.</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='to tsb'><pre>The Dongulator server speaks Dongulation over TCP/IP to DONGLE clients.</pre></td>
+  </tr>
+</table></div>
+</dd>
+
+
+<dt id='negative'><a href='#negative'>negative</a></dt>
+
+<dd><p>Typeset negative numbers in math mode. This will give them the
+proper minus signs they deserve. Hyphens are too short.</p>
+
+<div class='tset'><table class='tset'>
+  <tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>Pick a number between -1 and 1. Yuck.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tst'><pre>Pick a number between -1 and 1. Yuck.</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti'><pre>Pick a number between \(-1\) and 1. Good!</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tsb'><pre>Pick a number between &minus;1 and 1. Good!</pre></td>
+  </tr>
+</table></div>
+</dd>
+
+
+<dt id='ordinal'><a href='#ordinal'>ordinal</a></dt>
+
+<dd><p>Typeset ordinal suffixes in normal Roman text, not italics
+or superscripts.</p>
+
+<div class='tset'><table class='tset'>
+  <tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>Invert the \(1^{st}\) through \(i^{th}\) elements.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tst'><pre>Invert the 1<sup><i>st</i></sup> through <i>i</i><sup><i>th</i></sup> elements.</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti'><pre>Invert the 1st through \(i\)th elements.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tsb'><pre>Invert the 1st through <i>i</i>th elements.</pre></td>
+  </tr>
+</table></div>
+
+<p>Style guides like <em>The Chicago Manual of Style</em> agree that
+ordinal suffixes belong in normal text.</p>
+
+<p>If you feel strongly about superscript ordinals, at least put them in
+the body font (see <a href='#mathptmx'>mathptmx</a>) and in Roman. Use
+<code>\textsuperscript</code> or the
+<code>amsmath</code> package’s useful <code>\text</code>.</p>
+
+<div class='tset'><table class='tset'>
+  <tr class='tc'>
+    <td class='tm'></td>
+    <td class='ti'><pre>Invert the 1\textsuperscript{st} through \(i\)\textsuperscript{th} elements.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tst tsb'><pre>Invert the 1<sup>st</sup> through <i>i</i><sup>th</sup> elements.</pre></td>
+  </tr>
+  <tr class='tc'>
+    <td class='tm'></td>
+    <td class='ti'><pre>Invert the \(1^\text{st}\) through \(i^\text{th}\) elements.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tst tsb'><pre>Invert the 1<sup>st</sup> through <i>i</i><sup>th</sup> elements.</pre></td>
+  </tr>
+</table></div>
+
+<p><small>Hat tip: Ivan Savov</small></p>
+</dd>
+
+
+<dt id='quote'><span id='quotes'><a href='#quote'>quote</a></span></dt>
+
+<dd><p>Most occurrences of the double-quote character <code>"</code> in
+LaTeX text are bugs. TeX wants quotes written <code>``like this''</code>:
+doubled <code>`</code> characters for open quotes and doubled
+<code>'</code> straight apostrophes for close quotes.</p>
+
+<div class='tset'><table class='tset'>
+  <tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>"This looks bad when typeset," said Betty. "Weird."</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tst'><pre>”This looks bad when typeset,” said Betty. ”Weird.”</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti'><pre>``This'll look better, `Babe,'{}'' said Tyrone.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tsb'><pre>“This’ll look better, ‘Babe,’” said Tyrone.</pre></td>
+  </tr>
+</table></div>
+
+<p>Only use the <code>"</code> character in typewriter font or other
+special situations.</p>
+</dd>
+
+
+<dt id='range'><a href='#range'>range</a></dt>
+
+<dd><p>Numeric ranges require unspaced en dashes, not hyphens (which are too short),
+  minus signs (which are too long, too spaced, and semantically wrong), or
+  ellipses. Or just use English prepositions.</p>
+
+<div class='tset'><table class='tset'>
+  <tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>Lines 1-3 present our results.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tst'><pre>Lines 1-3 present our results.</pre></td>
+  </tr><tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>Lines \(1-3\) present our results.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to'><pre>Lines 1 &minus; 3 present our results.</pre></td>
+  </tr><tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>Lines 1..3 present our results.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to'><pre>Lines 1..3 present our results.</pre></td>
+  </tr><tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>Lines 1 -- 3 present our results.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to'><pre>Lines 1 – 3 present our results.</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti'><pre>Lines 1--3 present our results.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to'><pre>Lines 1–3 present our results.</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti tsb'><pre>Lines 1 to~3 present our results.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tsb'><pre>Lines 1 to 3 present our results.</pre></td>
+  </tr>
+</table></div>
+</dd>
+
+
+<dt id='refcap'><a href='#refcap'>refcap</a></dt>
+
+<dd><p>Fix reference capitalization errors with braces. The Bibtex
+reference processor ignores user capitalization in paper titles. For
+example, a Bibtex entry like this:</p>
+
+<pre class='tin'>
+<span class='xx'>X </span>@inproceedings{... title = "Improving NFA-based signature matching" ...}
+</pre>
+
+might appear like this:
+
+<pre class='tout'>
+[48] ... Improving nfa-based signature matching ...
+</pre>
+
+Note the lowercase “<span class='tout'>nfa</span>”: not what you want. Add
+extra braces and Bibtex will obey your capitalization.
+
+<pre class='tin'>
+<span class='ck'>✔ </span>@inproceedings{... title = "Improving {NFA}-based signature matching" ...}
+</pre>
+</dd>
+
+
+<dt id='refnoun'><a href='#refnoun'>refnoun</a></dt>
+
+<dd><p>References are not nouns. They aren’t even parts of speech:
+when reading a paper out loud, you wouldn’t read the reference
+numbers. (Mary-Claire van Leunen’s <em>A Handbook for Scholars</em> is
+eloquent on this.) So don’t say:</p>
+
+<pre class='tout'>
+<span class='xx'>X </span>In [15] modern disk drives are shown to be effective.
+<span class='xx'>X </span>[1] applies cache-aware algorithms to binary search trees.
+</pre>
+
+<p>Reword the sentences, for instance to name the authors.</p>
+
+<pre class='tout'>
+<span class='ck'>✔ </span>Modern disk drives are effective [15].
+<span class='ck'>✔ </span>Cormen et al. [1] apply cache-aware algorithms to binary search trees.
+</pre>
+
+<p>Some sentences are difficult to reword, but at least make an effort.
+Beginning sentences with references is particularly egregious.</p></dd>
+
+
+<dt id='thousands'><a href='#thousands'>thousands</a></dt>
+
+<dd><p>Commas that group digits in large numbers must not be spaced. This
+takes some effort in math mode: use braces or TeX will treat the commas
+like argument separators.</p>
+
+<div class='tset'><table class='tset'>
+  <tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti'><pre>That cost \$2,000,000.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tst'><pre>That cost $2,000,000.</pre></td>
+  </tr><tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>That cost \(\$2,000,000\).</pre></td>
+    <td class='tio'>→</td>
+    <td class='to'><pre>That cost $2, 000, 000.</pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti'><pre>That cost \(\$2{,}000{,}000\).</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tsb'><pre>That cost $2,000,000.</pre></td>
+  </tr>
+</table></div>
+</dd>
+
+
+<dt id='verbatim'><a href='#verbatim'>verbatim</a></dt>
+
+<dd><p>Verbatim blocks belong in paragraphs of their own. If you
+continue a paragraph immediately after a verbatim block, the normal
+paragraph will use the verbatim block’s spacing, which is usually
+wrong.</p>
+
+<div class='tset'><table class='tset'>
+  <tr class='tx'>
+    <td class='tm'><span class='xx'>X</span></td>
+    <td class='ti'><pre>Look:
+\begin{verbatim}
+Test
+\end{verbatim}
+I forgot to start a new paragraph,
+spacing gets weird.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tst'><pre>Look:
+<tt>Test</tt>
+<div style='line-height:90%'>I forgot to start
+a new paragraph,
+spacing gets weird.</div></pre></td>
+  </tr><tr class='tc'>
+    <td class='tm'><span class='ck'>✔</span></td>
+    <td class='ti'><pre>Look:
+
+\begin{verbatim}
+Test
+\end{verbatim}
+
+\noindent This should be better. I used
+\verb+\noindent+ to avoid the paragraph
+indent.</pre></td>
+    <td class='tio'>→</td>
+    <td class='to tst'><pre><div>Look:</div><div style='margin:0.5em 0'><tt>Test</tt></div><!--
+--><div>This should be better. I used
+<tt>\noindent</tt> to avoid the
+paragraph indent.</div></pre></td>
+  </tr>
+</table></div>
+
+<p><small>Hat tip: <a href='http://www.cs.utah.edu/~regehr/'>John Regehr</a></small></p>
+</dd>
+
+</dl>
+
+<hr />
+
+<p><a href='../'><i>Eddie Kohler</i></a></p>
+
+</body>
+</html>

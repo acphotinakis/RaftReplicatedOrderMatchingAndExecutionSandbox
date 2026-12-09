@@ -1,4 +1,4 @@
 interface:
-  display_name: "DTL LaTeX Report"
-  short_description: "Draft, revise, cite, and verify the Distributed Training of LLMs term paper"
-  default_prompt: "Use $dtl-latex-report to work on the Distributed Training of LLMs term paper in latex-papers/draft/paper.tex, ensuring strict compliance with root AGENTS.md (6-8 page budget, 0 overfull hbox, exact rubric headings)."
+  display_name: "Raft Sandbox LaTeX Report"
+  short_description: "Draft, revise, cite, and verify the CSCI 652 Raft sandbox IEEEtran report in report/"
+  default_prompt: "Use $dtl-latex-report to work on the CSCI 652 Raft Replicated Order Matching and Execution Sandbox report in report/Photinakis_Andrew_Report.tex and report/sections/, ensuring strict compliance with Project_ReportGuidelines&GradingRubric.pdf, docs/report.md evidence, and verify_paper.py --build."

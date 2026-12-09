@@ -1,65 +1,65 @@
 ---
 name: dtl-latex-report
-description: Draft, revise, cite, and verify the Distributed Training of LLMs IEEEtran term paper using its mapped bibliography and systems evidence. Strictly respects root AGENTS.md: 6–8 page budget, rubric section headings, single-column margins, and citation integrity.
-metadata:
-  upstream: witold-andelie/claude-latex-paper-skill
-  upstream-revision: 88e82d660d2201fe4bb2eb27959dbdbf4ff8437c
+description: Draft, revise, cite, and verify the CSCI 652 Raft Replicated Order Matching and Execution Sandbox IEEEtran project report in report/ using its mapped bibliography and systems evidence. Strictly respects report/Photinakis_Andrew_Report.tex, report/artifacts/Project_ReportGuidelines&GradingRubric.pdf, and root AGENTS.md invariants.
 ---
 
-# DTL LaTeX Report Skill
+# Raft Sandbox LaTeX Report Skill
 
-Work on the CSCI 652 Distributed Training of Large Language Models term paper, strictly adhering to the root [AGENTS.md](file:///Users/acphotinakis/dev/distributed_training_of_llms/AGENTS.md). Resolve all project paths from the repository root: `/Users/acphotinakis/dev/distributed_training_of_llms/`.
+Work on the CSCI 652 (Distributed Systems) project report for the **Raft Replicated Order Matching and Execution Sandbox (`rromes`)** located in `report/`, resolving all project paths from the repository root.
 
 ## Required Context
 
-Always read root `AGENTS.md` before making edits or running verification. Key project files:
+Always read the project evidence and rubric before making edits or running verification:
 
-- `AGENTS.md`: Root operating contract (page budget, headings, commands, boundaries).
-- `latex-papers/draft/paper.tex`: The **active working draft** lane. Do not touch `latex-papers/final/` unless explicitly instructed.
-- `latex-papers/draft/ref.bib`: Canonical BibTeX bibliography.
-- `artifacts/overview/CSCI 652 Term Paper.pdf`: Official course rubric and grading criteria.
-- `Presentation/`: Final presentation slides and structured speaker notes.
-- `papers/`: Primary research papers (Mist, PGCS) and surveys (Duan et al., Zeng et al.).
-- `notes/`: Structured technical reading notes and synthesized reports.
+- `AGENTS.md`: Root project contract (pure core isolation, seeded determinism, integer-only ticks/lots, idempotency keys).
+- `report/Photinakis_Andrew_Report.tex`: Active master LaTeX document (`\documentclass[conference, letterpaper]{IEEEtran}`).
+- `report/sections/`: Modular section files (`00_abstract.tex` through `06_conclusion.tex`).
+- `report/Makefile`: Build driver targeting `report/build/Photinakis_Andrew_Report/Photinakis_Andrew_Report.pdf` via `latexmk`.
+- `report/research-library.bib`: Canonical BibTeX bibliography (loaded after `IEEEabrv.bib`).
+- `report/artifacts/Project_ReportGuidelines&GradingRubric.pdf`: Official CSCI 652 report format and grading rubric.
+- `docs/report.md`: Authoritative scientific evaluation report (`G1`–`G5`, `m07-t01` `F01`–`F17`, `m07-t02` `B1`–`B4`, platform qualifications).
+- `docs/specs/`: System specifications (`architecture.md`, `raft-design.md`, `execution-model.md`, `experiments.md`, `limitations.md`, `sequence-diagram.mmd`).
+- `docs/research/`: Primary distributed systems papers (Ongaro & Ousterhout Raft, Schneider RSM, Gjengset, Paxos vs. Raft, TiDB HTAP).
+- `docs/demo.md` and `README.md`: CLI usage, cluster execution, and manual/operational details.
 
-## Non-Negotiable Project Invariants (from AGENTS.md)
+## Non-Negotiable Project Invariants
 
-1. **Strict Page Budget**: Paper must compile to **strictly 6 to 8 pages** in 11pt single-column format (`\documentclass[11pt,journal,compsoc,onecolumn]{IEEEtran}`). Currently pinned at exactly 8.0 pages. Never allow spillover onto Page 9.
-2. **Exact Rubric Section Headings**:
-   - `\section{Introduction}` (~1.0 to 1.2 pages)
-   - `\section{Review of Parallelization Methods}` (~2.5 to 3.0 pages)
-   - `\section{Summaries of Techniques/Methodologies}` (~1.5 to 2.0 pages)
-   - `\section{Scope, critique and challenges}` (~1.5 pages)
-   - `\section{Conclusion}` (Strictly 6 to 8 lines)
-   - `References` (Sitting on Page 8 beneath Conclusion)
-3. **Zero Margin Spills**: 0 overfull `\hbox` warnings allowed. Wrap code tokens with `\allowbreak` and format tables with `\small` and `\renewcommand{\arraystretch}{1.15}`.
-4. **Citation Format**: Never output raw bracket strings like `[cite: X]`. All citations must use `\cite{...}` referencing `latex-papers/draft/ref.bib`.
-5. **Subject Focus**: Deep systems perspective on 5D parallelism ($DP \times TP \times PP \times SP \times EP$), Mist (EuroSys '25), and PGCS (IEEE TNSE '26). Out of scope: model training quality, fine-tuning, inference, federated learning.
+1. **IEEEtran Conference Format**: Preserve `\documentclass[conference, letterpaper]{IEEEtran}`, `IEEEabrv,research-library` bibliography order, and `report/Makefile` build conventions. Never load `geometry`, `titlesec`, `biblatex`, or `biber`.
+2. **CSCI 652 Rubric Coverage**: Per `report/artifacts/Project_ReportGuidelines&GradingRubric.pdf`, the report must cover:
+   - Introduction (including README/project overview)
+   - Outline of Algorithms and Programs (algorithms/methods + block/state diagrams)
+   - Results (correctness campaign `F01`–`F16`, performance baselines `B1`–`B4`)
+   - Documented Code (architecture, pure core vs. I/O boundary, key modules)
+   - Manual (build, CLI usage, cluster demo execution)
+   - Conclusions and References
+3. **Empirical Honesty & Platform Qualification**:
+   - **Safety, Determinism, Recovery, Idempotency, Conditional Liveness (`G1`, `G2`, `G4`, `G5`)**: Verified by `m07-t01` (`F01`–`F16` `PASS`, `F17` snapshot installation `DEFERRED`) and `check-digest-history` ($\Delta D = 0$).
+   - **Crash Durability (`G3`)**: Platform-qualified—protocol/recovery tests pass on macOS (`Darwin 25.6.0`, `F_FULLFSYNC`), but `durability_class` is `non-durable` (`g3_eligible: false`). Physical media durability requires Linux `fdatasync` with verified write-cache flushing.
+   - **Explicit Non-Claims**: Never claim HFT/ultra-low-latency performance, network-level "exactly-once delivery" (it is effectively-once logical execution via `(client_id, request_sequence)`), dynamic membership/snapshots (`F17` deferred), or Linux `perf` counters.
+4. **Zero Margin Spills**: 0 overfull `\hbox` warnings allowed. Wrap long Rust/CLI identifiers with `\allowbreak` and format tables cleanly with `booktabs` / `tabularx`.
+5. **Citation Integrity**: Never output raw bracket markers like `[cite: X]`. All citations must use `\cite{...}` referencing verified entries in `report/research-library.bib`.
 
 ## Roles & Responsibilities
 
-- **Implementer**: Apply authorized text, math, table, or citation changes inside `latex-papers/draft/paper.tex`. Preserve exact technical metrics and existing keys.
-- **Reviewer**: Audit prose, sources, citations, margin boxes, and page budget without editing code. Return structured findings.
-- **Verifier**: Run the compilation pipeline and automated verification scanner (`verify_paper.py`), checking for page count, overfull boxes, and build logs.
-- **Orchestrator**: Coordinate multi-step revisions while verifying compliance at every stage.
+- **Implementer**: Apply authorized text, math, diagram, table, or citation changes inside `report/Photinakis_Andrew_Report.tex` and `report/sections/*.tex`. Preserve exact metrics from `docs/report.md` and `results/`.
+- **Reviewer**: Audit prose, sources, citations, rubric coverage, margin boxes, and platform qualifications without editing source.
+- **Verifier**: Run `verify_paper.py --build` and inspect `report/build/Photinakis_Andrew_Report/Photinakis_Andrew_Report.log`, `.blg`, and rendered PDF pages.
 
 ## Work and Verification Procedure
 
-1. **Context & Diff Inspection**: Inspect the requested section against root `AGENTS.md`. Consult:
-   - [evidence-map.md](references/evidence-map.md) for empirical metrics and claims.
-   - [citations.md](references/citations.md) for BibTeX keys and literature mapping.
-   - [style.md](references/style.md) for academic prose standards.
-   - [latex.md](references/latex.md) for IEEEtran layout and margin constraints.
-2. **Execute Edits**: Make focused modifications to `latex-papers/draft/paper.tex`. Avoid unnecessary filler that threatens the 8-page limit.
+1. **Context & Diff Inspection**: Consult the reference guides before editing:
+   - [evidence-map.md](references/evidence-map.md) for verified `G1`–`G5`, `F01`–`F17`, and `B1`–`B4` metrics.
+   - [citations.md](references/citations.md) for BibTeX rules and `docs/research/` literature mapping.
+   - [style.md](references/style.md) for distributed systems academic prose standards.
+   - [latex.md](references/latex.md) for IEEEtran layout, rubric mapping, and float rules.
+   - [verification.md](references/verification.md) for automated build and acceptance gates.
+2. **Execute Edits**: Make focused modifications to `report/Photinakis_Andrew_Report.tex` and `report/sections/*.tex`.
 3. **Automated Verification**: From workspace root, run:
    ```bash
    python3 .agents/skills/dtl-latex-report/scripts/verify_paper.py --build
    ```
-   Or run the direct compilation commands from `AGENTS.md`:
-   ```bash
-   cd latex-papers/draft && pdflatex -interaction=nonstopmode paper.tex && bibtex paper && pdflatex -interaction=nonstopmode paper.tex
-   ```
+   Or build directly via `make -C report`.
 4. **Audit Acceptance**:
-   - Check page count: `grep "Output written on" latex-papers/draft/paper.log` (must be 6 to 8 pages).
-   - Check margins: `grep "Overfull \\\\hbox" latex-papers/draft/paper.log || true` (must be 0 overfull boxes).
-   - Verify all citations resolve without undefined warnings in `paper.log` or `paper.blg`.
+   - Confirm `verify_paper.py --build` exits `0` with `PASS: checked`.
+   - Confirm zero `Overfull \hbox` warnings and zero undefined citations/references in `report/build/Photinakis_Andrew_Report/Photinakis_Andrew_Report.log` and `.blg`.
+   - Visually inspect changed pages in `report/build/Photinakis_Andrew_Report/Photinakis_Andrew_Report.pdf`.

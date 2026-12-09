@@ -29,11 +29,11 @@ BIB = '@article{Known, title={An {IEEE} report}, author={García, Ana}, year=202
 
 class ReportChecks(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory(prefix="sqbm-report-verifier-")
+        self.tmp = tempfile.TemporaryDirectory(prefix="raft-report-verifier-")
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         (self.root / 'sections').mkdir()
-        self.write('main.tex', MAIN)
+        self.write('Photinakis_Andrew_Report.tex', MAIN)
         self.write('sections/intro.tex', r'A supported claim~\cite{Known}.')
         self.write('IEEEabrv.bib', '@STRING{journal = "IEEE Journal"}\n')
         self.write('research-library.bib', BIB)
@@ -51,11 +51,11 @@ class ReportChecks(unittest.TestCase):
         result = self.check(**kwargs)
         self.assertTrue(any(fragment.lower() in e.lower() for e in result['errors']), result)
 
-    def built(self):
-        self.write('build/main/main.pdf', '%PDF-1.4\nfixture\n')
-        self.write('build/main/main.log', 'Output written on build/main/main.pdf\n')
-        self.write('build/main/main.blg', 'This is BibTeX\n')
-        self.write('build/main/main.bbl', r'\bibitem{Known} A reference')
+    def built(self, pages_line='Output written on build/Photinakis_Andrew_Report/Photinakis_Andrew_Report.pdf (1 page, 12345 bytes).\n'):
+        self.write('build/Photinakis_Andrew_Report/Photinakis_Andrew_Report.pdf', '%PDF-1.4\nfixture\n')
+        self.write('build/Photinakis_Andrew_Report/Photinakis_Andrew_Report.log', pages_line)
+        self.write('build/Photinakis_Andrew_Report/Photinakis_Andrew_Report.blg', 'This is BibTeX\n')
+        self.write('build/Photinakis_Andrew_Report/Photinakis_Andrew_Report.bbl', r'\bibitem{Known} A reference')
 
     def test_valid_active_report(self):
         self.assertEqual(self.check()['errors'], [])
@@ -70,7 +70,7 @@ class ReportChecks(unittest.TestCase):
             self.assertTrue(verify.check_report(Path(directory), source_only=True)['errors'])
 
     def test_empty_entry(self):
-        self.write('main.tex', '% comments only\n')
+        self.write('Photinakis_Andrew_Report.tex', '% comments only\n')
         self.fails('Empty source')
 
     def test_missing_included_source(self):
@@ -80,20 +80,20 @@ class ReportChecks(unittest.TestCase):
     def test_dynamic_and_unbraced_inputs_fail_closed(self):
         for value in [r'\input\sectionname', r'\input{\sectionname}', r'\input{\path{intro}}']:
             with self.subTest(value=value):
-                self.write('main.tex', MAIN.replace(r'\input{sections/intro}', value))
+                self.write('Photinakis_Andrew_Report.tex', MAIN.replace(r'\input{sections/intro}', value))
                 self.assertTrue(self.check()['errors'])
 
     def test_input_cycle(self):
-        self.write('sections/intro.tex', r'\input{main.tex}')
+        self.write('sections/intro.tex', r'\input{Photinakis_Andrew_Report.tex}')
         self.fails('Cyclic')
 
     def test_path_escape(self):
-        self.write('main.tex', MAIN.replace('sections/intro', '../main'))
+        self.write('Photinakis_Andrew_Report.tex', MAIN.replace('sections/intro', '../Photinakis_Andrew_Report'))
         self.fails('escapes')
 
     def test_archive_and_build_sources_are_not_active(self):
         self.write('archive/old.tex', r'\cite{Missing} TODO')
-        self.write('build/main/junk.tex', r'\cite{Missing} TODO')
+        self.write('build/Photinakis_Andrew_Report/junk.tex', r'\cite{Missing} TODO')
         self.assertEqual(self.check()['errors'], [])
         self.assertEqual(len(self.check()['tex_files']), 2)
 
@@ -147,9 +147,15 @@ class ReportChecks(unittest.TestCase):
         self.fails('Duplicate source labels')
 
     def test_wrong_class_packages_and_bibliography_order(self):
-        for text in [MAIN.replace('IEEEtran}', 'report}', 1), MAIN.replace(r'\begin{document}', r'\usepackage{geometry}\begin{document}'), MAIN.replace('IEEEabrv,research-library', 'research-library,IEEEabrv')]:
+        for text in [
+            MAIN.replace('IEEEtran}', 'report}', 1),
+            MAIN.replace('conference, letterpaper', '11pt,journal,compsoc,onecolumn'),
+            MAIN.replace(r'\begin{document}', r'\usepackage{geometry}\begin{document}'),
+            MAIN.replace(r'\begin{document}', r'\usepackage{biber}\begin{document}'),
+            MAIN.replace('IEEEabrv,research-library', 'research-library,IEEEabrv'),
+        ]:
             with self.subTest(text=text):
-                self.write('main.tex', text)
+                self.write('Photinakis_Andrew_Report.tex', text)
                 self.assertTrue(self.check()['errors'])
 
     def test_existing_output_is_required_for_acceptance(self):
@@ -157,36 +163,46 @@ class ReportChecks(unittest.TestCase):
 
     def test_fresh_output_passes_but_stale_output_fails(self):
         self.built()
-        self.assertEqual(self.check(source_only=False)['errors'], [])
+        result = self.check(source_only=False)
+        self.assertEqual(result['errors'], [])
+        self.assertEqual(result.get('pages'), 1)
         old = time.time() - 60
         for suffix in ['pdf', 'log']:
-            os.utime(self.root / f'build/main/main.{suffix}', (old, old))
+            os.utime(self.root / f'build/Photinakis_Andrew_Report/Photinakis_Andrew_Report.{suffix}', (old, old))
         self.fails('Stale PDF/log', source_only=False)
+
+    def test_unrestricted_page_count_passes_and_overfull_hbox_fails(self):
+        self.built('Output written on build/Photinakis_Andrew_Report/Photinakis_Andrew_Report.pdf (12 pages, 99999 bytes).\n')
+        result = self.check(source_only=False)
+        self.assertEqual(result['errors'], [])
+        self.assertEqual(result.get('pages'), 12)
+        self.built('Output written on build/Photinakis_Andrew_Report/Photinakis_Andrew_Report.pdf (4 pages, 99999 bytes).\nOverfull \\hbox (5.0pt too wide) in paragraph at lines 10--12\n')
+        self.fails('Margin violation', source_only=False)
 
     def test_recorder_tracks_changed_figures(self):
         self.write('plot.pdf', '%PDF-1.4\nfigure')
         self.built()
-        self.write('build/main/main.fls', 'INPUT ./plot.pdf\n')
+        self.write('build/Photinakis_Andrew_Report/Photinakis_Andrew_Report.fls', 'INPUT ./plot.pdf\n')
         future = time.time() + 60
         os.utime(self.root / 'plot.pdf', (future, future))
         self.fails('Stale PDF/log', source_only=False)
 
     def test_log_citation_error_blocks_existing_pdf(self):
         self.built()
-        self.write('build/main/main.log', "LaTeX Warning: Citation `Known' on page 1 undefined\n")
+        self.write('build/Photinakis_Andrew_Report/Photinakis_Andrew_Report.log', "LaTeX Warning: Citation `Known' on page 1 undefined\n")
         self.fails('Build log:', source_only=False)
 
     def test_missing_bibtex_output_and_bibtex_error(self):
         self.built()
-        (self.root / 'build/main/main.bbl').unlink()
+        (self.root / 'build/Photinakis_Andrew_Report/Photinakis_Andrew_Report.bbl').unlink()
         self.fails('Missing BibTeX', source_only=False)
         self.built()
-        self.write('build/main/main.blg', 'Repeated entry---line 2\n')
+        self.write('build/Photinakis_Andrew_Report/Photinakis_Andrew_Report.blg', 'Repeated entry---line 2\n')
         self.fails('BibTeX log:', source_only=False)
 
     def test_bibtex_error_summary_blocks_acceptance(self):
         self.built()
-        self.write('build/main/main.blg', '(There were 2 error messages)\n')
+        self.write('build/Photinakis_Andrew_Report/Photinakis_Andrew_Report.blg', '(There were 2 error messages)\n')
         self.fails('BibTeX log:', source_only=False)
 
     def test_duplicate_float_argument_is_reported_not_automatically_fixed(self):

@@ -1,13 +1,13 @@
-"""Check the active IEEEtran manuscript. No writes unless --build is set.
+"""Check the active Raft sandbox IEEEtran report. No writes unless --build is set.
 
 This static scanner supports literal braced input/include/bibliography commands;
 it is not a TeX interpreter. A successful build and visual inspection remain
 separate requirements. Uses the Python standard library only.
-Respects project root AGENTS.md constraints:
-  - 6 to 8 page budget strictly enforced
+Respects report/ and CSCI 652 project report invariants:
+  - IEEEtran [conference, letterpaper] document class preservation
+  - Forbidden packages (geometry, titlesec, biblatex, biber) blocked
   - Zero overfull \\hbox margin violations
-  - IEEEtran document class preservation
-  - Valid BibTeX citation mapping (no raw [cite: X] markers)
+  - Valid BibTeX citation mapping (IEEEabrv,research-library; no raw [cite: X])
 """
 from __future__ import annotations
 
@@ -215,11 +215,19 @@ def bib_entries(text: str, filename: str) -> dict[str, dict[str, str]]:
     return entries
 
 
+def default_entry(root: Path) -> str:
+    if (root / "Photinakis_Andrew_Report.tex").is_file():
+        return "Photinakis_Andrew_Report.tex"
+    if (root / "main.tex").is_file():
+        return "main.tex"
+    return "Photinakis_Andrew_Report.tex"
+
+
 def check_report(root: Path, entry: str | None = None, build: bool = False,
                  source_only: bool = False) -> dict:
     root = root.resolve()
     if entry is None:
-        entry = "paper.tex" if (root / "paper.tex").is_file() else "main.tex"
+        entry = default_entry(root)
     result = {"report": str(root), "entry": entry, "errors": [], "warnings": [],
               "tex_files": [], "bibliographies": [], "build": "not checked"}
     errors, warnings = result["errors"], result["warnings"]
@@ -237,12 +245,10 @@ def check_report(root: Path, entry: str | None = None, build: bool = False,
             errors.append("Preserve documentclass{IEEEtran}")
         else:
             options = set(re.split(r"\s*,\s*", (cls.group(1) or "").strip()))
-            is_valid_dtl = {"onecolumn"}.issubset(options) or {"journal"}.issubset(options)
-            is_valid_conf = {"conference", "letterpaper"}.issubset(options)
-            if not (is_valid_dtl or is_valid_conf):
-                errors.append("Preserve documentclass[11pt,journal,compsoc,onecolumn]{IEEEtran}")
+            if not {"conference", "letterpaper"}.issubset(options):
+                errors.append("Preserve documentclass[conference, letterpaper]{IEEEtran}")
         for match in re.finditer(r"\\usepackage(?:\[[^]]*\])?\s*\{([^}]+)\}", text):
-            forbidden = {"geometry", "titlesec", "biblatex"} & set(re.split(r"\s*,\s*", match.group(1)))
+            forbidden = {"geometry", "titlesec", "biblatex", "biber"} & set(re.split(r"\s*,\s*", match.group(1)))
             if forbidden:
                 errors.append("Incompatible packages: " + ", ".join(sorted(forbidden)))
         if re.search(r"\\chapter\*?\b", text):
@@ -350,15 +356,12 @@ def check_report(root: Path, entry: str | None = None, build: bool = False,
                 errors.append("Build log: " + line.strip())
             elif re.search(r"(?:Overfull|Underfull) \\[hv]box|LaTeX Warning:|Package .* Warning:", line):
                 warnings.append("Layout review: " + line.strip())
-        page_match = re.search(r"Output written on .*?\((\d+)\s+pages", logfile)
+        page_match = re.search(r"Output written on .*?\((\d+)\s+pages?\b", logfile)
         if page_match:
-            pages = int(page_match.group(1))
-            result["pages"] = pages
-            if pages < 6 or pages > 8:
-                errors.append(f"Page budget violation: document has {pages} pages (must be strictly 6 to 8 pages per AGENTS.md)")
+            result["pages"] = int(page_match.group(1))
         overfull_boxes = [l.strip() for l in logfile.splitlines() if "Overfull \\hbox" in l]
         if overfull_boxes:
-            errors.append(f"Margin violation: {len(overfull_boxes)} overfull \\hbox detected in log (zero allowed per AGENTS.md)")
+            errors.append(f"Margin violation: {len(overfull_boxes)} overfull \\hbox detected in log (zero allowed)")
         blg = output / f"{stem}.blg"
         bbl = output / f"{stem}.bbl"
         if not blg.is_file() or not bbl.is_file():
@@ -375,11 +378,9 @@ def check_report(root: Path, entry: str | None = None, build: bool = False,
 
 def default_root() -> Path:
     for parent in Path(__file__).resolve().parents:
-        if (parent / "latex-papers/draft/paper.tex").is_file():
-            return parent / "latex-papers/draft"
-        if (parent / "deliverables/report/AGENTS.md").is_file():
-            return parent / "deliverables/report"
-    raise InvalidSource("Cannot find DTL report workspace; provide report_dir explicitly")
+        if (parent / "report/Photinakis_Andrew_Report.tex").is_file() or (parent / "report/Makefile").is_file():
+            return parent / "report"
+    raise InvalidSource("Cannot find Raft report workspace (report/); provide report_dir explicitly")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -393,7 +394,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         root = args.report_dir or default_root()
-        entry = args.entry or ("paper.tex" if (root / "paper.tex").is_file() else "main.tex")
+        entry = args.entry or default_entry(root)
         result = check_report(root, entry, args.build, args.source_only)
     except InvalidSource as exc:
         result = {"errors": [str(exc)], "warnings": [], "build": "not checked"}
