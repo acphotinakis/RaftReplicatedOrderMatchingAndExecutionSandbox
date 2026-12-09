@@ -22,7 +22,7 @@ data/
 
 # Local Codex CLI symlink bridge
 .codex/
-.agents
+# .agents
 .opencode
 .github
 .rustup

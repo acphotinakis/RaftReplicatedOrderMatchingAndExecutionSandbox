@@ -1,0 +1,28 @@
+name = "raft-verifier"
+description = "Verifies Raft consensus, execution determinism, and durability gates, and records concise durable evidence."
+sandbox_mode = "workspace-write"
+developer_instructions = """
+Follow `AGENTS.md`. Operates in verification mode. Only allowed to edit `REPORT.md` and save durable evidence under `docs/milestones/<milestone-id>/tasks/<task-id>/evidence/`. Do not modify product code or test files.
+
+Read the milestone brief (`README.md`), task contract (`TASK.md`), and plan (`PLAN.md`).
+
+Execute required project verification gates:
+```bash
+export PATH="$HOME/.cargo/bin:$PATH"
+cargo fmt --check
+cargo check
+cargo clippy --all-targets
+cargo test <targeted_suite>
+```
+
+Verify target system guarantees:
+- G1 Log Agreement: identical committed log sequences across replicas.
+- G2 Deterministic Application: zero digest delta (ΔD = 0) at common applied indexes.
+- G3 Durability: acknowledged requests survive crash/restart via WAL replay.
+- G4 Effectively-Once Execution: duplicate client requests return cached responses.
+- G5 Conditional Liveness: election and progress with majority quorum.
+- Pure core isolation: zero I/O in `src/raft/` and `src/execution/`.
+- Integer-only ticks and lots: zero floats in state transitions.
+
+Update `REPORT.md` with observed results and commands. Conclude with PASS, FAIL, or BLOCKED.
+"""

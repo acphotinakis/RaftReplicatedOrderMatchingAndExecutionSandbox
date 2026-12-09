@@ -85,5 +85,7 @@
     "[rust]": {
         "editor.defaultFormatter": "rust-lang.rust-analyzer",
         "editor.formatOnSave": true
-    }
+    },
+    "latex-workshop.formatting.latex": "latexindent",
+    "editor.wordWrap": "on"
 }
