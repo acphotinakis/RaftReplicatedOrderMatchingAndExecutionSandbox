@@ -3,11 +3,18 @@ set -euo pipefail
 
 export PATH="/opt/homebrew/bin:$HOME/.cargo/bin:$PATH"
 
-RUNTIME_DIR=""
+RUNTIME_DIR="runtime"
 DURABILITY="durable"
 SMOKE="false"
 TIMEOUT_SECS="15"
 BIN_PATH=""
+QUIET="false"
+
+log() {
+    if [[ "$QUIET" != "true" ]]; then
+        printf '[%s] %s\n' "$(date '+%H:%M:%S')" "$*"
+    fi
+}
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -31,6 +38,10 @@ while [[ $# -gt 0 ]]; do
             BIN_PATH="${2:-}"
             shift 2
             ;;
+        --quiet)
+            QUIET="true"
+            shift
+            ;;
         *)
             echo "Unknown argument: $1" >&2
             exit 2
@@ -52,8 +63,16 @@ else
 fi
 
 PIDS=()
+TAIL_PID=""
 cleanup() {
+    if [[ -n "$TAIL_PID" ]] && kill -0 "$TAIL_PID" 2>/dev/null; then
+        kill -TERM "$TAIL_PID" 2>/dev/null || true
+        wait "$TAIL_PID" 2>/dev/null || true
+    fi
     local pid
+    if [[ ${#PIDS[@]} -gt 0 ]]; then
+        log "Stopping cluster nodes (${PIDS[*]})..."
+    fi
     for pid in "${PIDS[@]:-}"; do
         if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
             kill -TERM "$pid" 2>/dev/null || true
@@ -73,14 +92,20 @@ cleanup() {
     done
     if [[ "$CREATED_TMP" == "true" ]]; then
         rm -rf "$RUNTIME_DIR"
+        log "Cleaned up temporary runtime directory: $RUNTIME_DIR"
+    else
+        log "Preserved cluster state and logs in: $RUNTIME_DIR"
     fi
 }
 trap cleanup EXIT INT TERM
 
 if [[ -z "$BIN_PATH" ]]; then
+    log "Building raft_replicated_order_matching_and_execution_sandbox binary..."
     cargo build --quiet --bin raft_replicated_order_matching_and_execution_sandbox
     BIN_PATH="target/debug/raft_replicated_order_matching_and_execution_sandbox"
 fi
+log "Using binary: $BIN_PATH"
+log "Runtime directory: $RUNTIME_DIR (durability=$DURABILITY)"
 
 # Dynamically allocate 6 free loopback ports (3 peer + 3 client); never hardcode 7001-7003.
 PORTS=($(python3 -c '
@@ -128,6 +153,9 @@ client_addr = "127.0.0.1:${PORTS[5]}"
 data_dir = "$RUNTIME_DIR/node-3"
 EOF
 
+log "Allocated peer ports: ${PORTS[0]},${PORTS[1]},${PORTS[2]} | client ports: ${PORTS[3]},${PORTS[4]},${PORTS[5]}"
+log "Wrote cluster config: $CLUSTER_TOML"
+
 for id in 1 2 3; do
     "$BIN_PATH" node \
         --cluster-config "$CLUSTER_TOML" \
@@ -139,6 +167,7 @@ for id in 1 2 3; do
     pid=$!
     PIDS+=("$pid")
     echo "$pid" > "$RUNTIME_DIR/node-${id}.pid"
+    log "Spawned node-$id (pid=$pid, log=$RUNTIME_DIR/node-${id}.log)"
 done
 
 # Bounded wait for all 3 nodes to bind and print their startup banner.
@@ -170,6 +199,9 @@ if [[ $ready_count -ne 3 ]]; then
 fi
 
 echo "3-node cluster running (runtime=$RUNTIME_DIR, ports=${PORTS[0]},${PORTS[1]},${PORTS[2]})"
+log "Client endpoints: node-1=127.0.0.1:${PORTS[3]} node-2=127.0.0.1:${PORTS[4]} node-3=127.0.0.1:${PORTS[5]}"
+log "Logs: $RUNTIME_DIR/node-{1,2,3}.log"
+log "Inspect status: $BIN_PATH cluster-status --cluster-config $CLUSTER_TOML"
 
 if [[ "$SMOKE" == "true" ]]; then
     sleep 0.3
@@ -183,4 +215,8 @@ if [[ "$SMOKE" == "true" ]]; then
     exit 0
 fi
 
-wait
+log "Streaming node logs (Ctrl-C to stop cluster)..."
+tail -n +1 -f "$RUNTIME_DIR/node-1.log" "$RUNTIME_DIR/node-2.log" "$RUNTIME_DIR/node-3.log" &
+TAIL_PID=$!
+
+wait "${PIDS[@]}"
