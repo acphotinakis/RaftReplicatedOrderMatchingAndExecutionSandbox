@@ -224,6 +224,7 @@ impl LockstepReplayDriver {
     ) -> Result<(BarReplayReport, S), ReplayDriverError> {
         let genesis_outcome =
             self.submit_command(submitter, true, Command::Genesis(market.to_genesis()))?;
+        log::info!("replay: Genesis applied ({:?})", genesis_outcome);
 
         let mut replay = BarReplay::new(bars, market.bar_parameters(), strategy, 1)?;
         let mut market_events_applied = 0usize;
@@ -240,10 +241,27 @@ impl LockstepReplayDriver {
                     for disp in dispositions {
                         match disp {
                             IntentDisposition::Submit(order) => {
-                                self.submit_command(submitter, false, Command::SubmitOrder(order))?;
+                                log::info!(
+                                    "replay: submitting order side={:?} qty={} price={} client={}",
+                                    order.side,
+                                    order.qty,
+                                    order.limit_px,
+                                    self.strategy_client.client_id()
+                                );
+                                let order_resp = self.submit_command(
+                                    submitter,
+                                    false,
+                                    Command::SubmitOrder(order),
+                                )?;
                                 orders_applied += 1;
+                                log::info!(
+                                    "replay: order #{} applied ({:?})",
+                                    orders_applied,
+                                    order_resp
+                                );
                             }
                             IntentDisposition::NotSubmitted { intent, reason } => {
+                                log::info!("replay: order not submitted ({:?})", reason);
                                 not_submitted.push((intent, reason));
                             }
                         }
@@ -251,6 +269,12 @@ impl LockstepReplayDriver {
                 }
             }
         }
+        log::info!(
+            "replay: complete (market_events={}, orders_applied={}, not_submitted={})",
+            market_events_applied,
+            orders_applied,
+            not_submitted.len()
+        );
 
         let strategy_out = replay.into_strategy();
         let report = BarReplayReport {

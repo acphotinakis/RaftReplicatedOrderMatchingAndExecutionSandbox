@@ -63,7 +63,11 @@ done
 # 2. Run end_to_end process-failover suite with explicit evidence output directory.
 export RROMES_E2E_EVIDENCE_DIR="$OUTPUT_DIR"
 if [[ "$SCENARIO" == "ALL" ]]; then
-    cargo test --test end_to_end > "$OUTPUT_DIR/end_to_end_test.log" 2>&1
+    if ! cargo test --test end_to_end > "$OUTPUT_DIR/end_to_end_test.log" 2>&1; then
+        echo "ERROR: end_to_end test suite failed; tail of $OUTPUT_DIR/end_to_end_test.log:" >&2
+        tail -n 40 "$OUTPUT_DIR/end_to_end_test.log" >&2 || true
+        exit 1
+    fi
     EXPECTED_LOGS=(
         "F01_golden"
         "F02_before_append"
@@ -77,7 +81,11 @@ if [[ "$SCENARIO" == "ALL" ]]; then
     )
 else
     filter="$(echo "$SCENARIO" | tr '[:upper:]' '[:lower:]')"
-    cargo test --test end_to_end "$filter" > "$OUTPUT_DIR/end_to_end_test.log" 2>&1
+    if ! cargo test --test end_to_end "$filter" > "$OUTPUT_DIR/end_to_end_test.log" 2>&1; then
+        echo "ERROR: end_to_end test filter '$filter' failed; tail of $OUTPUT_DIR/end_to_end_test.log:" >&2
+        tail -n 40 "$OUTPUT_DIR/end_to_end_test.log" >&2 || true
+        exit 1
+    fi
     EXPECTED_LOGS=()
 fi
 

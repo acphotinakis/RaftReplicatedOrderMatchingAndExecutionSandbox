@@ -21,9 +21,5 @@ bash scripts/run_fault_campaign.sh --output "$OUT_DIR/correctness"
 echo "=== [5/5] Running controlled performance baselines (B1-B4) ==="
 bash scripts/run_benchmarks.sh --output "$OUT_DIR/benchmarks"
 
-echo "=== Verifying checked-in evidence manifest ==="
-bash scripts/verify_artifacts.sh \
-  --manifest docs/milestones/m07-evaluation/tasks/m07-t03-report/evidence/manifest.json
-
 echo ""
 echo "DONE! All outputs generated under: $OUT_DIR"

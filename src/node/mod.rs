@@ -236,6 +236,12 @@ impl<P: PersistencePort> NodeOwner<P> {
         if let Input::Receive { from, message } = &input {
             if message.from != *from {
                 self.metrics.peer_mismatches_rejected += 1;
+                log::warn!(
+                    "node-{} rejected peer mismatch: expected from={}, got from={}",
+                    self.config.node_id,
+                    from,
+                    message.from
+                );
                 return Ok(());
             }
             let status = self.coordinator.core().status();
@@ -266,11 +272,22 @@ impl<P: PersistencePort> NodeOwner<P> {
             }
         }
 
+        let prev_status = self.coordinator.core().status();
         if let Err(err) = self.coordinator.submit(input) {
             self.halted = true;
             return Err(NodeError::Protocol(err));
         }
         let status = self.coordinator.core().status();
+        if status.role != prev_status.role || status.term != prev_status.term {
+            log::info!(
+                "node-{} state transition: {:?} (term {}) -> {:?} (term {})",
+                self.config.node_id,
+                prev_status.role,
+                prev_status.term,
+                status.role,
+                status.term
+            );
+        }
         if status.role == State::Leader {
             self.leader_hint = Some(self.config.node_id);
         }
@@ -315,16 +332,31 @@ impl<P: PersistencePort> NodeOwner<P> {
                             let new_status = self.coordinator.core().status();
                             if new_status.commit_index > prev_commit {
                                 self.last_commit_index = new_status.commit_index;
+                                log::info!(
+                                    "node-{} commit_index advanced: {} -> {} (term {})",
+                                    self.config.node_id,
+                                    prev_commit,
+                                    new_status.commit_index,
+                                    new_status.term
+                                );
                                 if new_status.role == State::Leader
                                     && self.failpoints.take(RuntimeFailpoint::AfterDurableMajority)
                                 {
                                     self.halted = true;
+                                    log::warn!(
+                                        "node-{} failpoint triggered: AfterDurableMajority",
+                                        self.config.node_id
+                                    );
                                     return Err(NodeError::FailpointTriggered(
                                         RuntimeFailpoint::AfterDurableMajority,
                                     ));
                                 }
                                 if self.failpoints.take(RuntimeFailpoint::AfterCommit) {
                                     self.halted = true;
+                                    log::warn!(
+                                        "node-{} failpoint triggered: AfterCommit",
+                                        self.config.node_id
+                                    );
                                     return Err(NodeError::FailpointTriggered(
                                         RuntimeFailpoint::AfterCommit,
                                     ));
@@ -371,12 +403,12 @@ impl<P: PersistencePort> NodeOwner<P> {
                     let entry = apply_item.entry;
                     let index = entry.index;
                     let term = entry.term;
-                    let outcome = match &entry.kind {
+                    let (cmd_summary, outcome) = match &entry.kind {
                         EntryKind::Noop => {
                             self.log_digest =
                                 log_prefix_digest(self.log_digest, index, term, LogKind::Noop, &[])
                                     .map_err(|e| NodeError::Digest(e.to_string()))?;
-                            Outcome::Success
+                            ("Noop".to_string(), Outcome::Success)
                         }
                         EntryKind::Command(bytes) => {
                             self.log_digest = log_prefix_digest(
@@ -388,21 +420,36 @@ impl<P: PersistencePort> NodeOwner<P> {
                             )
                             .map_err(|e| NodeError::Digest(e.to_string()))?;
                             match Request::decode(bytes) {
-                                Ok(req) => match self.app.apply(index, &req) {
-                                    Ok(resp) => match &resp.outcome {
-                                        Ok(_) => Outcome::Success,
+                                Ok(req) => {
+                                    let label = format!("{:?}", req.command);
+                                    let out = match self.app.apply(index, &req) {
+                                        Ok(resp) => match &resp.outcome {
+                                            Ok(_) => Outcome::Success,
+                                            Err(apply_err) => {
+                                                Outcome::Rejected(map_apply_error(apply_err))
+                                            }
+                                        },
                                         Err(apply_err) => {
-                                            Outcome::Rejected(map_apply_error(apply_err))
+                                            Outcome::Rejected(map_apply_error(&apply_err))
                                         }
-                                    },
-                                    Err(apply_err) => {
-                                        Outcome::Rejected(map_apply_error(&apply_err))
-                                    }
-                                },
-                                Err(_) => Outcome::Rejected(CommandError::InvalidOutcomeRecord),
+                                    };
+                                    (label, out)
+                                }
+                                Err(_) => (
+                                    "InvalidRequest".to_string(),
+                                    Outcome::Rejected(CommandError::InvalidOutcomeRecord),
+                                ),
                             }
                         }
                     };
+                    log::info!(
+                        "node-{} applied index={} term={} entry={} outcome={:?}",
+                        self.config.node_id,
+                        index,
+                        term,
+                        cmd_summary,
+                        outcome
+                    );
 
                     let sd =
                         state_digests(&self.app).map_err(|e| NodeError::Digest(e.to_string()))?;
@@ -527,6 +574,25 @@ enum RuntimeCommand {
     },
 }
 
+/// Cloneable handle for submitting client proposals to a running [`NodeRuntime`].
+#[derive(Clone)]
+pub struct NodeClientHandle {
+    cmd_tx: mpsc::Sender<RuntimeCommand>,
+}
+
+impl NodeClientHandle {
+    /// Submits a client request and awaits its apply-stage [`Reply`].
+    pub async fn propose(&self, bytes: Vec<u8>) -> Result<Reply, NodeError> {
+        let (tx, rx) = oneshot::channel();
+        self.cmd_tx
+            .send(RuntimeCommand::Propose { bytes, reply: tx })
+            .await
+            .map_err(|_| NodeError::Halted)?;
+        let reply_rx = rx.await.map_err(|_| NodeError::Halted)??;
+        reply_rx.await.map_err(|_| NodeError::Halted)
+    }
+}
+
 /// Async single-owner Tokio runtime handle driving a [`NodeOwner`] and [`PeerTransport`].
 pub struct NodeRuntime {
     cmd_tx: mpsc::Sender<RuntimeCommand>,
@@ -535,6 +601,12 @@ pub struct NodeRuntime {
 }
 
 impl NodeRuntime {
+    /// Returns a cloneable [`NodeClientHandle`] for submitting client proposals.
+    pub fn client_handle(&self) -> NodeClientHandle {
+        NodeClientHandle {
+            cmd_tx: self.cmd_tx.clone(),
+        }
+    }
     /// Spawns the single-owner Tokio task for `owner` wired to `transport`.
     pub fn spawn<P: PersistencePort + Send + 'static>(
         mut owner: NodeOwner<P>,

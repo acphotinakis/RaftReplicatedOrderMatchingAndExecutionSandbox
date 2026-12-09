@@ -9,6 +9,7 @@ SMOKE="false"
 TIMEOUT_SECS="15"
 BIN_PATH=""
 QUIET="false"
+STREAM_LOGS="${RROMES_STREAM_LOGS:-true}"
 
 log() {
     if [[ "$QUIET" != "true" ]]; then
@@ -40,6 +41,10 @@ while [[ $# -gt 0 ]]; do
             ;;
         --quiet)
             QUIET="true"
+            shift
+            ;;
+        --no-stream)
+            STREAM_LOGS="false"
             shift
             ;;
         *)
@@ -215,8 +220,12 @@ if [[ "$SMOKE" == "true" ]]; then
     exit 0
 fi
 
-log "Streaming node logs (Ctrl-C to stop cluster)..."
-tail -n +1 -f "$RUNTIME_DIR/node-1.log" "$RUNTIME_DIR/node-2.log" "$RUNTIME_DIR/node-3.log" &
-TAIL_PID=$!
+if [[ "$STREAM_LOGS" == "true" ]]; then
+    log "Streaming node logs (Ctrl-C to stop cluster; pass --no-stream to log to files only)..."
+    tail -n +1 -f "$RUNTIME_DIR/node-1.log" "$RUNTIME_DIR/node-2.log" "$RUNTIME_DIR/node-3.log" &
+    TAIL_PID=$!
+else
+    log "Cluster running without stdout log streaming (logs written only to $RUNTIME_DIR/node-{1,2,3}.log; Ctrl-C to stop)..."
+fi
 
 wait "${PIDS[@]}"

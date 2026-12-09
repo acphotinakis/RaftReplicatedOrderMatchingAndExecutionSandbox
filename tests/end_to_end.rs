@@ -860,6 +860,9 @@ async fn f11_f15_follower_catchup_and_full_cluster_cold_restart() {
         cluster.start_node(id, false, BTreeSet::new()).await;
     }
     let post_restart_leader = cluster.wait_for_leader(&[1, 2, 3]).await;
+    cluster
+        .wait_for_convergence(&[post_restart_leader], target_f11 + 1)
+        .await;
     let target_f15 = cluster.nodes[&post_restart_leader]
         .status()
         .await

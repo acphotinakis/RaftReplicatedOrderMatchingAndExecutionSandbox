@@ -1,15 +1,20 @@
 //! CLI configuration and presentation for market-data commands.
 
+use arrow::array::{Array, Float64Array, TimestampNanosecondArray, UInt64Array};
 use chrono::{DateTime, Utc};
+use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
 use rromes::{
     args::MarketCommand,
-    common::{ClusterConfig, DurabilityMode, MarketConfig, StrategyConfig},
+    client::ClientReply,
+    common::{ClusterConfig, CommandError, DurabilityMode, MarketConfig, Outcome, StrategyConfig},
+    execution::{book::BookResult, sessions::ApplyResponse, validation::ApplyError},
     market::{
         alpaca::models::StockBarsQuery,
         alpaca::{
             AlpacaClient, AsyncAlpacaClient,
             config::{AlpacaConfig, Credentials},
         },
+        bar_adapter::ClosedBar,
         download::{
             config::{DownloadConfig, QuoteDownloadConfig},
             quotes::HistoricalQuoteDownloader,
@@ -17,17 +22,28 @@ use rromes::{
         },
         trace::TraceManifest,
     },
-    node::{NodeOwner, NodeOwnerConfig, NodeRuntime, digest_history::DigestSink},
+    node::{NodeClientHandle, NodeOwner, NodeOwnerConfig, NodeRuntime, digest_history::DigestSink},
     plots::{
         plot_bars::PlotBars, plot_quotes::PlotQuotes, plot_tape::PlotTape, plot_trades::PlotTrades,
     },
-    raft::{HardState, RaftConfig, ReplicationCore},
+    raft::{HardState, RaftConfig, ReplicationCore, Reply},
+    replay::{ClusterSubmitter, LockstepReplayDriver},
     storage::{NodeStorage, memory::MemoryStorage, wal::WalConfig},
     strategy::SmaCrossover,
     transport::{PeerTransport, TransportConfig, wire::WireLimits},
     utils::{five_years_ago, parse_iso_datetime},
 };
-use std::{collections::BTreeMap, error::Error, path::Path, time::Duration};
+use std::{
+    collections::BTreeMap,
+    error::Error,
+    fs::File,
+    io::{Read, Write},
+    net::{SocketAddr, TcpStream},
+    path::Path,
+    time::Duration,
+};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::TcpListener;
 
 const DEFAULT_SYMBOLS: &str = "AAPL,MSFT,NVDA,AMZN,GOOGL,META,TSLA,AMD,SPY,QQQ";
 
@@ -265,8 +281,10 @@ pub fn run(command: MarketCommand) -> Result<(), Box<dyn Error>> {
                 }
             }
             let listen_addr = node_cfg.parsed_peer_addr()?;
+            let client_listen_addr = node_cfg.parsed_client_addr()?;
+            let max_frame_bytes = cfg.max_frame_bytes;
             let limits = WireLimits {
-                max_frame_bytes: cfg.max_frame_bytes,
+                max_frame_bytes,
                 ..WireLimits::default()
             };
             let rt = tokio::runtime::Runtime::new()?;
@@ -280,6 +298,7 @@ pub fn run(command: MarketCommand) -> Result<(), Box<dyn Error>> {
                     max_outbound_queue: cfg.max_outbound_queue,
                 })
                 .await?;
+                let client_listener = TcpListener::bind(client_listen_addr).await?;
                 let sink_path =
                     Path::new(&node_cfg.data_dir).join(format!("digest-{incarnation}.log"));
                 let owner_cfg = NodeOwnerConfig {
@@ -321,11 +340,17 @@ pub fn run(command: MarketCommand) -> Result<(), Box<dyn Error>> {
                         let owner =
                             NodeOwner::new(owner_cfg, core.into_coordinator(), storage, sink);
                         let runtime = NodeRuntime::spawn(owner, transport, tick);
+                        let client_task = spawn_client_listener(
+                            client_listener,
+                            runtime.client_handle(),
+                            max_frame_bytes,
+                        );
                         println!(
-                            "Node {node_id} started (durability={}, peer_addr={listen_addr})",
+                            "Node {node_id} started (durability={}, peer_addr={listen_addr}, client_addr={client_listen_addr})",
                             cfg.durability_mode.durability_class()
                         );
                         tokio::signal::ctrl_c().await?;
+                        client_task.abort();
                         runtime.shutdown().await?;
                     }
                     DurabilityMode::MemoryOnly => {
@@ -355,11 +380,17 @@ pub fn run(command: MarketCommand) -> Result<(), Box<dyn Error>> {
                             sink,
                         );
                         let runtime = NodeRuntime::spawn(owner, transport, tick);
+                        let client_task = spawn_client_listener(
+                            client_listener,
+                            runtime.client_handle(),
+                            max_frame_bytes,
+                        );
                         println!(
-                            "Node {node_id} started (durability={}, peer_addr={listen_addr})",
+                            "Node {node_id} started (durability={}, peer_addr={listen_addr}, client_addr={client_listen_addr})",
                             cfg.durability_mode.durability_class()
                         );
                         tokio::signal::ctrl_c().await?;
+                        client_task.abort();
                         runtime.shutdown().await?;
                     }
                 }
@@ -372,32 +403,65 @@ pub fn run(command: MarketCommand) -> Result<(), Box<dyn Error>> {
             strategy_config,
             manifest,
             trace,
-            rng_seed: _,
+            rng_seed,
         } => {
             let cluster_cfg = ClusterConfig::from_toml_file(&cluster_config)?;
             let market_cfg = MarketConfig::from_toml_file(&market_config)?;
             let strategy_cfg = StrategyConfig::from_toml_file(&strategy_config)?;
-            let _strategy = SmaCrossover::from_config(&strategy_cfg)?;
+            let strategy = SmaCrossover::from_config(&strategy_cfg)?;
+
+            let mut client_addrs = BTreeMap::new();
+            for n in &cluster_cfg.nodes {
+                client_addrs.insert(n.id, n.parsed_client_addr()?);
+            }
+            let mut submitter = TcpClusterSubmitter::new(client_addrs, cluster_cfg.max_frame_bytes);
+            let member_ids: Vec<u64> = cluster_cfg.nodes.iter().map(|n| n.id).collect();
+            let leader_hint = member_ids.first().copied();
+            let mut driver = LockstepReplayDriver::new(
+                market_cfg.market_publisher_id,
+                strategy_cfg.strategy_client_id,
+                member_ids,
+                leader_hint,
+                rng_seed,
+                64,
+            )?;
+
             if let (Some(manifest_path), Some(trace_path)) = (manifest, trace) {
                 let manifest_bytes = std::fs::read(&manifest_path)?;
                 let trace_bytes = std::fs::read(&trace_path)?;
                 let parsed: TraceManifest = serde_json::from_slice(&manifest_bytes)?;
                 let verified = parsed.verify(&trace_bytes)?;
+                let report = driver.run_verified_trace(
+                    &mut submitter,
+                    market_cfg.to_genesis(),
+                    &verified,
+                )?;
                 println!(
-                    "Verified trace {} ({} payloads, symbol={}) for cluster durability={}",
+                    "Verified trace {} replayed: payloads_applied={}, genesis={:?}, durability={}",
                     parsed.trace_id,
-                    verified.payloads().len(),
-                    market_cfg.symbol,
+                    report.payloads_applied,
+                    report.genesis_outcome,
                     cluster_cfg.durability_mode.durability_class()
                 );
             } else {
+                let bars_path = format!("data/raw/bars/{}_bars.parquet", market_cfg.symbol);
+                let bars = load_closed_bars_from_parquet(Path::new(&bars_path))?;
                 println!(
-                    "Replay configuration ready: symbol={}, sma={}/{}, qty={}, durability={}",
+                    "Running lockstep replay: symbol={}, bars={}, sma={}/{}, qty={}, durability={}",
                     market_cfg.symbol,
+                    bars.len(),
                     strategy_cfg.short_window,
                     strategy_cfg.long_window,
                     strategy_cfg.order_qty_lots,
                     cluster_cfg.durability_mode.durability_class()
+                );
+                let (report, _) =
+                    driver.run_bar_lockstep(&mut submitter, &market_cfg, &bars, strategy)?;
+                println!(
+                    "Replay complete: market_events_applied={}, orders_applied={}, not_submitted={}",
+                    report.market_events_applied,
+                    report.orders_applied,
+                    report.not_submitted.len()
                 );
             }
         }
@@ -436,4 +500,164 @@ pub fn run(command: MarketCommand) -> Result<(), Box<dyn Error>> {
         }
     }
     Ok(())
+}
+
+fn spawn_client_listener(
+    listener: TcpListener,
+    client_handle: NodeClientHandle,
+    max_frame_bytes: usize,
+) -> tokio::task::JoinHandle<()> {
+    tokio::spawn(async move {
+        while let Ok((mut stream, _)) = listener.accept().await {
+            let handle = client_handle.clone();
+            tokio::spawn(async move {
+                let mut len_buf = [0u8; 4];
+                while stream.read_exact(&mut len_buf).await.is_ok() {
+                    let len = u32::from_be_bytes(len_buf) as usize;
+                    if len == 0 || len > max_frame_bytes {
+                        break;
+                    }
+                    let mut payload = vec![0u8; len];
+                    if stream.read_exact(&mut payload).await.is_err() {
+                        break;
+                    }
+                    let resp_bytes = match handle.propose(payload).await {
+                        Ok(Reply::NotLeader) => vec![0x01],
+                        Ok(Reply::Retryable) => vec![0x02],
+                        Ok(Reply::Applied {
+                            outcome: Outcome::Success,
+                            ..
+                        }) => vec![0x03],
+                        Ok(Reply::Applied {
+                            outcome: Outcome::Rejected(err),
+                            ..
+                        }) => {
+                            let mut out = vec![0x04];
+                            out.extend_from_slice(err.to_string().as_bytes());
+                            out
+                        }
+                        Err(_) => vec![0x02],
+                    };
+                    let resp_len = (resp_bytes.len() as u32).to_be_bytes();
+                    if stream.write_all(&resp_len).await.is_err()
+                        || stream.write_all(&resp_bytes).await.is_err()
+                    {
+                        break;
+                    }
+                }
+            });
+        }
+    })
+}
+
+struct TcpClusterSubmitter {
+    addrs: BTreeMap<u64, SocketAddr>,
+    max_frame_bytes: usize,
+}
+
+impl TcpClusterSubmitter {
+    fn new(addrs: BTreeMap<u64, SocketAddr>, max_frame_bytes: usize) -> Self {
+        Self {
+            addrs,
+            max_frame_bytes,
+        }
+    }
+}
+
+impl ClusterSubmitter for TcpClusterSubmitter {
+    fn submit_bytes(&mut self, target_node: u64, request_bytes: Vec<u8>) -> ClientReply {
+        let Some(&addr) = self.addrs.get(&target_node) else {
+            return ClientReply::Timeout;
+        };
+        let timeout = Duration::from_secs(5);
+        let Ok(mut stream) = TcpStream::connect_timeout(&addr, timeout) else {
+            return ClientReply::Timeout;
+        };
+        let _ = stream.set_read_timeout(Some(timeout));
+        let _ = stream.set_write_timeout(Some(timeout));
+        let len_bytes = (request_bytes.len() as u32).to_be_bytes();
+        if stream.write_all(&len_bytes).is_err() || stream.write_all(&request_bytes).is_err() {
+            return ClientReply::Timeout;
+        }
+        let mut resp_len_buf = [0u8; 4];
+        if stream.read_exact(&mut resp_len_buf).is_err() {
+            return ClientReply::Timeout;
+        }
+        let resp_len = u32::from_be_bytes(resp_len_buf) as usize;
+        if resp_len == 0 || resp_len > self.max_frame_bytes {
+            return ClientReply::Timeout;
+        }
+        let mut resp = vec![0u8; resp_len];
+        if stream.read_exact(&mut resp).is_err() {
+            return ClientReply::Timeout;
+        }
+        match resp[0] {
+            0x01 => ClientReply::NotLeader { leader_hint: None },
+            0x02 => ClientReply::Retryable,
+            0x03 => ClientReply::Outcome(ApplyResponse {
+                duplicate: false,
+                outcome: Ok(BookResult { fills: Vec::new() }),
+            }),
+            0x04 => ClientReply::Outcome(ApplyResponse {
+                duplicate: false,
+                outcome: Err(ApplyError::Invalid(CommandError::InvalidOutcomeRecord)),
+            }),
+            _ => ClientReply::Timeout,
+        }
+    }
+}
+
+fn load_closed_bars_from_parquet(path: &Path) -> Result<Vec<ClosedBar>, Box<dyn Error>> {
+    let file = File::open(path)?;
+    let reader = ParquetRecordBatchReaderBuilder::try_new(file)?.build()?;
+    let mut bars = Vec::new();
+    for batch_res in reader {
+        let batch = batch_res?;
+        let schema = batch.schema();
+        let ts_arr = batch
+            .column(schema.index_of("timestamp")?)
+            .as_any()
+            .downcast_ref::<TimestampNanosecondArray>()
+            .ok_or("invalid timestamp column")?;
+        let open_arr = batch
+            .column(schema.index_of("open")?)
+            .as_any()
+            .downcast_ref::<Float64Array>()
+            .ok_or("invalid open column")?;
+        let high_arr = batch
+            .column(schema.index_of("high")?)
+            .as_any()
+            .downcast_ref::<Float64Array>()
+            .ok_or("invalid high column")?;
+        let low_arr = batch
+            .column(schema.index_of("low")?)
+            .as_any()
+            .downcast_ref::<Float64Array>()
+            .ok_or("invalid low column")?;
+        let close_arr = batch
+            .column(schema.index_of("close")?)
+            .as_any()
+            .downcast_ref::<Float64Array>()
+            .ok_or("invalid close column")?;
+        let volume_arr = batch
+            .column(schema.index_of("volume")?)
+            .as_any()
+            .downcast_ref::<UInt64Array>()
+            .ok_or("invalid volume column")?;
+
+        for i in 0..batch.num_rows() {
+            let ts = ts_arr.value(i);
+            let to_ticks = |v: f64| -> i64 { (v * 10_000.0).round() as i64 };
+            bars.push(ClosedBar {
+                open_ts_ns: ts,
+                close_ts_ns: ts.saturating_add(60_000_000_000),
+                open: to_ticks(open_arr.value(i)),
+                high: to_ticks(high_arr.value(i)),
+                low: to_ticks(low_arr.value(i)),
+                close: to_ticks(close_arr.value(i)),
+                volume: volume_arr.value(i).min(i64::MAX as u64) as i64,
+            });
+        }
+    }
+    Ok(bars)
 }
