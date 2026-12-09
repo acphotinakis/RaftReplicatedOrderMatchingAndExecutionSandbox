@@ -24,7 +24,7 @@ Verify a valid 3-node digest history:
 ```bash
 cargo run --bin check-digest-history -- \
   --input tests/fixtures/digest_history/valid_3node.jsonl \
-  --output /tmp/rromes_digest_valid.json
+  --output ./output/rromes_digest_valid.json
 ```
 
 Verify that an equal final `Status` hash cannot hide an earlier divergence (exits nonzero with `verdict: "FAIL"` at index 2):
@@ -32,8 +32,8 @@ Verify that an equal final `Status` hash cannot hide an earlier divergence (exit
 ```bash
 cargo run --bin check-digest-history -- \
   --input tests/fixtures/digest_history/equal_final_earlier_mismatch.jsonl \
-  --output /tmp/rromes_digest_fail.json || true
-cat /tmp/rromes_digest_fail.json
+  --output ./output/rromes_digest_fail.json || true
+cat ./output/rromes_digest_fail.json
 ```
 
 ---
@@ -43,7 +43,7 @@ cat /tmp/rromes_digest_fail.json
 Execute all four evidence groups (`core`, `simulation`, `file`, `process`) and generate a SHA-256-indexed campaign manifest:
 
 ```bash
-bash scripts/run_fault_campaign.sh --output /tmp/rromes_demo_correctness
+bash scripts/run_fault_campaign.sh --output ./output/rromes_demo_correctness
 ```
 
 Expected output: `Fault campaign PASSED` with `campaign_manifest.json` recording `F01–F16` `PASS` and `F17` `DEFERRED`.
@@ -55,8 +55,8 @@ Expected output: `Fault campaign PASSED` with `campaign_manifest.json` recording
 Execute all four baselines sharing the identical deterministic workload and account semantics:
 
 ```bash
-bash scripts/run_benchmarks.sh --output /tmp/rromes_demo_performance
-cat /tmp/rromes_demo_performance/benchmark_summary.json
+bash scripts/run_benchmarks.sh --output ./output/rromes_demo_performance
+cat ./output/rromes_demo_performance/benchmark_summary.json
 ```
 
 ---
