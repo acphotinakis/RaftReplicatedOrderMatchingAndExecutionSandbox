@@ -1,6 +1,6 @@
 # m07: Produce reproducible correctness and performance evidence
 
-- State: Proposed
+- State: Accepted (READY + PASS for all three tasks)
 - Predecessors: m06
 - Last reviewed: 2026-11-18
 
