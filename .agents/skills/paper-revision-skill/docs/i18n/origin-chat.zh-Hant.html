@@ -1,0 +1,884 @@
+html
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Paper Revision Skill — 中文（繁體）</title>
+<meta content="A cleaned, readable origin chat and practical guide for the Plan-Gated Paper Revision Skill." name="description"/>
+<style>
+    :root {
+      --bg: #f6f8fb;
+      --paper: #ffffff;
+      --ink: #182033;
+      --muted: #687187;
+      --line: #e5e9f2;
+      --blue: #dcecff;
+      --blue-edge: #7fb8ff;
+      --blue-strong: #246bca;
+      --green: #dff7e6;
+      --green-edge: #72d38d;
+      --green-strong: #1f8a45;
+      --purple: #eee7ff;
+      --purple-strong: #7352c7;
+      --amber: #fff3d6;
+      --amber-strong: #ae7100;
+      --red: #ffe3df;
+      --red-strong: #b34435;
+      --shadow: 0 18px 60px rgba(25, 33, 58, .10);
+      --radius: 22px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% -5%, rgba(127, 184, 255, .35), transparent 30rem),
+        radial-gradient(circle at 95% 0%, rgba(114, 211, 141, .28), transparent 28rem),
+        linear-gradient(180deg, #fdfefe 0%, var(--bg) 35%, #eef3fb 100%);
+      line-height: 1.58;
+    }
+
+    a { color: var(--blue-strong); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 22px 70px;
+    }
+
+    .langbar {
+      margin: 0 0 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .langbar a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 6px 10px;
+      border: 1px solid rgba(229,233,242,.95);
+      border-radius: 999px;
+      background: rgba(255,255,255,.72);
+      box-shadow: 0 8px 22px rgba(25,33,58,.05);
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .langbar a:hover,
+    .langbar a.active {
+      background: #1e293b;
+      color: #fff;
+      border-color: #1e293b;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(229, 233, 242, .9);
+      border-radius: 34px;
+      background: rgba(255, 255, 255, .82);
+      box-shadow: var(--shadow);
+      padding: 56px 54px;
+      backdrop-filter: blur(12px);
+    }
+    .hero:before {
+      content: "";
+      position: absolute;
+      inset: auto -130px -170px auto;
+      width: 420px;
+      height: 420px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(114,211,141,.35), rgba(127,184,255,.22) 45%, transparent 70%);
+      pointer-events: none;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--purple-strong);
+      background: var(--purple);
+      border: 1px solid rgba(115,82,199,.16);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-weight: 750;
+    }
+    h1 {
+      margin: 22px 0 14px;
+      font-size: clamp(38px, 6vw, 72px);
+      line-height: .98;
+      letter-spacing: -0.06em;
+      max-width: 870px;
+    }
+    .subtitle {
+      max-width: 770px;
+      color: var(--muted);
+      font-size: 20px;
+      margin: 0;
+    }
+    .hero-actions {
+      margin-top: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 12px 16px;
+      font-weight: 740;
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--ink);
+      box-shadow: 0 8px 24px rgba(25,33,58,.06);
+    }
+    .btn.primary {
+      background: #1e293b;
+      color: white;
+      border-color: #1e293b;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      margin: 22px 0;
+      border: 1px solid rgba(229,233,242,.92);
+      border-radius: 999px;
+      background: rgba(255,255,255,.78);
+      box-shadow: 0 12px 32px rgba(25,33,58,.06);
+      backdrop-filter: blur(12px);
+      padding: 8px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .nav a {
+      white-space: nowrap;
+      color: #334155;
+      padding: 9px 12px;
+      border-radius: 999px;
+      font-weight: 650;
+      font-size: 14px;
+    }
+    .nav a:hover {
+      background: #f1f5f9;
+      text-decoration: none;
+    }
+
+    section {
+      margin-top: 30px;
+      background: rgba(255,255,255,.88);
+      border: 1px solid rgba(229,233,242,.95);
+      border-radius: var(--radius);
+      box-shadow: 0 18px 50px rgba(25,33,58,.07);
+      padding: 34px;
+    }
+    section.flat { box-shadow: none; }
+    h2 {
+      margin: 0 0 14px;
+      font-size: clamp(26px, 3.5vw, 42px);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+    h3 {
+      margin: 28px 0 12px;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+    .lead { color: var(--muted); font-size: 18px; max-width: 860px; }
+    .small { color: var(--muted); font-size: 14px; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 26px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      background: linear-gradient(180deg, #ffffff, #fbfcff);
+      min-height: 150px;
+    }
+    .card .num {
+      display: inline-grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      color: white;
+      background: #1e293b;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 18px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .diagram {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #fbfdff;
+      padding: 16px;
+      margin-top: 20px;
+    }
+    svg text { font-family: var(--sans); }
+
+    .chat-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 22px;
+    }
+    .msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      max-width: 100%;
+    }
+    .msg-row.right { justify-content: flex-end; }
+    .avatar {
+      flex: 0 0 42px;
+      width: 42px;
+      height: 42px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 850;
+      box-shadow: 0 10px 26px rgba(25,33,58,.12);
+    }
+    .avatar.blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+    .avatar.green { background: linear-gradient(135deg, #28c76f, #188a4a); }
+    .bubble {
+      max-width: 760px;
+      border-radius: 22px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 25px rgba(25,33,58,.06);
+      position: relative;
+    }
+    .bubble.blue {
+      background: var(--blue);
+      border-color: rgba(127,184,255,.55);
+    }
+    .bubble.green {
+      background: var(--green);
+      border-color: rgba(114,211,141,.58);
+    }
+    .bubble .name {
+      font-size: 13px;
+      font-weight: 820;
+      margin-bottom: 6px;
+      opacity: .82;
+    }
+    .bubble p { margin: 0 0 9px; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble ul { margin: 8px 0 0 20px; padding: 0; }
+    .bubble code, .inline-code {
+      font-family: var(--mono);
+      font-size: .94em;
+      background: rgba(255,255,255,.62);
+      border: 1px solid rgba(0,0,0,.05);
+      border-radius: 7px;
+      padding: 1px 5px;
+    }
+    .aside-note {
+      margin: 12px auto;
+      max-width: 760px;
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      color: #475569;
+      border-radius: 18px;
+      padding: 13px 16px;
+      font-size: 15px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .callout {
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      padding: 18px;
+      background: #fbfdff;
+    }
+    .callout h3 { margin-top: 0; }
+    .callout.warning { background: var(--amber); border-color: rgba(174,113,0,.18); }
+    .callout.success { background: var(--green); border-color: rgba(31,138,69,.18); }
+    .callout.danger { background: var(--red); border-color: rgba(179,68,53,.18); }
+    .callout.purple { background: var(--purple); border-color: rgba(115,82,199,.18); }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: white;
+      margin-top: 18px;
+    }
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+    th {
+      background: #f8fafc;
+      font-size: 13px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: #475569;
+    }
+    tr:last-child td { border-bottom: none; }
+    td:first-child { font-weight: 720; }
+
+    pre {
+      margin: 16px 0 0;
+      padding: 18px;
+      border-radius: 18px;
+      background: #0f172a;
+      color: #e2e8f0;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.55;
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .bars { display: grid; gap: 13px; margin-top: 18px; }
+    .bar-line { display: grid; grid-template-columns: 150px 1fr 50px; gap: 12px; align-items: center; }
+    .bar-label { color: #334155; font-weight: 700; }
+    .bar-track { height: 14px; border-radius: 999px; background: #edf2f7; overflow: hidden; border: 1px solid #e2e8f0; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #60a5fa, #22c55e); }
+    .bar-value { text-align: right; color: var(--muted); font-family: var(--mono); font-size: 13px; }
+
+    .timeline { margin-top: 22px; position: relative; }
+    .timeline:before {
+      content: "";
+      position: absolute;
+      left: 18px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: #dbe3ef;
+    }
+    .tl-item {
+      position: relative;
+      padding-left: 52px;
+      margin: 18px 0;
+    }
+    .tl-dot {
+      position: absolute;
+      left: 0;
+      top: 2px;
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: #1e293b;
+      color: white;
+      font-weight: 850;
+      box-shadow: 0 8px 22px rgba(25,33,58,.14);
+    }
+    .tl-item h3 { margin: 0 0 4px; }
+    .tl-item p { margin: 0; color: var(--muted); }
+
+    .footer {
+      margin: 28px 0 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 880px) {
+      .hero { padding: 38px 26px; }
+      .cards, .two-col { grid-template-columns: 1fr; }
+      section { padding: 24px; }
+      .bubble { max-width: calc(100vw - 110px); }
+      .bar-line { grid-template-columns: 1fr; gap: 6px; }
+      .bar-value { text-align: left; }
+    }
+
+    @media print {
+      body { background: white; }
+      .site-header, .langbar, .nav, .hero-actions { display: none; }
+      section, .hero { box-shadow: none; break-inside: avoid; }
+      .bubble { box-shadow: none; }
+    }
+  </style>
+<link href="../site.css" rel="stylesheet"/>
+<link href="style.css" rel="stylesheet"/>
+<script defer="" src="../site.js"></script>
+</head>
+<body>
+<main class="page">
+<header aria-label="Site navigation" class="site-header">
+<a class="site-brand" href="../index.html">Paper Revision Skill</a>
+<nav aria-label="Primary navigation" class="site-nav">
+<a href="../origin-chat.html">完整指南</a>
+<a href="../origin-chat-downloaded-package.html">獨立式</a>
+<a href="https://github.com/lachlanchen/paper-revision-skill">GitHub</a>
+</nav>
+<div class="language-menu">
+<label class="sr-only" for="language-select">選擇語言</label>
+<select aria-label="Choose language" data-language-select="" id="language-select">
+<option value="../origin-chat.html">English</option>
+<option value="origin-chat.ar.html">العربية</option>
+<option value="origin-chat.es.html">Español</option>
+<option value="origin-chat.fr.html">Français</option>
+<option value="origin-chat.ja.html">日本語</option>
+<option value="origin-chat.ko.html">한국어</option>
+<option value="origin-chat.vi.html">Tiếng Việt</option>
+<option value="origin-chat.zh-Hans.html">中文 (简体)</option>
+<option selected="" value="origin-chat.zh-Hant.html">中文（繁體）</option>
+<option value="origin-chat.de.html">Deutsch</option>
+<option value="origin-chat.ru.html">Русский</option>
+</select>
+</div>
+</header>
+<header class="hero">
+<span class="eyebrow">起源聊天 · 代理技巧 · 改版工程</span>
+<h1>Plan-Gated Paper Revision Skill</h1>
+<p class="subtitle">一個乾淨且輕微戲劇化的起源聊天，解釋瞭如何使 AI 輔助的手稿修訂受控、可追溯且不那麼混亂。</p>
+<div class="hero-actions">
+<a class="btn primary" href="#chat">閱讀聊天內容</a>
+<a class="btn" href="#workflow">查看工作流程</a>
+<a class="btn" href="#github">用於GitHub</a>
+</div>
+</header>
+<nav aria-label="Table of contents" class="nav">
+<a href="#idea">核心理念</a>
+<a href="#chat">起源聊天</a>
+<a href="#workflow">工作流程</a>
+<a href="#roles">代理商</a>
+<a href="#tables">表格</a>
+<a href="#prompt">提示</a>
+<a href="#github">GitHub</a>
+</nav>
+<section id="idea">
+<h2>用一句話表達這個想法</h2>
+<p class="lead"><strong>不要讓 AI 特務同時思考、編輯、驗證和解釋。</strong> 首先將推理強制寫入 Markdown 計劃，然後讓編輯代理僅執行該批准的計劃。</p>
+<div class="cards">
+<article class="card">
+<div class="num">1</div>
+<h3>先想一想</h3>
+<p>使用推理模型來診斷審查者的擔憂並編寫計劃。</p>
+</article>
+<article class="card">
+<div class="num">2</div>
+<h3>門編輯</h3>
+<p>沒有計劃，沒有手稿更改。該計劃是編輯邊界。</p>
+</article>
+<article class="card">
+<div class="num">3</div>
+<h3>驗證真相</h3>
+<p>編譯，檢查 PDF，然後使用經過驗證的位置更新回應信。</p>
+</article>
+<article class="card">
+<div class="num">4</div>
+<h3>提交歷史</h3>
+<p>每個接受的工作包都會成為一個乾淨的 Git 步驟，可以進行審查或回滾。</p>
+</article>
+</div>
+<div aria-label="Plan gated workflow diagram" class="diagram">
+<svg aria-label="Reviewer comment goes to strategist, plan, human approval, executor, build, auditor, response letter and git." height="260" role="img" viewBox="0 0 1040 260" width="1040">
+<defs>
+<marker id="arrow" markerHeight="10" markerUnits="strokeWidth" markerWidth="10" orient="auto" refX="7" refY="3">
+<path d="M0,0 L0,6 L8,3 z" fill="#718096"></path>
+</marker>
+<filter height="140%" id="softShadow" width="140%" x="-20%" y="-20%">
+<feDropShadow dx="0" dy="7" flood-color="#19213a" flood-opacity="0.12" stdDeviation="8"></feDropShadow>
+</filter>
+</defs>
+<a aria-label="LazyingArt" href="https://lazying.art" rel="noopener" target="_blank">
+<image height="56" href="../assets/lazyingart-logo.png" preserveAspectRatio="xMinYMid meet" width="190" x="18" y="12"/>
+</a>
+<rect fill="#fff3d6" filter="url(#softShadow)" height="76" rx="18" stroke="#f3d084" width="120" x="18" y="88"></rect>
+<text fill="#7a5200" font-size="14" font-weight="800" text-anchor="middle" x="78" y="118">審稿人</text>
+<text fill="#7a5200" font-size="12" text-anchor="middle" x="78" y="140">評論</text>
+<path d="M142 126 C168 126 174 126 198 126" fill="none" marker-end="url(#arrow)" stroke="#718096" stroke-width="2"></path>
+<rect fill="#eee7ff" filter="url(#softShadow)" height="112" rx="20" stroke="#c7b8ff" width="142" x="202" y="70"></rect>
+<text fill="#5d3eb2" font-size="14" font-weight="800" text-anchor="middle" x="273" y="108">戰略家</text>
+<text fill="#5d3eb2" font-size="12" text-anchor="middle" x="273" y="132">診斷+計劃</text>
+<text fill="#5d3eb2" font-size="12" text-anchor="middle" x="273" y="154">不編輯</text>
+<path d="M348 126 C374 126 380 126 404 126" fill="none" marker-end="url(#arrow)" stroke="#718096" stroke-width="2"></path>
+<rect fill="#dff7e6" filter="url(#softShadow)" height="96" rx="20" stroke="#72d38d" width="132" x="408" y="78"></rect>
+<text fill="#1f8a45" font-size="14" font-weight="800" text-anchor="middle" x="474" y="112">計劃文件</text>
+<text fill="#1f8a45" font-size="12" text-anchor="middle" x="474" y="136">references/*.md</text>
+<path d="M544 126 C570 126 576 126 600 126" fill="none" marker-end="url(#arrow)" stroke="#718096" stroke-width="2"></path>
+<rect fill="#ffffff" filter="url(#softShadow)" height="96" rx="20" stroke="#cbd5e1" width="132" x="604" y="78"></rect>
+<text fill="#334155" font-size="14" font-weight="800" text-anchor="middle" x="670" y="112">人門</text>
+<text fill="#64748b" font-size="12" text-anchor="middle" x="670" y="136">批准或拆分</text>
+<path d="M740 126 C766 126 772 126 796 126" fill="none" marker-end="url(#arrow)" stroke="#718096" stroke-width="2"></path>
+<rect fill="#dcecff" filter="url(#softShadow)" height="112" rx="20" stroke="#7fb8ff" width="142" x="800" y="70"></rect>
+<text fill="#246bca" font-size="14" font-weight="800" text-anchor="middle" x="871" y="108">執行者</text>
+<text fill="#246bca" font-size="12" text-anchor="middle" x="871" y="132">編輯+構建</text>
+<text fill="#246bca" font-size="12" text-anchor="middle" x="871" y="154">僅在範圍內</text>
+<path d="M872 186 C872 222 196 222 196 200" fill="none" stroke="#718096" stroke-dasharray="6 6" stroke-width="2"></path>
+<path d="M196 186 L188 200 L204 200 Z" fill="#718096"></path>
+<text fill="#64748b" font-size="13" text-anchor="middle" x="531" y="242">如果任務太廣泛：將其拆分為較小的計劃，然後再次循環。</text>
+<rect fill="#0f172a" height="42" opacity=".96" rx="16" width="160" x="466" y="12"></rect>
+<text fill="#fff" font-size="13" font-weight="800" text-anchor="middle" x="546" y="38">無計劃→無編輯</text>
+</svg>
+</div>
+</section>
+<section id="chat">
+<h2>清理原始聊天記錄</h2>
+<p class="lead">這是原始聊天的可讀、翻譯和簡單闡述的版本 <strong>Chen Miao</strong> 和 <strong>Feifei Robbie</strong>。無關的歷史玩笑已被刪除。這個有趣的類比之所以被保留，是因為它抓住了架構：戰略家、執行者和人類指揮官。</p>
+<div class="chat-wrap">
+<div class="msg-row right">
+<div class="bubble green">
+<div class="name">Chen Miao</div>
+<p>我曾經有一個使用 AI 修改論文的工作流程。關鍵是要保持流程的線性，否則整個修改就會變得混亂。</p>
+<p>首先，將提交的版本保留為 <code>original_main.tex</code>。工作文件仍然被稱為 <code>main.tex</code>。然後讓agent生成 <code>redlined_main.tex</code>。即使沒有提交紅線，它對於檢查發生了什麼變化也非常有用。</p>
+</div>
+<div class="avatar green">C</div>
+</div>
+<div class="msg-row">
+<div class="avatar blue">R</div>
+<div class="bubble blue">
+<div class="name">Feifei Robbie</div>
+<p>那麼基準被凍結，當前稿件保持相同的檔名，並且紅線是自動產生的？</p>
+</div>
+</div>
+<div class="msg-row right">
+<div class="bubble green">
+<div class="name">Chen Miao</div>
+<p>正是如此。然後請AI先起草回覆信。逐一審查者的評論。先了解回應邏輯，然後讓AI制定稿件修改計劃，儲存為Markdown，檢查後才執行。</p>
+<p>以這種方式循環瀏覽所有評論。也要寫一個建置腳本，自動編譯最新的稿件、最新的回覆信和紅線版本。</p>
+</div>
+<div class="avatar green">C</div>
+</div>
+<div class="aside-note"><strong>設計注意事項：</strong> 回信不是事後的想法。這是修訂版的邏輯圖。如果無法對答覆進行辯護，則手稿編輯可能尚未準備好。</div>
+<div class="msg-row right">
+<div class="bubble green">
+<div class="name">Chen Miao</div>
+<p>在每次有意義的編輯之前，建立一個 Markdown 計劃。把它放在下面 <code>references/</code>。後來，當你想知道為什麼要改變某些東西時，原因就在那裡。代理還可以讀取這些文件並了解歷史記錄。</p>
+<p>沒有計劃，你只有結果，而沒有思考過程。</p>
+</div>
+<div class="avatar green">C</div>
+</div>
+<div class="msg-row">
+<div class="avatar blue">R</div>
+<div class="bubble blue">
+<div class="name">Feifei Robbie</div>
+<p>您的意思是每個審閱者問題一個 Markdown 文件，還是一個不斷附加整個過程的文件？</p>
+</div>
+</div>
+<div class="msg-row right">
+<div class="bubble green">
+<div class="name">Chen Miao</div>
+<p>通常有很多文件。每個文件對應於目前的修訂包。例如： <code>reviewer1_comment1_revision1.md</code>, <code>figure4_caption_shorten_plan.md</code>, 或 <code>main_text_shorten_plan.md</code>.</p>
+<p>大小是動態的。一個計劃可以涵蓋一個小段落、一個圖形標題、一個審稿人評論或一個全局縮短通行證。但計劃和執行應該是一一對應的。</p>
+</div>
+<div class="avatar green">C</div>
+</div>
+<div class="msg-row">
+<div class="avatar blue">R</div>
+<div class="bubble blue">
+<div class="name">Feifei Robbie</div>
+<p>所以你所說的「回合」並不是每一個微小的 Codex 訊息。是我們真正讓Codex執行工作包的那一刻嗎？</p>
+</div>
+</div>
+<div class="msg-row right">
+<div class="bubble green">
+<div class="name">Chen Miao</div>
+<p>是的。這正是您交給 Codex 並說：應用這個的包。</p>
+<p>如果代理覺得該計劃很容易，就讓它執行。如果看起來太困難，請將計劃分成更小的計劃。您通常可以從計劃品質判斷代理商是否陷入困境。</p>
+</div>
+<div class="avatar green">C</div>
+</div>
+<div class="aside-note"><strong>實用規則：</strong> 如果計劃聽起來很模糊，那麼編輯也可能會變得模糊。在執行前分割，而不是在稿件損壞後分割。</div>
+<div class="msg-row">
+<div class="avatar blue">R</div>
+<div class="bubble blue">
+<div class="name">Feifei Robbie</div>
+<p>該計劃是來自您、來自 ChatGPT 還是來自 Codex 本身？</p>
+</div>
+</div>
+<div class="msg-row right">
+<div class="bubble green">
+<div class="name">Chen Miao</div>
+<p>他們誰都可以製作，但最終的方案必須是我認可的。 Codex 擅長編輯檔案、修復 LaTeX 和編譯。但它在決定為何以及如何修改科學和措辭方面較弱。</p>
+<p>所以我經常向ChatGPT詢問修改策略，將其儲存為Markdown，然後讓Codex應用它。</p>
+<p><strong>知識：ChatGPT。技術執行：Codex。</strong></p>
+</div>
+<div class="avatar green">C</div>
+</div>
+<div class="msg-row">
+<div class="avatar blue">R</div>
+<div class="bubble blue">
+<div class="name">Feifei Robbie</div>
+<p>如果計劃執行了但結果不理想，需要小幅調整怎麼辦？您是否為每一個微小的調整建立一個新的 Markdown 檔案？</p>
+</div>
+</div>
+<div class="msg-row right">
+<div class="bubble green">
+<div class="name">Chen Miao</div>
+<p>沒有必要。重要的是不要記錄每一個微小的聊天訊息。重要的是，最終執行的計劃是一個好的計劃。</p>
+<p>如果計劃不好，就修改它、覆蓋它，或請另一個模型來改進它。但代理人應該受到最終計劃的約束。核心是控制編輯範圍。</p>
+</div>
+<div class="avatar green">C</div>
+</div>
+<div class="msg-row right">
+<div class="bubble green">
+<div class="name">Chen Miao</div>
+<p>我發現，當代理人在某項任務上能力不強時，它就會開始隨機編輯。編輯得越多，就越混亂。但一旦我在編輯前使用了計劃，整個過程就變得可控了。</p>
+<p>它減輕了負擔。代理無需同時考慮要更改什麼以及如何編輯文件。</p>
+</div>
+<div class="avatar green">C</div>
+</div>
+<div class="msg-row">
+<div class="avatar blue">R</div>
+<div class="bubble blue">
+<div class="name">Feifei Robbie</div>
+<p>那你就像Zhuge Liang設定策略一樣，而Codex是Zhao Yun去戰場嗎？</p>
+</div>
+</div>
+<div class="msg-row right">
+<div class="bubble green">
+<div class="name">Chen Miao</div>
+<p>正是如此。分而治之。讓戰略家專注於策略，讓執行者專注於執行。</p>
+</div>
+<div class="avatar green">C</div>
+</div>
+<div class="aside-note"><strong>最終翻譯：</strong> 人類仍然是指揮官。代理人可以策劃、編輯、審核、編譯，但不應該默默地決定科學方向。</div>
+</div>
+</section>
+<section id="workflow">
+<h2>作為作業系統的工作流程</h2>
+<p class="lead">這個方法之所以有效，是因為它將混亂的修訂轉換為一系列小型的、可驗證的事務。</p>
+<div class="timeline">
+<div class="tl-item">
+<div class="tl-dot">0</div>
+<h3>凍結基線</h3>
+<p>保留 <code>original_main.tex</code> 不變。繼續努力 <code>main.tex</code>。自動產生紅線。</p>
+</div>
+<div class="tl-item">
+<div class="tl-dot">1</div>
+<h3>起草響應邏輯</h3>
+<p>在接觸稿件前先了解審稿者真正關心的問題。</p>
+</div>
+<div class="tl-item">
+<div class="tl-dot">2</div>
+<h3>在references/下建立計劃</h3>
+<p>該計劃定義了允許的文件、允許的位置、禁止的更改、理由和驗證。</p>
+</div>
+<div class="tl-item">
+<div class="tl-dot">3</div>
+<h3>人類批准或分裂</h3>
+<p>如果計劃太寬泛，請將其拆分。如果清楚了，就執行它。</p>
+</div>
+<div class="tl-item">
+<div class="tl-dot">4</div>
+<h3>執行者僅應用該計劃</h3>
+<p>Codex 編輯允許的檔案並記錄執行註解。</p>
+</div>
+<div class="tl-item">
+<div class="tl-dot">5</div>
+<h3>建置並檢查 PDF</h3>
+<p>編寫手稿和回覆信。在聲明頁或行位置之前檢查實際的 PDF。</p>
+</div>
+<div class="tl-item">
+<div class="tl-dot">6</div>
+<h3>同步回覆信</h3>
+<p>回信必須反映真實的稿件更改，而非計畫或想像的更改。</p>
+</div>
+<div class="tl-item">
+<div class="tl-dot">7</div>
+<h3>提交並推動</h3>
+<p>每個接受的工作包都會成為一個乾淨的 Git 檢查點。</p>
+</div>
+</div>
+<pre><code>reviewer comment
+→ response logic
+→ references/reviewer1_comment1_revision1.md
+→ human approval
+→ edit main.tex only within the plan
+→ compile main.pdf + response_letter.pdf
+→ verify PDF locations
+→ update response letter
+→ generate redline
+→ git commit + push</code></pre>
+</section>
+<section id="roles">
+<h2>代理角色</h2>
+<p class="lead">單一代理可以執行所有角色，但當角色分開時，工作流程會更加清晰。</p>
+<div class="two-col">
+<div class="callout purple">
+<h3>策略代理</h3>
+<p>診斷審查者的擔憂，編寫計劃，控制語氣，並決定是否拆分任務。不應直接編輯稿件。</p>
+</div>
+<div class="callout success">
+<h3>執行代理人</h3>
+<p>讀取核准的計劃，編輯文件，編譯LaTeX，產生紅線，並記錄所做的事情。它不應該隨意重新解釋科學。</p>
+</div>
+<div class="callout warning">
+<h3>審計代理</h3>
+<p>檢查 PDF，驗證頁面/行引用，檢查回覆信的真實性，並確保編輯沒有超出計畫。</p>
+</div>
+<div class="callout">
+<h3>人類指揮官</h3>
+<p>批准計劃，決定任務粒度，判斷科學方向，接受或拒絕最終修改。</p>
+</div>
+</div>
+<h3>認知負荷分配</h3>
+<p class="small">粗略的概念圖：工作流程將硬推理從文件編輯時刻移出。</p>
+<div class="bars">
+<div class="bar-line"><div class="bar-label">直接編輯AI</div><div class="bar-track"><div class="bar-fill" style="width: 92%"></div></div><div class="bar-value">高風險</div></div>
+<div class="bar-line"><div class="bar-label">計劃寫作</div><div class="bar-track"><div class="bar-fill" style="width: 70%"></div></div><div class="bar-value">專注的</div></div>
+<div class="bar-line"><div class="bar-label">計劃執行</div><div class="bar-track"><div class="bar-fill" style="width: 42%"></div></div><div class="bar-value">有界的</div></div>
+<div class="bar-line"><div class="bar-label">PDF審核</div><div class="bar-track"><div class="bar-fill" style="width: 55%"></div></div><div class="bar-value">可驗證的</div></div>
+</div>
+</section>
+<section id="tables">
+<h2>用於快速理解的表格</h2>
+<h3>問題→技能機制</h3>
+<table>
+<thead>
+<tr><th>常見故障</th><th>計劃門控解決方案</th><th>實用規則</th></tr>
+</thead>
+<tbody>
+<tr><td>代理變動太大</td><td>該計劃定義了確切的允許文件和位置。</td><td>若計劃中沒有，請勿編輯。</td></tr>
+<tr><td>回覆信誇大其詞</td><td>僅在 PDF 檢查後新增位置聲明。</td><td>在手稿實際修改之前，切勿寫「我們修改了」。</td></tr>
+<tr><td>修訂歷史變得不清晰</td><td>每個工作包都有一個計劃和 Git 提交。</td><td>一項計劃，一項執行，一項提交。</td></tr>
+<tr><td>大型任務使代理超載</td><td>總體計劃在執行前被分割。</td><td>模糊的計劃→分裂的計劃。</td></tr>
+<tr><td>新會話失去上下文</td><td>的 <code>references/</code> 目錄充當外部記憶體。</td><td>在編輯之前讓代理人閱讀相關計劃。</td></tr>
+</tbody>
+</table>
+<h3>計劃文件清單</h3>
+<table>
+<thead>
+<tr><th>計劃部分</th><th>應該回答什麼</th></tr>
+</thead>
+<tbody>
+<tr><td>來源評論</td><td>哪個審稿人/編輯評論或內部目標觸發了此問題？</td></tr>
+<tr><td>診斷</td><td>評論背後真正關心的是什麼？</td></tr>
+<tr><td>適用範圍</td><td>哪些文件和位置可以更改？</td></tr>
+<tr><td>禁止的更改</td><td>代理人應該明確避免什麼？</td></tr>
+<tr><td>提議的編輯</td><td>具體應該做哪些改變？</td></tr>
+<tr><td>驗收標準</td><td>我們如何知道編輯已完成？</td></tr>
+<tr><td>驗證</td><td>如何檢查手稿、回信、參考文獻和紅線？</td></tr>
+</tbody>
+</table>
+</section>
+<section>
+<h2>兩種修訂模式對比</h2>
+<div aria-label="Comparison between direct edit and plan-gated edit" class="diagram">
+<svg aria-label="Comparison between direct AI editing and plan-gated editing." height="390" role="img" viewBox="0 0 1040 390" width="1040">
+<defs>
+<marker id="arrow2" markerHeight="10" markerUnits="strokeWidth" markerWidth="10" orient="auto" refX="7" refY="3"><path d="M0,0 L0,6 L8,3 z" fill="#718096"></path></marker>
+</defs>
+<text fill="#b34435" font-size="22" font-weight="850" x="40" y="42">直接編輯模式</text>
+<text fill="#1f8a45" font-size="22" font-weight="850" x="560" y="42">計劃門控模式</text>
+<g transform="translate(40,78)">
+<rect fill="#ffe3df" height="250" rx="24" stroke="#f3b2aa" width="420" x="0" y="0"></rect>
+<text fill="#84281f" font-size="16" font-weight="800" x="28" y="42">審查者評論</text>
+<path d="M160 38 C205 38 215 64 240 94" fill="none" marker-end="url(#arrow2)" stroke="#b34435" stroke-width="2"></path>
+<text fill="#84281f" font-size="16" font-weight="800" x="252" y="102">AI 立即編輯</text>
+<path d="M270 114 C190 136 330 160 190 190" fill="none" marker-end="url(#arrow2)" stroke="#b34435" stroke-dasharray="6 5" stroke-width="2.2"></path>
+<text fill="#84281f" font-size="14" x="30" y="204">範圍漂移、混合推理、不確定的聲明、痛苦的清理工作。</text>
+<text fill="#84281f" font-size="14" font-weight="800" x="30" y="230">人類成為消防員。</text>
+</g>
+<g transform="translate(560,78)">
+<rect fill="#dff7e6" height="250" rx="24" stroke="#72d38d" width="420" x="0" y="0"></rect>
+<text fill="#126b32" font-size="16" font-weight="800" x="24" y="42">審查者評論</text>
+<path d="M158 38 L210 38" fill="none" marker-end="url(#arrow2)" stroke="#1f8a45" stroke-width="2"></path>
+<text fill="#126b32" font-size="16" font-weight="800" x="224" y="42">計劃</text>
+<path d="M270 38 L324 38" fill="none" marker-end="url(#arrow2)" stroke="#1f8a45" stroke-width="2"></path>
+<text fill="#126b32" font-size="16" font-weight="800" x="24" y="96">人門</text>
+<path d="M116 91 L180 91" fill="none" marker-end="url(#arrow2)" stroke="#1f8a45" stroke-width="2"></path>
+<text fill="#126b32" font-size="16" font-weight="800" x="194" y="96">執行</text>
+<path d="M272 91 L330 91" fill="none" marker-end="url(#arrow2)" stroke="#1f8a45" stroke-width="2"></path>
+<text fill="#126b32" font-size="16" font-weight="800" x="24" y="150">建置 + 審核 PDF</text>
+<path d="M172 145 L240 145" fill="none" marker-end="url(#arrow2)" stroke="#1f8a45" stroke-width="2"></path>
+<text fill="#126b32" font-size="16" font-weight="800" x="254" y="150">提交</text>
+<text fill="#126b32" font-size="14" x="24" y="204">範圍有限、理由明確、位置經過驗證、歷史可逆。</text>
+<text fill="#126b32" font-size="14" font-weight="800" x="24" y="230">人類遺骸指揮官。</text>
+</g>
+</svg>
+</div>
+</section>
+<section id="prompt">
+<h2>標準Codex指令</h2>
+<p class="lead">該提示將聊天理念轉變為可執行的代理指令。</p>
+<pre><code>You are working on an academic manuscript revision.
+
+First read the relevant plan in references/.
+Do not edit anything outside the plan.
+If the plan is too broad or vague, stop and propose a smaller plan.
+Apply only the approved edits.
+After editing, update the plan's Execution Notes.
+Run the build command.
+Inspect the generated PDF if available.
+Update the response letter only with verified changes.
+Generate redlined_main.tex when original_main.tex is available.
+Show git diff summary.
+Commit and push this work package.</code></pre>
+<div class="two-col" style="margin-top:20px;">
+<div class="callout danger">
+<h3>不說</h3>
+<p>“根據審稿人的意見修改論文。”</p>
+<p class="small">這太寬泛並且會導致不受控制的編輯。</p>
+</div>
+<div class="callout success">
+<h3>說代替</h3>
+<p>「讀 <code>references/reviewer2_comment6_reanalysis_plan.md</code>。僅套用經批准的編輯。如果有任何超出範圍的事情就停下來。 」</p>
+<p class="small">這為代理提供了邊界和驗證路徑。</p>
+</div>
+</div>
+</section>
+<section id="github">
+<h2>如何在 GitHub 儲存庫中使用此頁面</h2>
+<p class="lead">這個 HTML 頁面可以有兩個作用：技能的起源故事和新使用者的視覺教學。</p>
+<pre><code>paper-revision-agent-skill/
+  README.md
+  SKILL.md
+  docs/
+    origin-chat.html
+  templates/
+    revision_plan.md
+    response_trace_audit.md
+    revision_task_index.md
+  prompts/
+    plan_prompt.md
+    apply_prompt.md
+    audit_prompt.md</code></pre>
+<h3>建議的 README 鏈接</h3>
+<pre><code>## Origin and tutorial
+
+The workflow was derived from a real paper-revision discussion.
+For a readable visual explanation, see:
+
+- [Origin chat and guide](docs/origin-chat.html)</code></pre>
+<div class="callout purple">
+<h3>發布說明</h3>
+<p>本頁是有意編寫的，經過清理和翻譯的原始敘述，而不是原始的私人記錄。它保留了技術方法、有用的幽默和設計經驗，同時刪除了不相關的討論。</p>
+</div>
+</section>
+<p class="footer">Plan-Gated Paper Revision Skill · 清理原始聊天和視覺指南 · 獨立的 HTML</p>
+</main>
+</body>
+</html>

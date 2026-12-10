@@ -1,0 +1,884 @@
+html
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Paper Revision Skill — Deutsch</title>
+<meta content="A cleaned, readable origin chat and practical guide for the Plan-Gated Paper Revision Skill." name="description"/>
+<style>
+    :root {
+      --bg: #f6f8fb;
+      --paper: #ffffff;
+      --ink: #182033;
+      --muted: #687187;
+      --line: #e5e9f2;
+      --blue: #dcecff;
+      --blue-edge: #7fb8ff;
+      --blue-strong: #246bca;
+      --green: #dff7e6;
+      --green-edge: #72d38d;
+      --green-strong: #1f8a45;
+      --purple: #eee7ff;
+      --purple-strong: #7352c7;
+      --amber: #fff3d6;
+      --amber-strong: #ae7100;
+      --red: #ffe3df;
+      --red-strong: #b34435;
+      --shadow: 0 18px 60px rgba(25, 33, 58, .10);
+      --radius: 22px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% -5%, rgba(127, 184, 255, .35), transparent 30rem),
+        radial-gradient(circle at 95% 0%, rgba(114, 211, 141, .28), transparent 28rem),
+        linear-gradient(180deg, #fdfefe 0%, var(--bg) 35%, #eef3fb 100%);
+      line-height: 1.58;
+    }
+
+    a { color: var(--blue-strong); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 22px 70px;
+    }
+
+    .langbar {
+      margin: 0 0 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .langbar a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 6px 10px;
+      border: 1px solid rgba(229,233,242,.95);
+      border-radius: 999px;
+      background: rgba(255,255,255,.72);
+      box-shadow: 0 8px 22px rgba(25,33,58,.05);
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .langbar a:hover,
+    .langbar a.active {
+      background: #1e293b;
+      color: #fff;
+      border-color: #1e293b;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(229, 233, 242, .9);
+      border-radius: 34px;
+      background: rgba(255, 255, 255, .82);
+      box-shadow: var(--shadow);
+      padding: 56px 54px;
+      backdrop-filter: blur(12px);
+    }
+    .hero:before {
+      content: "";
+      position: absolute;
+      inset: auto -130px -170px auto;
+      width: 420px;
+      height: 420px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(114,211,141,.35), rgba(127,184,255,.22) 45%, transparent 70%);
+      pointer-events: none;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--purple-strong);
+      background: var(--purple);
+      border: 1px solid rgba(115,82,199,.16);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-weight: 750;
+    }
+    h1 {
+      margin: 22px 0 14px;
+      font-size: clamp(38px, 6vw, 72px);
+      line-height: .98;
+      letter-spacing: -0.06em;
+      max-width: 870px;
+    }
+    .subtitle {
+      max-width: 770px;
+      color: var(--muted);
+      font-size: 20px;
+      margin: 0;
+    }
+    .hero-actions {
+      margin-top: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 12px 16px;
+      font-weight: 740;
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--ink);
+      box-shadow: 0 8px 24px rgba(25,33,58,.06);
+    }
+    .btn.primary {
+      background: #1e293b;
+      color: white;
+      border-color: #1e293b;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      margin: 22px 0;
+      border: 1px solid rgba(229,233,242,.92);
+      border-radius: 999px;
+      background: rgba(255,255,255,.78);
+      box-shadow: 0 12px 32px rgba(25,33,58,.06);
+      backdrop-filter: blur(12px);
+      padding: 8px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .nav a {
+      white-space: nowrap;
+      color: #334155;
+      padding: 9px 12px;
+      border-radius: 999px;
+      font-weight: 650;
+      font-size: 14px;
+    }
+    .nav a:hover {
+      background: #f1f5f9;
+      text-decoration: none;
+    }
+
+    section {
+      margin-top: 30px;
+      background: rgba(255,255,255,.88);
+      border: 1px solid rgba(229,233,242,.95);
+      border-radius: var(--radius);
+      box-shadow: 0 18px 50px rgba(25,33,58,.07);
+      padding: 34px;
+    }
+    section.flat { box-shadow: none; }
+    h2 {
+      margin: 0 0 14px;
+      font-size: clamp(26px, 3.5vw, 42px);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+    h3 {
+      margin: 28px 0 12px;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+    .lead { color: var(--muted); font-size: 18px; max-width: 860px; }
+    .small { color: var(--muted); font-size: 14px; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 26px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      background: linear-gradient(180deg, #ffffff, #fbfcff);
+      min-height: 150px;
+    }
+    .card .num {
+      display: inline-grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      color: white;
+      background: #1e293b;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 18px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .diagram {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #fbfdff;
+      padding: 16px;
+      margin-top: 20px;
+    }
+    svg text { font-family: var(--sans); }
+
+    .chat-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 22px;
+    }
+    .msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      max-width: 100%;
+    }
+    .msg-row.right { justify-content: flex-end; }
+    .avatar {
+      flex: 0 0 42px;
+      width: 42px;
+      height: 42px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 850;
+      box-shadow: 0 10px 26px rgba(25,33,58,.12);
+    }
+    .avatar.blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+    .avatar.green { background: linear-gradient(135deg, #28c76f, #188a4a); }
+    .bubble {
+      max-width: 760px;
+      border-radius: 22px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 25px rgba(25,33,58,.06);
+      position: relative;
+    }
+    .bubble.blue {
+      background: var(--blue);
+      border-color: rgba(127,184,255,.55);
+    }
+    .bubble.green {
+      background: var(--green);
+      border-color: rgba(114,211,141,.58);
+    }
+    .bubble .name {
+      font-size: 13px;
+      font-weight: 820;
+      margin-bottom: 6px;
+      opacity: .82;
+    }
+    .bubble p { margin: 0 0 9px; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble ul { margin: 8px 0 0 20px; padding: 0; }
+    .bubble code, .inline-code {
+      font-family: var(--mono);
+      font-size: .94em;
+      background: rgba(255,255,255,.62);
+      border: 1px solid rgba(0,0,0,.05);
+      border-radius: 7px;
+      padding: 1px 5px;
+    }
+    .aside-note {
+      margin: 12px auto;
+      max-width: 760px;
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      color: #475569;
+      border-radius: 18px;
+      padding: 13px 16px;
+      font-size: 15px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .callout {
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      padding: 18px;
+      background: #fbfdff;
+    }
+    .callout h3 { margin-top: 0; }
+    .callout.warning { background: var(--amber); border-color: rgba(174,113,0,.18); }
+    .callout.success { background: var(--green); border-color: rgba(31,138,69,.18); }
+    .callout.danger { background: var(--red); border-color: rgba(179,68,53,.18); }
+    .callout.purple { background: var(--purple); border-color: rgba(115,82,199,.18); }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: white;
+      margin-top: 18px;
+    }
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+    th {
+      background: #f8fafc;
+      font-size: 13px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: #475569;
+    }
+    tr:last-child td { border-bottom: none; }
+    td:first-child { font-weight: 720; }
+
+    pre {
+      margin: 16px 0 0;
+      padding: 18px;
+      border-radius: 18px;
+      background: #0f172a;
+      color: #e2e8f0;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.55;
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .bars { display: grid; gap: 13px; margin-top: 18px; }
+    .bar-line { display: grid; grid-template-columns: 150px 1fr 50px; gap: 12px; align-items: center; }
+    .bar-label { color: #334155; font-weight: 700; }
+    .bar-track { height: 14px; border-radius: 999px; background: #edf2f7; overflow: hidden; border: 1px solid #e2e8f0; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #60a5fa, #22c55e); }
+    .bar-value { text-align: right; color: var(--muted); font-family: var(--mono); font-size: 13px; }
+
+    .timeline { margin-top: 22px; position: relative; }
+    .timeline:before {
+      content: "";
+      position: absolute;
+      left: 18px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: #dbe3ef;
+    }
+    .tl-item {
+      position: relative;
+      padding-left: 52px;
+      margin: 18px 0;
+    }
+    .tl-dot {
+      position: absolute;
+      left: 0;
+      top: 2px;
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: #1e293b;
+      color: white;
+      font-weight: 850;
+      box-shadow: 0 8px 22px rgba(25,33,58,.14);
+    }
+    .tl-item h3 { margin: 0 0 4px; }
+    .tl-item p { margin: 0; color: var(--muted); }
+
+    .footer {
+      margin: 28px 0 0;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 880px) {
+      .hero { padding: 38px 26px; }
+      .cards, .two-col { grid-template-columns: 1fr; }
+      section { padding: 24px; }
+      .bubble { max-width: calc(100vw - 110px); }
+      .bar-line { grid-template-columns: 1fr; gap: 6px; }
+      .bar-value { text-align: left; }
+    }
+
+    @media print {
+      body { background: white; }
+      .site-header, .langbar, .nav, .hero-actions { display: none; }
+      section, .hero { box-shadow: none; break-inside: avoid; }
+      .bubble { box-shadow: none; }
+    }
+  </style>
+<link href="../site.css" rel="stylesheet"/>
+<link href="style.css" rel="stylesheet"/>
+<script defer="" src="../site.js"></script>
+</head>
+<body>
+<main class="page">
+<header aria-label="Site navigation" class="site-header">
+<a class="site-brand" href="../index.html">Paper Revision Skill</a>
+<nav aria-label="Primary navigation" class="site-nav">
+<a href="../origin-chat.html">Vollständiger Leitfaden</a>
+<a href="../origin-chat-downloaded-package.html">Standalone</a>
+<a href="https://github.com/lachlanchen/paper-revision-skill">GitHub</a>
+</nav>
+<div class="language-menu">
+<label class="sr-only" for="language-select">Sprache wählen</label>
+<select aria-label="Choose language" data-language-select="" id="language-select">
+<option value="../origin-chat.html">English</option>
+<option value="origin-chat.ar.html">العربية</option>
+<option value="origin-chat.es.html">Español</option>
+<option value="origin-chat.fr.html">Français</option>
+<option value="origin-chat.ja.html">日本語</option>
+<option value="origin-chat.ko.html">한국어</option>
+<option value="origin-chat.vi.html">Tiếng Việt</option>
+<option value="origin-chat.zh-Hans.html">中文 (简体)</option>
+<option value="origin-chat.zh-Hant.html">中文（繁體）</option>
+<option selected="" value="origin-chat.de.html">Deutsch</option>
+<option value="origin-chat.ru.html">Русский</option>
+</select>
+</div>
+</header>
+<header class="hero">
+<span class="eyebrow">Origin-Chat · Agentenfähigkeiten · Revisionstechnik</span>
+<h1>Plan-Gated Paper Revision Skill</h1>
+<p class="subtitle">Ein bereinigter und leicht dramatisierter Ursprungs-Chat, der erklärt, wie man die von AI unterstützte Manuskriptrevision kontrolliert, nachvollziehbar und weniger chaotisch macht.</p>
+<div class="hero-actions">
+<a class="btn primary" href="#chat">Lesen Sie den Chat</a>
+<a class="btn" href="#workflow">Sehen Sie sich den Arbeitsablauf an</a>
+<a class="btn" href="#github">Verwendung auf GitHub</a>
+</div>
+</header>
+<nav aria-label="Table of contents" class="nav">
+<a href="#idea">Kernidee</a>
+<a href="#chat">Origin-Chat</a>
+<a href="#workflow">Arbeitsablauf</a>
+<a href="#roles">Agenten</a>
+<a href="#tables">Tische</a>
+<a href="#prompt">Prompt</a>
+<a href="#github">GitHub</a>
+</nav>
+<section id="idea">
+<h2>Die Idee in einem Satz</h2>
+<p class="lead"><strong>Lassen Sie einen AI-Agenten nicht gleichzeitig denken, bearbeiten, überprüfen und erklären.</strong> Erzwingen Sie zunächst die Begründung in einem Markdown-Plan und lassen Sie dann den Redakteur nur diesen genehmigten Plan ausführen.</p>
+<div class="cards">
+<article class="card">
+<div class="num">1</div>
+<h3>Denken Sie zuerst nach</h3>
+<p>Verwenden Sie ein Argumentationsmodell, um die Bedenken des Prüfers zu diagnostizieren und einen Plan zu erstellen.</p>
+</article>
+<article class="card">
+<div class="num">2</div>
+<h3>Gate-Änderungen</h3>
+<p>Kein Plan, keine Manuskriptänderungen. Der Plan ist die Bearbeitungsgrenze.</p>
+</article>
+<article class="card">
+<div class="num">3</div>
+<h3>Überprüfen Sie die Wahrheit</h3>
+<p>Kompilieren Sie PDF, überprüfen Sie es und aktualisieren Sie dann den Antwortbrief mit verifizierten Standorten.</p>
+</article>
+<article class="card">
+<div class="num">4</div>
+<h3>Commit-Verlauf</h3>
+<p>Jedes akzeptierte Arbeitspaket wird zu einem sauberen Git-Schritt, der überprüft oder zurückgesetzt werden kann.</p>
+</article>
+</div>
+<div aria-label="Plan gated workflow diagram" class="diagram">
+<svg aria-label="Reviewer comment goes to strategist, plan, human approval, executor, build, auditor, response letter and git." height="260" role="img" viewBox="0 0 1040 260" width="1040">
+<defs>
+<marker id="arrow" markerHeight="10" markerUnits="strokeWidth" markerWidth="10" orient="auto" refX="7" refY="3">
+<path d="M0,0 L0,6 L8,3 z" fill="#718096"></path>
+</marker>
+<filter height="140%" id="softShadow" width="140%" x="-20%" y="-20%">
+<feDropShadow dx="0" dy="7" flood-color="#19213a" flood-opacity="0.12" stdDeviation="8"></feDropShadow>
+</filter>
+</defs>
+<a aria-label="LazyingArt" href="https://lazying.art" rel="noopener" target="_blank">
+<image height="56" href="../assets/lazyingart-logo.png" preserveAspectRatio="xMinYMid meet" width="190" x="18" y="12"/>
+</a>
+<rect fill="#fff3d6" filter="url(#softShadow)" height="76" rx="18" stroke="#f3d084" width="120" x="18" y="88"></rect>
+<text fill="#7a5200" font-size="14" font-weight="800" text-anchor="middle" x="78" y="118">Rezensent</text>
+<text fill="#7a5200" font-size="12" text-anchor="middle" x="78" y="140">Kommentar</text>
+<path d="M142 126 C168 126 174 126 198 126" fill="none" marker-end="url(#arrow)" stroke="#718096" stroke-width="2"></path>
+<rect fill="#eee7ff" filter="url(#softShadow)" height="112" rx="20" stroke="#c7b8ff" width="142" x="202" y="70"></rect>
+<text fill="#5d3eb2" font-size="14" font-weight="800" text-anchor="middle" x="273" y="108">Stratege</text>
+<text fill="#5d3eb2" font-size="12" text-anchor="middle" x="273" y="132">diagnostizieren + planen</text>
+<text fill="#5d3eb2" font-size="12" text-anchor="middle" x="273" y="154">nicht bearbeiten</text>
+<path d="M348 126 C374 126 380 126 404 126" fill="none" marker-end="url(#arrow)" stroke="#718096" stroke-width="2"></path>
+<rect fill="#dff7e6" filter="url(#softShadow)" height="96" rx="20" stroke="#72d38d" width="132" x="408" y="78"></rect>
+<text fill="#1f8a45" font-size="14" font-weight="800" text-anchor="middle" x="474" y="112">Plandatei</text>
+<text fill="#1f8a45" font-size="12" text-anchor="middle" x="474" y="136">references/*.md</text>
+<path d="M544 126 C570 126 576 126 600 126" fill="none" marker-end="url(#arrow)" stroke="#718096" stroke-width="2"></path>
+<rect fill="#ffffff" filter="url(#softShadow)" height="96" rx="20" stroke="#cbd5e1" width="132" x="604" y="78"></rect>
+<text fill="#334155" font-size="14" font-weight="800" text-anchor="middle" x="670" y="112">Menschliches Tor</text>
+<text fill="#64748b" font-size="12" text-anchor="middle" x="670" y="136">genehmigen oder teilen</text>
+<path d="M740 126 C766 126 772 126 796 126" fill="none" marker-end="url(#arrow)" stroke="#718096" stroke-width="2"></path>
+<rect fill="#dcecff" filter="url(#softShadow)" height="112" rx="20" stroke="#7fb8ff" width="142" x="800" y="70"></rect>
+<text fill="#246bca" font-size="14" font-weight="800" text-anchor="middle" x="871" y="108">Testamentsvollstrecker</text>
+<text fill="#246bca" font-size="12" text-anchor="middle" x="871" y="132">bearbeiten + erstellen</text>
+<text fill="#246bca" font-size="12" text-anchor="middle" x="871" y="154">nur im Umfang</text>
+<path d="M872 186 C872 222 196 222 196 200" fill="none" stroke="#718096" stroke-dasharray="6 6" stroke-width="2"></path>
+<path d="M196 186 L188 200 L204 200 Z" fill="#718096"></path>
+<text fill="#64748b" font-size="13" text-anchor="middle" x="531" y="242">Wenn die Aufgabe zu umfangreich ist: Teilen Sie sie in einen kleineren Plan auf und wiederholen Sie die Schleife.</text>
+<rect fill="#0f172a" height="42" opacity=".96" rx="16" width="160" x="466" y="12"></rect>
+<text fill="#fff" font-size="13" font-weight="800" text-anchor="middle" x="546" y="38">Kein Plan → keine Bearbeitung</text>
+</svg>
+</div>
+</section>
+<section id="chat">
+<h2>Ursprungschat bereinigt</h2>
+<p class="lead">Dies ist eine lesbare, übersetzte und leicht ausgearbeitete Version des ursprünglichen Chats zwischen <strong>Chen Miao</strong> und <strong>Feifei Robbie</strong>. Nicht relevante historische Scherze wurden entfernt. Die lustige Analogie wurde beibehalten, weil sie die Architektur einfängt: Stratege, Testamentsvollstrecker und menschlicher Kommandant.</p>
+<div class="chat-wrap">
+<div class="msg-row right">
+<div class="bubble green">
+<div class="name">Chen Miao</div>
+<p>Früher hatte ich einen Workflow zum Überarbeiten von Arbeiten mit AI. Der Schlüssel liegt darin, den Prozess linear zu halten, sonst wird die gesamte Überarbeitung chaotisch.</p>
+<p>Behalten Sie zunächst die übermittelte Version bei <code>original_main.tex</code>. Die Arbeitsdatei wird weiterhin aufgerufen <code>main.tex</code>. Lassen Sie dann den Agenten generieren <code>redlined_main.tex</code>. Auch wenn die Redline nicht übermittelt wird, ist sie äußerst nützlich, um zu überprüfen, was sich geändert hat.</p>
+</div>
+<div class="avatar green">C</div>
+</div>
+<div class="msg-row">
+<div class="avatar blue">R</div>
+<div class="bubble blue">
+<div class="name">Feifei Robbie</div>
+<p>Die Grundlinie ist also eingefroren, das aktuelle Manuskript behält den gleichen Dateinamen und die Redline wird automatisch generiert?</p>
+</div>
+</div>
+<div class="msg-row right">
+<div class="bubble green">
+<div class="name">Chen Miao</div>
+<p>Genau. Bitten Sie dann AI, zunächst das Antwortschreiben zu verfassen. Gehen Sie Rezensentenkommentar für Rezensentenkommentar durch. Verstehen Sie zunächst die Antwortlogik, bitten Sie dann AI, einen Manuskriptrevisionsplan zu erstellen, speichern Sie ihn als Markdown, überprüfen Sie ihn und führen Sie ihn erst dann aus.</p>
+<p>Gehen Sie auf diese Weise alle Kommentare durch. Schreiben Sie außerdem ein Build-Skript, das automatisch das neueste Manuskript, den neuesten Antwortbrief und die Redline-Version kompiliert.</p>
+</div>
+<div class="avatar green">C</div>
+</div>
+<div class="aside-note"><strong>Designhinweis:</strong> Das Antwortschreiben ist kein nachträglicher Einfall. Es ist die logische Karte der Revision. Wenn die Antwort nicht verteidigt werden kann, ist die Manuskriptbearbeitung wahrscheinlich noch nicht fertig.</div>
+<div class="msg-row right">
+<div class="bubble green">
+<div class="name">Chen Miao</div>
+<p>Erstellen Sie vor jeder sinnvollen Bearbeitung einen Markdown-Plan. Legen Sie es darunter <code>references/</code>. Wenn Sie sich später fragen, warum etwas geändert wurde, ist der Grund da. Der Agent kann diese Dateien auch lesen und den Verlauf verstehen.</p>
+<p>Ohne Plan hat man nur das Ergebnis, nicht den Denkprozess.</p>
+</div>
+<div class="avatar green">C</div>
+</div>
+<div class="msg-row">
+<div class="avatar blue">R</div>
+<div class="bubble blue">
+<div class="name">Feifei Robbie</div>
+<p>Meinen Sie eine Markdown-Datei pro Prüferausgabe oder eine Datei, die den gesamten Prozess ständig anhängt?</p>
+</div>
+</div>
+<div class="msg-row right">
+<div class="bubble green">
+<div class="name">Chen Miao</div>
+<p>Normalerweise viele Dateien. Jede Datei entspricht dem aktuellen Revisionspaket. Zum Beispiel: <code>reviewer1_comment1_revision1.md</code>, <code>figure4_caption_shorten_plan.md</code>, oder <code>main_text_shorten_plan.md</code>.</p>
+<p>Die Größe ist dynamisch. Ein Plan kann einen kleinen Absatz, eine Bildunterschrift, einen Rezensentenkommentar oder einen globalen Kürzungsdurchlauf umfassen. Aber Plan und Ausführung sollten eins zu eins übereinstimmen.</p>
+</div>
+<div class="avatar green">C</div>
+</div>
+<div class="msg-row">
+<div class="avatar blue">R</div>
+<div class="bubble blue">
+<div class="name">Feifei Robbie</div>
+<p>Die „Runde“, die Sie meinen, ist also nicht jede kleine Codex-Nachricht. Ist es der Moment, in dem wir Codex tatsächlich ein Arbeitspaket ausführen lassen?</p>
+</div>
+</div>
+<div class="msg-row right">
+<div class="bubble green">
+<div class="name">Chen Miao</div>
+<p>Ja. Es ist genau das Paket, das Sie Codex übergeben und sagen: Wenden Sie dies an.</p>
+<p>Wenn sich der Plan für den Agenten einfach anfühlt, lassen Sie ihn ausführen. Wenn es zu schwierig erscheint, teilen Sie den Plan in kleinere Pläne auf. Anhand der Planqualität lässt sich oft erkennen, ob der Makler Probleme hat.</p>
+</div>
+<div class="avatar green">C</div>
+</div>
+<div class="aside-note"><strong>Praktische Regel:</strong> Wenn der Plan vage klingt, wird die Änderung wahrscheinlich vage. Spaltung vor der Ausführung, nicht nach Beschädigung des Manuskripts.</div>
+<div class="msg-row">
+<div class="avatar blue">R</div>
+<div class="bubble blue">
+<div class="name">Feifei Robbie</div>
+<p>Stammt der Plan von Ihnen, von ChatGPT oder von Codex selbst?</p>
+</div>
+</div>
+<div class="msg-row right">
+<div class="bubble green">
+<div class="name">Chen Miao</div>
+<p>Jeder von ihnen kann es produzieren, aber der endgültige Plan muss etwas sein, mit dem ich einverstanden bin. Codex ist gut darin, Dateien zu bearbeiten, LaTeX zu reparieren und zu kompilieren. Aber es ist schwächer bei der Entscheidung, warum und wie die Wissenschaft und der Wortlaut überarbeitet werden sollen.</p>
+<p>Deshalb frage ich ChatGPT oft nach der Revisionsstrategie, speichere diese als Markdown und lasse sie dann von Codex anwenden.</p>
+<p><strong>Wissen: ChatGPT. Technische Ausführung: Codex.</strong></p>
+</div>
+<div class="avatar green">C</div>
+</div>
+<div class="msg-row">
+<div class="avatar blue">R</div>
+<div class="bubble blue">
+<div class="name">Feifei Robbie</div>
+<p>Was passiert, wenn der Plan ausgeführt wird, das Ergebnis jedoch nicht ideal ist und geringfügige Anpassungen erforderlich sind? Erstellen Sie für jede noch so kleine Anpassung eine neue Markdown-Datei?</p>
+</div>
+</div>
+<div class="msg-row right">
+<div class="bubble green">
+<div class="name">Chen Miao</div>
+<p>Nicht notwendig. Wichtig ist, nicht jede noch so kleine Chat-Nachricht aufzuzeichnen. Wichtig ist, dass der endgültig ausgeführte Plan ein guter Plan ist.</p>
+<p>Wenn der Plan nicht gut ist, überarbeiten Sie ihn, überschreiben Sie ihn oder bitten Sie ein anderes Modell, ihn zu verbessern. Aber der Agent sollte durch den endgültigen Plan eingeschränkt werden. Der Kern besteht darin, den Bearbeitungsbereich zu steuern.</p>
+</div>
+<div class="avatar green">C</div>
+</div>
+<div class="msg-row right">
+<div class="bubble green">
+<div class="name">Chen Miao</div>
+<p>Ich habe festgestellt, dass der Agent, wenn er bei einer Aufgabe nicht gut genug ist, anfängt, sie nach dem Zufallsprinzip zu bearbeiten. Je mehr es bearbeitet, desto chaotischer wird es. Aber sobald ich vor der Bearbeitung einen Plan verwende, wird der Prozess kontrollierbar.</p>
+<p>Es reduziert die Belastung. Der Agent muss nicht gleichzeitig darüber nachdenken, was er ändern und wie er die Dateien bearbeiten soll.</p>
+</div>
+<div class="avatar green">C</div>
+</div>
+<div class="msg-row">
+<div class="avatar blue">R</div>
+<div class="bubble blue">
+<div class="name">Feifei Robbie</div>
+<p>Sie sind also wie Zhuge Liang und legen die Strategie fest, und Codex geht Zhao Yun ins Spiel?</p>
+</div>
+</div>
+<div class="msg-row right">
+<div class="bubble green">
+<div class="name">Chen Miao</div>
+<p>Genau. Teile und herrsche. Lassen Sie den Strategen sich auf die Strategie und den Ausführenden auf die Umsetzung konzentrieren.</p>
+</div>
+<div class="avatar green">C</div>
+</div>
+<div class="aside-note"><strong>Endgültige Übersetzung:</strong> Der Mensch ist immer noch der Befehlshaber. Der Agent kann planen, bearbeiten, prüfen und kompilieren, sollte aber nicht stillschweigend über die wissenschaftliche Richtung entscheiden.</div>
+</div>
+</section>
+<section id="workflow">
+<h2>Der Workflow als Betriebssystem</h2>
+<p class="lead">Die Methode funktioniert, weil sie eine chaotische Revision in eine Folge kleiner, überprüfbarer Transaktionen umwandelt.</p>
+<div class="timeline">
+<div class="tl-item">
+<div class="tl-dot">0</div>
+<h3>Frieren Sie die Grundlinie ein</h3>
+<p>Behalten <code>original_main.tex</code> unverändert. Arbeite daran <code>main.tex</code>. Redline automatisch generieren.</p>
+</div>
+<div class="tl-item">
+<div class="tl-dot">1</div>
+<h3>Entwerfen Sie die Antwortlogik</h3>
+<p>Verstehen Sie die wahren Bedenken des Rezensenten, bevor Sie das Manuskript anfassen.</p>
+</div>
+<div class="tl-item">
+<div class="tl-dot">2</div>
+<h3>Erstellen Sie einen Plan unter references/</h3>
+<p>Der Plan definiert zulässige Dateien, zulässige Speicherorte, verbotene Änderungen, Gründe und Überprüfung.</p>
+</div>
+<div class="tl-item">
+<div class="tl-dot">3</div>
+<h3>Der Mensch stimmt zu oder spaltet sich</h3>
+<p>Wenn der Plan zu umfassend ist, teilen Sie ihn auf. Wenn es klar ist, führen Sie es aus.</p>
+</div>
+<div class="tl-item">
+<div class="tl-dot">4</div>
+<h3>Der Testamentsvollstrecker wendet nur den Plan an</h3>
+<p>Codex bearbeitet die zulässigen Dateien und zeichnet Ausführungshinweise auf.</p>
+</div>
+<div class="tl-item">
+<div class="tl-dot">5</div>
+<h3>Erstellen und prüfen Sie PDF</h3>
+<p>Erstellen Sie Manuskript und Antwortschreiben. Überprüfen Sie den tatsächlichen PDF, bevor Sie Seiten- oder Zeilenpositionen beanspruchen.</p>
+</div>
+<div class="tl-item">
+<div class="tl-dot">6</div>
+<h3>Antwortschreiben synchronisieren</h3>
+<p>Das Antwortschreiben muss tatsächliche Manuskriptänderungen widerspiegeln, nicht geplante oder eingebildete Änderungen.</p>
+</div>
+<div class="tl-item">
+<div class="tl-dot">7</div>
+<h3>Commit and push</h3>
+<p>Jedes akzeptierte Arbeitspaket wird zu einem sauberen Git-Checkpoint.</p>
+</div>
+</div>
+<pre><code>reviewer comment
+→ response logic
+→ references/reviewer1_comment1_revision1.md
+→ human approval
+→ edit main.tex only within the plan
+→ compile main.pdf + response_letter.pdf
+→ verify PDF locations
+→ update response letter
+→ generate redline
+→ git commit + push</code></pre>
+</section>
+<section id="roles">
+<h2>Agent roles</h2>
+<p class="lead">Ein einzelner Agent kann alle Rollen übernehmen, der Arbeitsablauf ist jedoch klarer, wenn die Rollen getrennt sind.</p>
+<div class="two-col">
+<div class="callout purple">
+<h3>Strategist Agent</h3>
+<p>Diagnostiziert Bedenken des Prüfers, schreibt den Plan, kontrolliert den Ton und entscheidet, ob die Aufgabe aufgeteilt werden soll. Das Manuskript sollte nicht direkt bearbeitet werden.</p>
+</div>
+<div class="callout success">
+<h3>Executor Agent</h3>
+<p>Liest den genehmigten Plan, bearbeitet Dateien, kompiliert LaTeX, erstellt Redline und zeichnet auf, was getan wurde. Es sollte die Wissenschaft nicht frei uminterpretieren.</p>
+</div>
+<div class="callout warning">
+<h3>Auditor Agent</h3>
+<p>Überprüft PDF, verifiziert Seiten-/Zeilenverweise, prüft die Richtigkeit des Antwortschreibens und stellt sicher, dass die Bearbeitung den Plan nicht überschreitet.</p>
+</div>
+<div class="callout">
+<h3>Human Commander</h3>
+<p>Genehmigt den Plan, entscheidet über die Granularität der Aufgabe, beurteilt die wissenschaftliche Ausrichtung und akzeptiert oder lehnt die endgültige Überarbeitung ab.</p>
+</div>
+</div>
+<h3>Cognitive load split</h3>
+<p class="small">Ein grobes konzeptionelles Diagramm: Der Workflow verlagert die harte Argumentation aus dem Moment der Dateibearbeitung.</p>
+<div class="bars">
+<div class="bar-line"><div class="bar-label">Direkte AI-Bearbeitung</div><div class="bar-track"><div class="bar-fill" style="width: 92%"></div></div><div class="bar-value">high risk</div></div>
+<div class="bar-line"><div class="bar-label">Plan writing</div><div class="bar-track"><div class="bar-fill" style="width: 70%"></div></div><div class="bar-value">focused</div></div>
+<div class="bar-line"><div class="bar-label">Plan execution</div><div class="bar-track"><div class="bar-fill" style="width: 42%"></div></div><div class="bar-value">bounded</div></div>
+<div class="bar-line"><div class="bar-label">PDF auditing</div><div class="bar-track"><div class="bar-fill" style="width: 55%"></div></div><div class="bar-value">nachweisbar</div></div>
+</div>
+</section>
+<section id="tables">
+<h2>Tabellen zum schnellen Verständnis</h2>
+<h3>Problem → Fähigkeitsmechanismus</h3>
+<table>
+<thead>
+<tr><th>Häufiger Fehler</th><th>Plangesteuerte Lösung</th><th>Praktische Regel</th></tr>
+</thead>
+<tbody>
+<tr><td>Der Agent wechselt zu stark</td><td>Der Plan definiert die genauen zulässigen Dateien und Speicherorte.</td><td>Wenn es nicht im Plan enthalten ist, bearbeiten Sie es nicht.</td></tr>
+<tr><td>Antwortschreiben überfordert</td><td>Standortansprüche werden erst nach der PDF-Prüfung hinzugefügt.</td><td>Schreiben Sie niemals „wir haben überarbeitet“, bevor das Manuskript tatsächlich überarbeitet wurde.</td></tr>
+<tr><td>Der Revisionsverlauf wird unklar</td><td>Jedes Arbeitspaket verfügt über einen Plan und einen Git-Commit.</td><td>Ein Plan, eine Ausführung, ein Commit.</td></tr>
+<tr><td>Große Aufgaben überlasten den Agenten</td><td>Grob angelegte Pläne werden vor der Ausführung aufgeteilt.</td><td>Vage Plan → geteilter Plan.</td></tr>
+<tr><td>Neue Sitzungen verlieren den Kontext</td><td>Die <code>references/</code> Das Verzeichnis fungiert als externer Speicher.</td><td>Lassen Sie den Agenten die relevanten Pläne lesen, bevor Sie sie bearbeiten.</td></tr>
+</tbody>
+</table>
+<h3>Checkliste für die Plandatei</h3>
+<table>
+<thead>
+<tr><th>Planabschnitt</th><th>Was es beantworten sollte</th></tr>
+</thead>
+<tbody>
+<tr><td>Quellenkommentar</td><td>Welcher Kommentar des Rezensenten/Herausgebers oder welches interne Ziel hat dies ausgelöst?</td></tr>
+<tr><td>Diagnose</td><td>Was ist die eigentliche Sorge hinter dem Kommentar?</td></tr>
+<tr><td>Umfang</td><td>Welche Dateien und Speicherorte dürfen geändert werden?</td></tr>
+<tr><td>Verbotene Änderungen</td><td>Was sollte der Agent ausdrücklich vermeiden?</td></tr>
+<tr><td>Vorgeschlagene Änderungen</td><td>Welche genauen Änderungen sollten vorgenommen werden?</td></tr>
+<tr><td>Akzeptanzkriterien</td><td>Woher wissen wir, dass die Bearbeitung abgeschlossen ist?</td></tr>
+<tr><td>Überprüfung</td><td>Wie werden Manuskript, Antwortschreiben, Referenzen und Redline überprüft?</td></tr>
+</tbody>
+</table>
+</section>
+<section>
+<h2>Zwei Revisionsmodi im Vergleich</h2>
+<div aria-label="Comparison between direct edit and plan-gated edit" class="diagram">
+<svg aria-label="Comparison between direct AI editing and plan-gated editing." height="390" role="img" viewBox="0 0 1040 390" width="1040">
+<defs>
+<marker id="arrow2" markerHeight="10" markerUnits="strokeWidth" markerWidth="10" orient="auto" refX="7" refY="3"><path d="M0,0 L0,6 L8,3 z" fill="#718096"></path></marker>
+</defs>
+<text fill="#b34435" font-size="22" font-weight="850" x="40" y="42">Direktbearbeitungsmodus</text>
+<text fill="#1f8a45" font-size="22" font-weight="850" x="560" y="42">Plangesteuerter Modus</text>
+<g transform="translate(40,78)">
+<rect fill="#ffe3df" height="250" rx="24" stroke="#f3b2aa" width="420" x="0" y="0"></rect>
+<text fill="#84281f" font-size="16" font-weight="800" x="28" y="42">Kommentar des Rezensenten</text>
+<path d="M160 38 C205 38 215 64 240 94" fill="none" marker-end="url(#arrow2)" stroke="#b34435" stroke-width="2"></path>
+<text fill="#84281f" font-size="16" font-weight="800" x="252" y="102">AI wird jetzt bearbeitet</text>
+<path d="M270 114 C190 136 330 160 190 190" fill="none" marker-end="url(#arrow2)" stroke="#b34435" stroke-dasharray="6 5" stroke-width="2.2"></path>
+<text fill="#84281f" font-size="14" x="30" y="204">Scope-Drift, gemischte Argumentation, unsichere Behauptungen, schmerzhafte Aufräumarbeiten.</text>
+<text fill="#84281f" font-size="14" font-weight="800" x="30" y="230">Der Mensch wird zum Feuerwehrmann.</text>
+</g>
+<g transform="translate(560,78)">
+<rect fill="#dff7e6" height="250" rx="24" stroke="#72d38d" width="420" x="0" y="0"></rect>
+<text fill="#126b32" font-size="16" font-weight="800" x="24" y="42">Kommentar des Rezensenten</text>
+<path d="M158 38 L210 38" fill="none" marker-end="url(#arrow2)" stroke="#1f8a45" stroke-width="2"></path>
+<text fill="#126b32" font-size="16" font-weight="800" x="224" y="42">Planen</text>
+<path d="M270 38 L324 38" fill="none" marker-end="url(#arrow2)" stroke="#1f8a45" stroke-width="2"></path>
+<text fill="#126b32" font-size="16" font-weight="800" x="24" y="96">Menschliches Tor</text>
+<path d="M116 91 L180 91" fill="none" marker-end="url(#arrow2)" stroke="#1f8a45" stroke-width="2"></path>
+<text fill="#126b32" font-size="16" font-weight="800" x="194" y="96">Ausführen</text>
+<path d="M272 91 L330 91" fill="none" marker-end="url(#arrow2)" stroke="#1f8a45" stroke-width="2"></path>
+<text fill="#126b32" font-size="16" font-weight="800" x="24" y="150">Erstellen und prüfen Sie PDF</text>
+<path d="M172 145 L240 145" fill="none" marker-end="url(#arrow2)" stroke="#1f8a45" stroke-width="2"></path>
+<text fill="#126b32" font-size="16" font-weight="800" x="254" y="150">Begehen</text>
+<text fill="#126b32" font-size="14" x="24" y="204">Begrenzter Geltungsbereich, klare Begründung, verifizierte Standorte, reversibler Verlauf.</text>
+<text fill="#126b32" font-size="14" font-weight="800" x="24" y="230">Der Mensch bleibt Kommandant.</text>
+</g>
+</svg>
+</div>
+</section>
+<section id="prompt">
+<h2>Standardanweisung Codex</h2>
+<p class="lead">Diese Eingabeaufforderung verwandelt die Chat-Philosophie in eine ausführbare Agentenanweisung.</p>
+<pre><code>You are working on an academic manuscript revision.
+
+First read the relevant plan in references/.
+Do not edit anything outside the plan.
+If the plan is too broad or vague, stop and propose a smaller plan.
+Apply only the approved edits.
+After editing, update the plan's Execution Notes.
+Run the build command.
+Inspect the generated PDF if available.
+Update the response letter only with verified changes.
+Generate redlined_main.tex when original_main.tex is available.
+Show git diff summary.
+Commit and push this work package.</code></pre>
+<div class="two-col" style="margin-top:20px;">
+<div class="callout danger">
+<h3>Sag es nicht</h3>
+<p>„Überarbeiten Sie das Papier entsprechend den Kommentaren des Gutachters.“</p>
+<p class="small">Dies ist zu weit gefasst und lädt zu unkontrollierter Bearbeitung ein.</p>
+</div>
+<div class="callout success">
+<h3>Sagen Sie stattdessen</h3>
+<p>„Lies <code>references/reviewer2_comment6_reanalysis_plan.md</code>. Wenden Sie nur die genehmigten Änderungen an. Hören Sie auf, wenn etwas außerhalb des Rahmens liegt.“</p>
+<p class="small">Dadurch erhält der Agent eine Grenze und einen Verifizierungspfad.</p>
+</div>
+</div>
+</section>
+<section id="github">
+<h2>So verwenden Sie diese Seite in einem GitHub-Repository</h2>
+<p class="lead">Diese HTML-Seite kann zwei Rollen erfüllen: die Entstehungsgeschichte des Skills und das visuelle Tutorial für neue Benutzer.</p>
+<pre><code>paper-revision-agent-skill/
+  README.md
+  SKILL.md
+  docs/
+    origin-chat.html
+  templates/
+    revision_plan.md
+    response_trace_audit.md
+    revision_task_index.md
+  prompts/
+    plan_prompt.md
+    apply_prompt.md
+    audit_prompt.md</code></pre>
+<h3>Vorgeschlagener README-Link</h3>
+<pre><code>## Origin and tutorial
+
+The workflow was derived from a real paper-revision discussion.
+For a readable visual explanation, see:
+
+- [Origin chat and guide](docs/origin-chat.html)</code></pre>
+<div class="callout purple">
+<h3>Veröffentlichungshinweis</h3>
+<p>Diese Seite ist absichtlich als bereinigte und übersetzte Originalerzählung verfasst und nicht als rohe private Abschrift. Es behält die technische Methode, den nützlichen Humor und die Design-Lektionen bei, entfernt jedoch unzusammenhängende Diskussionen.</p>
+</div>
+</section>
+<p class="footer">Plan-Gated Paper Revision Skill · Bereinigter Ursprungs-Chat und visueller Leitfaden · Eigenständiger HTML-Code</p>
+</main>
+</body>
+</html>
