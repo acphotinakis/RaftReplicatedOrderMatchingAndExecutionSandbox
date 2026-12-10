@@ -1,4 +1,11 @@
 //! Single-owner FIFO effect protocol, independent of drivers and storage.
+//!
+//! # Main Types
+//!
+//! - [`EffectCoordinator`] - Owns a [`RaftCore`] and serializes inputs into [`Effect`]s
+//! - [`Ready`] - One transition's ordered effects
+//! - [`Effect`] - One externally executable action
+//! - [`ProtocolError`] - Explicit protocol violations
 
 use std::collections::{BTreeMap, VecDeque};
 
@@ -9,6 +16,9 @@ use super::{
 use crate::common::Outcome;
 
 /// Monotonic persistence identity, unique within an owner incarnation.
+///
+/// The "owner incarnation" is one [`EffectCoordinator`] instance: see
+/// [`EffectCoordinator::new`] for how a fresh incarnation is created.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct PersistToken(pub u64);
 
@@ -122,11 +132,16 @@ pub enum ProtocolError {
 
 /// Owns a pure core and serializes inputs/effects without callbacks or I/O.
 ///
-/// `next_effect` removes one action before returning it. A synchronous completion
-/// may be submitted immediately: its Ready is appended behind all older actions.
-/// While persistence is pending, ordinary inputs queue. While apply is pending,
-/// inputs can still change leadership, but a second Apply cannot escape.
+/// [`next_effect`] removes one action from the front of the effect queue
+/// before returning it. A synchronous completion may be submitted
+/// immediately: its [`Ready`] is appended behind all older actions. While
+/// persistence is pending, ordinary inputs queue. While apply is pending,
+/// inputs can still change leadership, but a second [`Apply`] cannot escape.
 /// Queues are in-memory; outer adapters must impose ingress backpressure.
+///
+/// [`next_effect`]: EffectCoordinator::next_effect
+/// [`Ready`]: Ready
+/// [`Apply`]: Apply
 pub struct EffectCoordinator<C> {
     core: C,
     effects: VecDeque<Effect>,
@@ -181,6 +196,30 @@ impl<C: RaftCore> EffectCoordinator<C> {
     }
 
     /// Submit an input. Invalid completions do not mutate the owner or core.
+    ///
+    /// Dispatches by input kind: persistence completions must match the
+    /// pending [`PersistToken`] and either clear it (on success) or halt the
+    /// owner (on failure); application completions must match the single
+    /// in-flight [`Apply`] and, when the proposal was admitted under the
+    /// currently held leadership term, record the outcome in the completion
+    /// evidence map for later [`Reply::Applied`] validation. All other inputs
+    /// are queued in `inputs`. After dispatch, queued inputs are driven
+    /// through the core until persistence or an invalid [`Ready`] blocks
+    /// further progress.
+    ///
+    /// # Errors
+    ///
+    /// - [`Halted`] if the owner has already been permanently stopped
+    /// - [`UnexpectedToken`] if a persistence completion arrives without a matching pending token
+    /// - [`PersistenceFailed`] if persistence reported failure for the matching token; the owner is halted and its queues are cleared
+    /// - [`UnexpectedApplied`] if an application completion arrives with no in-flight delivery or a mismatched index
+    /// - [`InvalidReady`] if the core produces an invalid [`Ready`] after stepping
+    ///
+    /// [`Halted`]: ProtocolError::Halted
+    /// [`UnexpectedToken`]: ProtocolError::UnexpectedToken
+    /// [`PersistenceFailed`]: ProtocolError::PersistenceFailed
+    /// [`UnexpectedApplied`]: ProtocolError::UnexpectedApplied
+    /// [`InvalidReady`]: ProtocolError::InvalidReady
     pub fn submit(&mut self, input: Input) -> Result<(), ProtocolError> {
         if self.halted {
             return Err(ProtocolError::Halted);
@@ -223,6 +262,21 @@ impl<C: RaftCore> EffectCoordinator<C> {
         self.drive_inputs()
     }
 
+    /// Steps queued ordinary inputs until a persistence barrier appears.
+    ///
+    /// Drains [`Input`]s from the input queue only while no persistence
+    /// token is pending and no [`Effect::Persist`] is still queued, then
+    /// hands each resulting [`Ready`] to [`enqueue`].
+    ///
+    /// # Errors
+    ///
+    /// Propagates [`ProtocolError::Halted`] or [`ProtocolError::InvalidReady`]
+    /// from [`enqueue`].
+    ///
+    /// [`Input`]: super::core::Input
+    /// [`Effect::Persist`]: Effect::Persist
+    /// [`Ready`]: Ready
+    /// [`enqueue`]: EffectCoordinator::enqueue
     fn drive_inputs(&mut self) -> Result<(), ProtocolError> {
         // Do not step ordinary inputs ahead of a not-yet-issued persistence batch.
         while self.pending_token.is_none()
@@ -237,6 +291,22 @@ impl<C: RaftCore> EffectCoordinator<C> {
         Ok(())
     }
 
+    /// Validate a core transition and append its effects behind older ones.
+    ///
+    /// First discards completed proposal evidence that is no longer valid
+    /// under the current leadership term. Then validates the persistence
+    /// token (zero or non-monotonic tokens are rejected) and the apply
+    /// indices (they must be contiguous starting after the previously
+    /// queued index and must not exceed the committed index). On any
+    /// validation failure the owner is halted and its queues are cleared.
+    ///
+    /// # Errors
+    ///
+    /// - [`Halted`] if the core reports a terminal failure
+    /// - [`InvalidReady`] if the token or apply indices violate the contract
+    ///
+    /// [`Halted`]: ProtocolError::Halted
+    /// [`InvalidReady`]: ProtocolError::InvalidReady
     fn enqueue(&mut self, ready: Ready) -> Result<(), ProtocolError> {
         if self.core.failed() {
             self.halted = true;
@@ -295,6 +365,28 @@ impl<C: RaftCore> EffectCoordinator<C> {
     }
 
     /// Poll one eligible action. None means waiting for input or completion.
+    ///
+    /// A returned [`Effect::Persist`] is held as the pending token until its
+    /// completion is submitted; a returned [`Effect::Apply`] is held as the
+    /// one in-flight delivery until [`submit`] receives the matching
+    /// [`Input::Applied`]. A [`Reply::Applied`] with mismatched completion
+    /// evidence halts the owner; when the reply would no longer be valid
+    /// under the current leadership it is downgraded to [`Reply::Retryable`].
+    ///
+    /// # Errors
+    ///
+    /// - [`Halted`] if the owner was permanently stopped
+    /// - [`InvalidReady`] if drained inputs produce a contract violation or
+    ///   an [`Reply::Applied`] carries mismatched completion evidence
+    ///
+    /// [`Halted`]: ProtocolError::Halted
+    /// [`InvalidReady`]: ProtocolError::InvalidReady
+    /// [`Effect::Persist`]: Effect::Persist
+    /// [`Effect::Apply`]: Effect::Apply
+    /// [`Reply::Applied`]: Reply::Applied
+    /// [`Reply::Retryable`]: Reply::Retryable
+    /// [`submit`]: EffectCoordinator::submit
+    /// [`Input::Applied`]: super::core::Input::Applied
     pub fn next_effect(&mut self) -> Result<Option<Effect>, ProtocolError> {
         if self.halted {
             return Err(ProtocolError::Halted);

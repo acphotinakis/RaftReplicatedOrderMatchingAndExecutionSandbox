@@ -3,7 +3,14 @@
 //! Implements the client retry protocol in `execution-model.md` §10:
 //! - Each logical request is encoded once into canonical bytes with `(client_id, request_sequence)`.
 //! - Retries on `NotLeader`, `Retryable`, or response loss/timeout reuse the exact same bytes.
-//! - Only a definitive apply-stage `ApplyResponse` advances `next_sequence`.
+//! - Only a definitive apply-stage [`ApplyResponse`] advances `next_sequence`.
+//!
+//! # Main Types
+//!
+//! - [`RetryingClient`] - Single-outstanding-request client state machine
+//! - [`ClientStep`] - Next action to take after processing a reply
+//! - [`ClientReply`] - Outcome surfaced from a cluster node or timeout handler
+//! - [`ClientAttempt`] - Audit record of one client attempt
 
 use crate::{
     Command,
@@ -77,6 +84,13 @@ struct PendingRequest {
 }
 
 /// Single-outstanding-request retrying client (`D-09`, `execution-model.md` §10).
+///
+/// Holds at most one in-flight [`Request`] at a time. Each request is encoded
+/// exactly once into canonical bytes, and every retry resends those identical
+/// bytes. Only a definitive [`ApplyResponse`] advances [`next_sequence`], so
+/// retries remain idempotent under the server-side session protocol.
+///
+/// [`next_sequence`]: RetryingClient::next_sequence
 #[derive(Debug, Clone)]
 pub struct RetryingClient {
     client_id: u64,
@@ -90,6 +104,16 @@ pub struct RetryingClient {
 
 impl RetryingClient {
     /// Creates a new retrying client starting at `request_sequence = 1`.
+    ///
+    /// `peers` seeds the cluster member list used for target selection, and
+    /// `initial_leader_hint` optionally biases the first attempt toward a
+    /// suspected leader.
+    ///
+    /// # Errors
+    ///
+    /// - [`EmptyCluster`] if `peers` is empty
+    ///
+    /// [`EmptyCluster`]: ClientError::EmptyCluster
     pub fn new(
         client_id: u64,
         peers: Vec<u64>,
@@ -130,6 +154,18 @@ impl RetryingClient {
     }
 
     /// Encodes `command` once with `(client_id, next_sequence)` and returns `(target, bytes)`.
+    ///
+    /// Wraps `command` in a [`Request`] tagged with the client's identifier and
+    /// current sequence number, encodes it to canonical bytes, and hands those
+    /// bytes to [`prepare_encoded_request`]. The returned `target` is the node
+    /// to which the bytes should be sent.
+    ///
+    /// # Errors
+    ///
+    /// - [`RequestInFlight`] if a previous request has not yet been resolved
+    ///
+    /// [`prepare_encoded_request`]: RetryingClient::prepare_encoded_request
+    /// [`RequestInFlight`]: ClientError::RequestInFlight
     pub fn prepare_request(&mut self, command: Command) -> Result<(u64, Vec<u8>), ClientError> {
         if self.pending.is_some() {
             return Err(ClientError::RequestInFlight);
@@ -144,8 +180,18 @@ impl RetryingClient {
         self.prepare_encoded_request(bytes)
     }
 
-    /// Submits pre-encoded canonical [`Request`] bytes using `(client_id, next_sequence)`
-    /// and retains the exact original bytes for any retry (`m06-t02`).
+    /// Submits pre-encoded canonical [`Request`] bytes and retains them verbatim for retries.
+    ///
+    /// Records the first attempt in the history, marks the request as pending,
+    /// and returns the chosen `target` node together with the same `bytes` that
+    /// were passed in. Those exact bytes are reused for every subsequent retry
+    /// (`m06-t02`).
+    ///
+    /// # Errors
+    ///
+    /// - [`RequestInFlight`] if a previous request has not yet been resolved
+    ///
+    /// [`RequestInFlight`]: ClientError::RequestInFlight
     pub fn prepare_encoded_request(
         &mut self,
         bytes: Vec<u8>,
@@ -181,7 +227,22 @@ impl RetryingClient {
 
     /// Processes a reply or timeout for the current in-flight request.
     ///
-    /// Panics if called when no request is in flight (`is_idle()`).
+    /// On a definitive [`Outcome`], advances [`next_sequence`] and returns
+    /// [`ClientStep::Completed`]. On [`NotLeader`], [`Retryable`], or
+    /// [`Timeout`], returns a [`ClientStep::Retry`] carrying the identical
+    /// canonical bytes and a jittered backoff suggestion, without advancing
+    /// the sequence number.
+    ///
+    /// # Panics
+    ///
+    /// Panics if called when no request is in flight (see [`is_idle`]).
+    ///
+    /// [`Outcome`]: ClientReply::Outcome
+    /// [`NotLeader`]: ClientReply::NotLeader
+    /// [`Retryable`]: ClientReply::Retryable
+    /// [`Timeout`]: ClientReply::Timeout
+    /// [`next_sequence`]: RetryingClient::next_sequence
+    /// [`is_idle`]: RetryingClient::is_idle
     pub fn on_reply(&mut self, reply: ClientReply, rng: &mut DeterministicRng) -> ClientStep {
         let mut pending = self
             .pending
@@ -223,6 +284,29 @@ impl RetryingClient {
         }
     }
 
+    /// Records the next retry attempt and returns a [`ClientStep::Retry`] carrying the identical bytes.
+    ///
+    /// Increments `pending.attempts`, resolves `target` from
+    /// `peers[pending.target_index]`, and samples `jitter` from `rng` over
+    /// `0..=base_backoff` (falling back to `0` if the sampler returns
+    /// [`None`]). Computes `backoff_ticks` as `base_backoff + jitter`, floored
+    /// at `1`. A new [`ClientAttempt`] with `reply: None` is appended to the
+    /// history, the pending request is reinstated, and the pending request's
+    /// canonical `bytes` are cloned verbatim into the returned step.
+    ///
+    /// # Arguments
+    ///
+    /// * `pending` - The in-flight request being retried; its attempt counter is bumped
+    /// * `base_backoff` - Base delay in logical ticks before jitter is added
+    /// * `rng` - Source of deterministic jitter over `0..=base_backoff`
+    ///
+    /// # Panics
+    ///
+    /// Panics if `pending.target_index` is not a valid index into `peers`.
+    /// Callers maintain that invariant: `prepare_encoded_request` derives the
+    /// index from `position(...)` or `unwrap_or(0)` (with `peers` guaranteed
+    /// non-empty by [`RetryingClient::new`]), and `on_reply` only assigns
+    /// indices via `position(...)` or `% peers.len()`.
     fn schedule_retry(
         &mut self,
         mut pending: PendingRequest,

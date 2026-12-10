@@ -37,8 +37,8 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-BIN="target/debug/raft_replicated_order_matching_and_execution_sandbox"
-CHECK_BIN="target/debug/check-digest-history"
+BIN="target/release/raft_replicated_order_matching_and_execution_sandbox"
+CHECK_BIN="target/release/check-digest-history"
 
 ACTIVE_CLUSTER_PID=""
 cleanup() {
@@ -49,8 +49,8 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-echo "=== [1/4] Building binaries ==="
-cargo build --bin raft_replicated_order_matching_and_execution_sandbox --bin check-digest-history
+echo "=== [1/4] Building release binaries ==="
+cargo build --release --bin raft_replicated_order_matching_and_execution_sandbox --bin check-digest-history
 
 mkdir -p runtime/replay results/seed_sensitivity results/replay results/figures
 rmdir results/logs results/metrics results/validation 2>/dev/null || true

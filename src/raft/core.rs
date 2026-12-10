@@ -1,4 +1,16 @@
 //! Pure transition contracts. Election and replication algorithms belong to m03.
+//!
+//! This module defines the frozen pure interfaces shared by consensus
+//! implementations:
+//! 
+//! - [`RaftCore`] - Pure step interface consumed by the effect coordinator
+//! - [`Input`] - Logical inputs to a single owner
+//! - [`CoreStatus`] - Read-only safety metadata
+//! - [`State`] - Volatile node role
+//! - [`LogEntry`] - One-based replicated log metadata
+//! - [`HardState`] - Persistent term and vote
+//! - [`RaftConfig`] - Core initialization parameters
+//! - [`EntryKind`] - Opaque command or internal no-op
 
 use super::{PersistToken, Ready, rpc::Message};
 use crate::common::Outcome;
@@ -97,18 +109,32 @@ pub enum Input {
     PersistFailed(PersistToken),
 }
 
+
 /// Pure step interface implemented by consensus cores and deterministic fixtures.
+///
+/// Implementations must not perform I/O. All externally visible actions are
+/// expressed through the returned [`Ready`].
 ///
 /// Persist tokens must increase strictly within an incarnation. Ready.apply must
 /// be contiguous and committed; status must reflect transitions immediately.
 /// The coordinator validates completions before forwarding them here. Restarts
 /// construct a fresh owner and replay the committed prefix from index one.
 pub trait RaftCore {
-    /// Advance deterministic in-memory state and describe effects.
+    /// Advances deterministic in-memory state by one input and returns its effects.
+    ///
+    /// Consumes `input`, mutates volatile state (and pending persistent state),
+    /// and returns a [`Ready`] describing the ordered effects the owner must
+    /// execute.
     fn step(&mut self, input: Input) -> Ready;
-    /// Observe leadership and commitment without I/O.
+    /// Observes leadership and commitment without I/O.
+    ///
+    /// Returns a [`CoreStatus`] snapshot reflecting the current in-memory state.
     fn status(&self) -> CoreStatus;
     /// Whether a safety invariant or counter failure requires the owner to halt.
+    ///
+    /// Returns `true` once the core has entered a fail-stop state; the owner
+    /// must not submit further inputs or execute further effects. Defaults to
+    /// `false`.
     fn failed(&self) -> bool {
         false
     }

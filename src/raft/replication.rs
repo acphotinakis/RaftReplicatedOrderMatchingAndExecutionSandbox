@@ -54,6 +54,15 @@ pub struct ReplicationCore {
 impl ReplicationCore {
     /// Recover a full synchronized log. `committed` is supplied by the caller;
     /// normally zero on restart, but may represent a validated live prefix.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`InvalidRecovery`] if the supplied entries are not contiguous
+    /// with strictly increasing terms bounded by `hard.current_term`,
+    /// `committed` exceeds the log's last index, or the embedded election
+    /// configuration is rejected.
+    ///
+    /// [`InvalidRecovery`]: ReplicationError::InvalidRecovery
     pub fn new(
         config: RaftConfig,
         members: [u64; 3],
@@ -128,6 +137,16 @@ impl ReplicationCore {
     pub fn election_failure(&self) -> Option<ElectionError> {
         self.election.failure()
     }
+    /// Queue the next append (or heartbeat) for `peer` into `ready.send`.
+    ///
+    /// Reuses the outstanding inflight correlation when one is already
+    /// pending and only appends more entries; otherwise allocates a fresh
+    /// request id. Records [`InvalidRecovery`] or [`CounterExhausted`] and
+    /// returns without emitting a send if the correlation cannot be
+    /// validated or the range cannot be computed.
+    ///
+    /// [`InvalidRecovery`]: ReplicationError::InvalidRecovery
+    /// [`CounterExhausted`]: ReplicationError::CounterExhausted
     fn send_append(&mut self, peer: u64, ready: &mut Ready) {
         let Some(progress) = self.progress.get(&peer).copied() else {
             return;
@@ -194,6 +213,11 @@ impl ReplicationCore {
             },
         ));
     }
+    /// Append the leadership no-op entry, persist it, and initialize peer progress.
+    ///
+    /// Records [`CounterExhausted`] if the next log index cannot be computed.
+    ///
+    /// [`CounterExhausted`]: ReplicationError::CounterExhausted
     fn become_leader(&mut self, ready: &mut Ready) {
         let Some(next) = self.log.last_index().checked_add(1) else {
             self.failure = Some(ReplicationError::CounterExhausted);
@@ -228,6 +252,17 @@ impl ReplicationCore {
             }
         }
     }
+    /// Handle an incoming [`Rpc::AppendEntries`] from the leader.
+    ///
+    /// Validates the transmitted range, truncates any conflicting
+    /// uncommitted suffix, extends the local log with the new entries, and
+    /// applies the leader's committed index. Always pushes an
+    /// [`Rpc::AppendResponse`] into `ready.send`. Records [`CommittedConflict`]
+    /// if a received entry would overwrite a committed one.
+    ///
+    /// [`Rpc::AppendEntries`]: super::rpc::Rpc::AppendEntries
+    /// [`Rpc::AppendResponse`]: super::rpc::Rpc::AppendResponse
+    /// [`CommittedConflict`]: ReplicationError::CommittedConflict
     fn append_request(&mut self, from: u64, message: &Message, ready: &mut Ready) {
         let Rpc::AppendEntries {
             correlation,
@@ -319,6 +354,15 @@ impl ReplicationCore {
             },
         ));
     }
+    /// Process a follower's response to an outgoing append.
+    ///
+    /// Ignores responses that do not match the current leader term, do not
+    /// echo the in-flight correlation, or (on success) report a mismatched
+    /// match index. Updates the peer's progress and dispatches the next
+    /// append when the peer still lags the leader's log. Records
+    /// [`CounterExhausted`] if progress counters cannot be advanced.
+    ///
+    /// [`CounterExhausted`]: ReplicationError::CounterExhausted
     fn append_response(&mut self, from: u64, message: &Message, ready: &mut Ready) {
         let Rpc::AppendResponse {
             correlation,
@@ -367,6 +411,13 @@ impl ReplicationCore {
             self.send_append(from, ready);
         }
     }
+    /// Append a client proposal to the leader log and replicate it.
+    ///
+    /// The new entry is persisted, cached as a pending proposal, and an
+    /// append is dispatched to every peer with no inflight request. Records
+    /// [`CounterExhausted`] if the next log index cannot be computed.
+    ///
+    /// [`CounterExhausted`]: ReplicationError::CounterExhausted
     fn propose(&mut self, bytes: Vec<u8>, reply_to: u64, ready: &mut Ready) {
         let Some(index) = self.log.last_index().checked_add(1) else {
             self.failure = Some(ReplicationError::CounterExhausted);
@@ -399,6 +450,16 @@ impl ReplicationCore {
             }
         }
     }
+    /// Acknowledge an application delivery, replying to the original client.
+    ///
+    /// Updates [`last_applied`] and, when this index was a local proposal,
+    /// emits a [`Reply::Applied`] if the proposal's term is still the leader
+    /// term and the entry is committed at that term; otherwise emits
+    /// [`Reply::Retryable`].
+    ///
+    /// [`last_applied`]: ReplicationCore::last_applied
+    /// [`Reply::Applied`]: super::effects::Reply::Applied
+    /// [`Reply::Retryable`]: super::effects::Reply::Retryable
     fn applied(&mut self, index: u64, outcome: Outcome, ready: &mut Ready) {
         self.last_applied = self.last_applied.max(index);
         if let Some(proposal) = self.pending_proposals.remove(&index) {
@@ -421,6 +482,13 @@ impl ReplicationCore {
             }
         }
     }
+    /// Advance the committed index to the highest term-matching majority index.
+    ///
+    /// Scans indices from the largest candidate (minimum of own
+    /// synchronization index, own log end, and the best peer match) down to
+    /// `committed + 1`, committing the first one whose term equals the
+    /// current leader term. Does nothing when not leader or when the current
+    /// term has not yet been replicated on a majority.
     fn advance_commit(&mut self) {
         let term = self.election.hard_state().current_term;
         let max_peer_match = self
@@ -440,6 +508,18 @@ impl ReplicationCore {
             }
         }
     }
+    /// Queue application deliveries for entries committed since the last drain.
+    ///
+    /// Emits one [`Apply`] per index in `(queued_apply, committed]`, attaching
+    /// the tracked [`Proposal`] only while the current term is still leader
+    /// and matches the proposal's admission term. Records
+    /// [`CounterExhausted`] or [`InvalidRecovery`] if the entry offsets
+    /// cannot be located.
+    ///
+    /// [`Apply`]: super::effects::Apply
+    /// [`Proposal`]: super::effects::Proposal
+    /// [`CounterExhausted`]: ReplicationError::CounterExhausted
+    /// [`InvalidRecovery`]: ReplicationError::InvalidRecovery
     fn emit_apply(&mut self, ready: &mut Ready) {
         let role = self.election.status().role;
         let term = self.election.hard_state().current_term;

@@ -1,8 +1,14 @@
 //! Election state machine for the fixed three-member cluster.
 //!
-//! Drive through `EffectCoordinator`: it serializes ordinary inputs while an
+//! Drive through [`EffectCoordinator`]: it serializes ordinary inputs while an
 //! emitted persistence batch is pending. Replication, leader no-op and commit
 //! belong to the following milestones and are not implemented here.
+//!
+//! # Main Types
+//!
+//! - [`ElectionCore`] - Follower/candidate/leader election over logical ticks
+//! - [`ElectionError`] - Fail-stop election errors
+//! - [`RecoveredElection`] - Recovered persistent metadata
 use super::{
     CoreStatus, EffectCoordinator, HardState, Input, PersistBatch, PersistToken, RaftConfig,
     RaftCore, Ready, Reply, State, Timer,
@@ -55,8 +61,25 @@ pub struct ElectionCore {
 }
 
 impl ElectionCore {
-    /// Construct a follower from synchronized state and a fixed membership.
-    /// The supplied timeout range must be positive and inclusive.
+    /// Constructs a follower from synchronized state and a fixed membership.
+    ///
+    /// # Arguments
+    ///
+    /// * `config` - Node identity and deterministic RNG seed
+    /// * `members` - The three distinct member identities, including this node
+    /// * `recovered` - Synchronized hard state and last log position
+    /// * `min_timeout` - Inclusive lower bound for election timeouts in ticks
+    /// * `max_timeout` - Inclusive upper bound for election timeouts in ticks
+    ///
+    /// The timeout range must be positive and inclusive, and the membership
+    /// must contain `config.node_id`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`InvalidConfiguration`] if membership, timer bounds, vote, or
+    /// recovered log metadata are invalid.
+    ///
+    /// [`InvalidConfiguration`]: ElectionError::InvalidConfiguration
     pub fn new(
         config: RaftConfig,
         members: [u64; 3],
@@ -121,6 +144,16 @@ impl ElectionCore {
     pub fn vote_count(&self) -> usize {
         self.votes.len()
     }
+    /// Record the current hard state as the pending persistence batch.
+    ///
+    /// Allocates the next [`PersistToken`], stores it as the pending token,
+    /// and writes a [`PersistBatch`] into `ready.persist`. Returns `true` on
+    /// success, or records [`CounterExhausted`] and returns `false` when the
+    /// token cannot be incremented.
+    ///
+    /// [`PersistToken`]: super::effects::PersistToken
+    /// [`PersistBatch`]: super::effects::PersistBatch
+    /// [`CounterExhausted`]: ElectionError::CounterExhausted
     pub(crate) fn persist(&mut self, ready: &mut Ready) -> bool {
         let Some(id) = self.token.checked_add(1) else {
             self.failure = Some(ElectionError::CounterExhausted);
@@ -137,14 +170,24 @@ impl ElectionCore {
         });
         true
     }
+    /// Update the cached last log index and term after a local append.
     pub(crate) fn set_log_end(&mut self, index: u64, term: u64) {
         self.last_index = index;
         self.last_term = term;
     }
+    /// Redraw the election countdown and emit the resulting timer effect.
     fn reset_timer(&mut self, ready: &mut Ready) {
         let ticks = self.timer.reset();
         ready.timers.push(Timer::Election(ticks));
     }
+    /// Push an outgoing message from this node into the ready batch.
+    ///
+    /// # Arguments
+    ///
+    /// * `ready` - Transition accumulator receiving the send
+    /// * `to` - Destination member id
+    /// * `id` - Request id echoed in the message envelope
+    /// * `rpc` - Typed RPC body
     fn send(&self, ready: &mut Ready, to: u64, id: u64, rpc: Rpc) {
         ready.send.push((
             to,
@@ -156,6 +199,14 @@ impl ElectionCore {
             },
         ));
     }
+    /// Advance the logical clock, starting an election when the timer expires.
+    ///
+    /// Does nothing while leader or while the timer has not expired. On
+    /// expiry, increments the term, votes for self, transitions to candidate,
+    /// persists the new state, requests votes from every peer, and resets the
+    /// timer. Records [`CounterExhausted`] if the term cannot be incremented.
+    ///
+    /// [`CounterExhausted`]: ElectionError::CounterExhausted
     fn tick(&mut self) -> Ready {
         let mut ready = Ready::default();
         if self.role == State::Leader || !self.timer.tick() {
@@ -192,6 +243,14 @@ impl ElectionCore {
         self.reset_timer(&mut ready);
         ready
     }
+    /// Handle a received RPC from a peer member.
+    ///
+    /// Rejects messages that are not addressed by the claimed sender, that
+    /// originate from this node, or that come from outside the membership.
+    /// A higher term forces a step-down and clears any recorded vote; the
+    /// response then depends on the RPC variant (vote grant, vote tally,
+    /// leader hint, or a bare step-down acknowledgement). Emits any
+    /// resulting persistence, send, and timer effects.
     fn receive(&mut self, from: u64, message: Message) -> Ready {
         let mut ready = Ready::default();
         if from != message.from || from == self.node || !self.members.contains(&from) {
@@ -277,6 +336,7 @@ impl ElectionCore {
         ready
     }
 }
+
 impl RaftCore for ElectionCore {
     fn step(&mut self, input: Input) -> Ready {
         if self.failure.is_some() {

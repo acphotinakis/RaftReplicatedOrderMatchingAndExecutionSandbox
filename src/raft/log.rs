@@ -8,6 +8,10 @@ pub struct Log {
 }
 impl Log {
     /// Build a log from synchronized contiguous, nondecreasing entries.
+    ///
+    /// Returns `None` if any entry's index is off by one, its term is zero,
+    /// its term is less than a preceding entry's term, or its term exceeds
+    /// `current_term`.
     pub fn new(entries: Vec<LogEntry>, current_term: u64) -> Option<Self> {
         let mut prior = 0;
         for (offset, e) in entries.iter().enumerate() {

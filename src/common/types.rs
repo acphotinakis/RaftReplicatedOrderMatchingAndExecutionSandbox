@@ -1,7 +1,7 @@
 //! Shared bounded domain types and the cross-milestone digest record.
 //!
-//! Pricing and cash are integer ticks (1 tick = 0.0001 USD at the accepted MVP
-//! scale, D-08); quantities are integer lots (1 lot = 1 share). Floating point
+//! Pricing and cash are integer ticks (1 tick = 0.0001 USD; 
+//! quantities are integer lots (1 lot = 1 share). Floating point
 //! is forbidden in the deterministic core, so every constructor here validates
 //! against a *configured bound window* and returns [`super::error::CommandError`]
 //! instead of panicking. Floats still appear at market-data I/O boundaries

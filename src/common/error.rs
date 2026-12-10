@@ -58,9 +58,9 @@ pub enum CommandError {
     InvalidGenesisAccounts,
 
     /// Equal `(client_id, request_sequence)` offered twice with *different*
-    /// canonical payloads (execution-model §4, row 3). The rejection is not
-    /// cached: the session keeps the digest and outcome of the first
-    /// submission, so the next same-key request is judged against it.
+    /// canonical payloads. The rejection is not cached:
+    /// the session keeps the digest and outcome of the first submission,
+    /// so the next same-key request is judged against it.
     #[error(
         "key conflict: (client {client_id}, sequence {request_sequence}) was already committed with a different canonical payload"
     )]
@@ -71,11 +71,11 @@ pub enum CommandError {
         request_sequence: u64,
     },
 
-    /// Order `qty` was zero or negative (stateless, §3.1).
+    /// Order `qty` was zero or negative.
     #[error("order quantity {0} must be positive")]
     NonPositiveQuantity(i64),
 
-    /// Quote or Trade size was negative (stateless, §3.1).
+    /// Quote or Trade size was negative.
     #[error("quote/trade size {0} must be non-negative")]
     NegativeSize(i64),
 
@@ -83,7 +83,7 @@ pub enum CommandError {
     #[error("price {0} must be positive")]
     NonPositivePrice(i64),
 
-    /// Quote has both sides present and `bid_px >= ask_px` (§3.1).
+    /// Quote has both sides present and `bid_px >= ask_px`.
     #[error("crossed quote: bid {bid_px} must be below ask {ask_px}")]
     CrossedQuote {
         /// Best bid in ticks.
@@ -107,7 +107,7 @@ pub enum CommandError {
         bound_id: &'static str,
     },
 
-    /// Checked arithmetic overflow while planning an effect (§3.2, §6).
+    /// Checked arithmetic overflow while planning an effect.
     #[error("arithmetic overflow in {op}")]
     ArithmeticOverflow {
         /// Name of the planned operation, e.g. `"limit_px * qty"`.
