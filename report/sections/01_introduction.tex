@@ -1,5 +1,7 @@
 \section{Introduction}\label{sec:introduction}
-% - Introduce the project motivation: why financial order matching requires deterministic replicated state machines, consensus, consistency, and fault tolerance.
-% - Provide a self-contained project overview (README summary): fixed 3-node Raft cluster, deterministic order book, portfolio ledger, and historical market-data ingestion/replay pipeline.
-% - State the core research question: whether a Raft-replicated matching engine maintains identical state across replicas during leader crashes, network partitions, and restarts.
-% - Briefly position the work against foundational literature (replicated state machines, Raft consensus, and production Raft systems).
+
+A client may lose its connection just after an order changes its portfolio. If a replacement leader treats the retry as a fresh order, the client may buy twice. If replicas disagree about which order gets priority at a price level, even identical logs can produce different fills. This project asks whether a fixed three-node Raft cluster and a deterministic execution engine preserve identical state at common applied log indexes despite these failures.
+
+The replicated state machine approach combines agreement on inputs and their order with deterministic command execution \cite{Schneider1990RSM}. Raft supplies the ordered log through leader election and majority replication \cite{Ongaro2014Raft}. Here the application is a single-instrument limit order book with price-time priority, a cash and position ledger, and a replicated record of client requests for deduplication. A replay client converts historical market data into a repeatable command workload, while a seeded simulator and a real TCP runtime drive the same consensus and execution cores.
+
+The evaluation separates three questions. Do replicas agree on the committed prefix and on its application results? Do clients obtain one logical execution when they retry after a failure? What execution rates and tail latencies are observed with local matching, synchronous logging, or replicated execution? All three questions are evaluated within a crash-recovery model with fixed membership. A communicating majority and working storage are conditions for eventual progress.

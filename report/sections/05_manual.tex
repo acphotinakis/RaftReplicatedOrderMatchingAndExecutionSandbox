@@ -1,5 +1,68 @@
 \section{Manual}\label{sec:manual}
-% - List build and runtime prerequisites (Rust toolchain, Cargo, optional TeX environment for report generation).
-% - Document how to build, lint, and run the automated test suite.
-% - Provide step-by-step instructions to launch a local 3-node cluster, submit deterministic order workloads, and observe leader failover and state digest parity.
-% - Document key CLI subcommands for market data listing, chart generation, and running the correctness/benchmark demonstrations.
+
+\subsection{Build and Inspect}
+
+Use a Rust toolchain with edition 2024 support, Cargo, Bash, and a machine that permits local TCP connections. Run the following from the project checkout. Historical replay requires a local bar dataset configured for the market and strategy settings. Fetching new data requires Alpaca credentials in the environment or an ignored environment file. The default SPY replay reads a file named \texttt{SPY\_bars.parquet} from the raw bars directory \texttt{data/raw/bars/}.
+
+\begin{verbatim}
+cargo build
+cargo test
+app=raft_replicated_order_matching_\
+and_execution_sandbox
+cargo run --bin "$app" -- list
+cargo run --bin "$app" -- replay --help
+\end{verbatim}
+
+The \texttt{list} command lists the available market data commands. The \texttt{plot} command renders historical bars, quotes, or trades from a local file. For example, the following renders a Parquet bar file for SPY.
+
+\begin{verbatim}
+cargo run --bin "$app" -- plot \
+  --symbol SPY \
+  --data-type bars \
+  --input-file SPY_bars.parquet \
+  --output-file spy.png
+\end{verbatim}
+
+\subsection{Start a Cluster and Replay}
+
+In a first terminal, start three node processes in a fresh runtime directory. In a second terminal, wait for a node log to report that the initial no-op was applied, then run the replay driver against the generated cluster configuration. The driver initializes the execution state, submits the trace in order, and prints applied event and order counts.
+
+\begin{verbatim}
+bash scripts/run_cluster.sh \
+  --runtime-dir runtime/demo \
+  --durability durable
+\end{verbatim}
+\begin{verbatim}
+app=raft_replicated_order_matching_\
+and_execution_sandbox
+cfg=runtime/demo/cluster.toml
+cargo run --bin "$app" -- replay \
+  --cluster-config "$cfg" \
+  --max-bars 250
+\end{verbatim}
+
+Stop the launcher with Ctrl-C after replay and allow it to shut down the nodes. Compare the resulting histories offline. The report contains a verdict, the common indexes checked, the ranges observed for each node, and any violations.
+
+\begin{verbatim}
+d=runtime/demo
+cargo run --bin check-digest-history -- \
+  --input "$d"/node-1/digest-1.log \
+          "$d"/node-2/digest-1.log \
+          "$d"/node-3/digest-1.log \
+  --output "$d"/digest-check.json
+\end{verbatim}
+
+\subsection{Reproduce Failure and Performance Tests}
+
+The failover script runs real-process crash and retry scenarios and records the resulting test logs. The full fault campaign also runs core, simulation, and file tests and emits a manifest of observed verdicts. The benchmark script produces individual repeat measurements and a summary for the four configurations in Table~\ref{tab:bench}.
+
+\begin{verbatim}
+bash scripts/run_failover.sh \
+  --output output/failover
+bash scripts/run_fault_campaign.sh \
+  --output output/correctness
+bash scripts/run_benchmarks.sh \
+  --output output/benchmarks
+\end{verbatim}
+
+To inspect a failover, read the case log for a leader crash after application and before reply. Check that a retry on the replacement leader returns the existing outcome and that portfolio effects occur once. The report PDF builds with \texttt{make -C report} using a TeX installation with \texttt{latexmk} and TikZ.

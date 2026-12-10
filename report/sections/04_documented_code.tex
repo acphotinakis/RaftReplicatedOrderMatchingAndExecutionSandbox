@@ -1,7 +1,26 @@
 \section{Documented Code}\label{sec:documented-code}
-% - Summarize the software architecture as a self-contained module guide for readers without repository access:
-%   * Pure consensus module: state transitions, election timers driven by seeded PRNG, and message-passing trait/API.
-%   * Deterministic execution module: order book data structures, matching rules, portfolio accounts, and canonical state digesting.
-%   * Storage and runtime adapters: atomic WAL/hard-state persistence, Tokio TCP transport, and client session handling.
-%   * Market data ingestion and plotting subsystem: historical bar/quote/trade ingestion, Parquet storage, and chart generation.
-% - Highlight key code-level invariants: typed domain errors, zero floating-point arithmetic in state, and automated test/lint verification.
+
+The Rust library separates consensus, execution, storage, transport, replay, and verification. The command-line program composes these pieces. Table~\ref{tab:modules} describes the component interfaces and the invariants a maintainer should preserve.
+
+\begin{table}[!t]
+\caption{Component responsibilities and contracts.}
+\label{tab:modules}
+\centering
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}lX@{}}
+\toprule
+Component & Responsibility and key contract \\
+\midrule
+Consensus & A transition accepts a tick, peer message, proposal, or completion. It returns work to persist, send, apply, or respond with. Log indexes and terms determine prefix consistency. \\
+Effect coordinator & Releases effects in queue order and waits for the matching storage token. One application delivery may be outstanding. A reply requires the corresponding application outcome and eligible leadership. \\
+Execution & Price-ordered book sides and log-index priority determine fills. Portfolio and session updates use checked integers and typed rejection outcomes. \\
+Runtime and storage & The Tokio driver handles network and timer events. The WAL adapter checks framing and checksums and reports completion only after the selected synchronization policy succeeds. \\
+Replay and market data & Historical bars, quotes, and trades can be stored as Parquet. The replay client submits commands in trace order and retains the original encoded request bytes for retries. \\
+Verification & The simulator schedules delivery and faults using a supplied seed. The digest checker compares canonical state at shared indexes across recorded histories. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The consensus and execution cores contain no socket, filesystem, or wall-clock calls. Consensus receives logical ticks and uses a seeded pseudo-random generator for election timeouts. The execution core consumes committed commands and uses ordered collections or explicit sorting for observable state. Canonical SHA-256 digests cover the replicated state and key components such as the book, fills, accounts, and sessions. Stable ordering in the encoding makes these digests comparable across nodes and process restarts.
+
+Contract tests inject wrong or duplicate persistence completions, delayed application acknowledgments, and leadership changes. Execution tests check priority, reservation accounting, and retry behavior. Recovery fixtures distinguish incomplete log tails from complete corrupt records. The real-process tests add socket, storage, and restart behavior to the core and simulation tests. The offline verifier also exercises adverse fixtures, including histories whose final hashes agree after an earlier divergence.

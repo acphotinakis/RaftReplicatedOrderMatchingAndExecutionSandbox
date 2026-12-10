@@ -1,6 +1,78 @@
 \section{Results}\label{sec:results}
-% - Present the fault-injection correctness results in plain English: leader crash and failover, network partitions, minority isolation, duplicate client retries, and crash recovery.
-% - Report deterministic state parity: all surviving and recovered replicas produce identical canonical state digests at every common applied log index.
-% - Present the four controlled performance baselines (execution only, execution plus WAL flush, memory-only 3-node Raft, and durable 3-node Raft) with throughput and p99 latency comparisons.
-% - Explain the primary bottleneck: synchronous disk flushing dominates commit latency over loopback TCP replication.
-% - Clearly state platform and model qualifications: macOS crash-recovery tests use full sync barriers without claiming physical media durability (which requires Linux fdatasync), and log snapshotting is deferred.
+
+\subsection{Fault Injection and State Agreement}
+% Evidence: collected baseline and seed sensitivity campaign manifests and
+% digest_history_check.json files. Scenario descriptions: experiment specification.
+The fault campaign combined direct protocol tests, a deterministic simulator, file recovery tests, and tests of separate node processes over loopback TCP. Table~\ref{tab:faults} describes the scenarios and their evidence layers. The seed-42 baseline and the campaigns using seeds 7 and 99 each recorded 16 passing scenarios. The campaigns include a clean reference run. Changing the campaign seed probes the seeded parts of the suite, while scripted process and file cases provide controlled crash boundaries.
+
+\begin{table}[!t]
+\caption{Correctness campaign outcomes at each evidence layer.}
+\label{tab:faults}
+\centering
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}lXc@{}}
+\toprule
+Layer & Scenarios and checks & Passed \\
+\midrule
+Core & Stale leader reintegration, rejection of a stale candidate, and conflicting suffix repair. & 3/3 \\
+Simulation & Convergence under unreliable delivery and safe suspension of commits without a quorum. & 2/2 \\
+Files & Crash between append and sync, incomplete tail recovery, and startup refusal on mid-log corruption. & 3/3 \\
+Processes & Clean replay, leader crashes before append, after local sync, after majority replication, and after apply, plus response loss, follower catch-up, and full cluster restart. & 8/8 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+To compare histories, the offline checker first verifies index continuity within each node incarnation. At indexes shared by the histories, it compares the term and canonical digests for the log prefix, execution state, and individual state components. This detects a disagreement that could disappear before the final state. The baseline and both seed sensitivity checks each covered four common indexes and found zero violations. Thus $\Delta D=0$ denotes equal digests at the compared indexes. A lagging replica may still be at an earlier index while the cluster is running.
+
+For the process retry cases, a lost response or a crash before the reply did not create a second logical order execution. Follower catch-up and cold restart demonstrated progress with a working majority. In the quorum-loss simulation, the surviving node did not commit new operations. These observations support safety, effectively-once logical execution, and conditional liveness for the tested schedules.
+
+\subsection{Bounded Model Checking and Durability}
+% Evidence: results/tlc_formal/{tool-provenance.txt,tlc-check.log,tlc-negative.log}
+% and the matching model configuration at the provenance revision.
+The earlier evaluation deferred formal verification. A later TLC 2.19 run completed a breadth-first search of a bounded TLA+ model with three nodes, at most two terms and two log entries, one client and command, at most two messages in flight, and a crash bound of one. TLC reported 129,334,539 distinct states, a search depth of 69, an empty queue, and no invariant errors. The negative control terminated during setup because TLC could not locate its configuration, so it did not demonstrate invariant violation detection. The completed run checks the stated invariants within the finite model. Correspondence with every Rust execution and unbounded liveness remain open.
+
+On the Apple M5 Pro evaluation host (macOS, Darwin 25.6.0), the crash-recovery protocol tests passed using \texttt{F\_FULLFSYNC}. The campaign classifies these runs as non-durable for physical media certification. That certification requires a Linux reference run using \texttt{fdatasync} with verified drive write-cache flushing. Log compaction and snapshot installation were deferred.
+
+\subsection{Controlled Performance Baselines}
+% Evidence: results/baseline_2026-12-10/benchmarks/b{1,2,3,4}.json.
+% Endpoint values in the earlier docs/report.md come from a separate run.
+The collected benchmarks used the same seeded command workload and initial accounts in each configuration. Each configuration ran five repeats with 20 warm-up and 100 measured operations per repeat. The execution-only and local-WAL modes ran on one node. Both Raft modes used three nodes and loopback TCP. CPU placement and frequency were uncontrolled. The benchmark reports record the same final state digest across configurations.
+
+\begin{table}[!t]
+\caption{Collected benchmark medians. Offered and achieved rates are operations per second.}
+\label{tab:bench}
+\centering
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}Xrrr@{}}
+\toprule
+Configuration & Offered & Achieved & Intended p99 \\
+\midrule
+Execution only & 5,000 & 5,050.14 & $1.46\,\mu$s \\
+Execution and synced WAL & 200 & 200.80 & 4.02 ms \\
+Memory-only Raft & 500 & 504.76 & $223.54\,\mu$s \\
+Raft and synced WAL & 100 & 33.21 & 2.00 s \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Intended latency measures from the scheduled arrival to the outcome, including time waiting to issue the operation. Service latency measures from actual issue to outcome. The Raft mode with synchronized storage ran below its offered rate in all five repeats. Its median per-repeat service p99 was about 39.02 ms, compared with about 2.00 s for intended p99. The gap shows the contribution of waiting under the offered schedule. The throughput and latency values in Table~\ref{tab:bench} describe different offered rates. They show the cost of the tested synchronized configuration, while a matched-rate sweep would be needed to separate synchronization cost from queueing and estimate a capacity curve.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.83\textwidth]{figures/benchmark_p99_latency.png}
+\caption{Median intended and service p99 latency on a logarithmic axis. Dots show individual repeats, and whiskers show the reported 95\% intervals for intended p99. Execution only (B1), execution with a synchronized write-ahead log (B2), memory-only Raft (B3), and Raft with synchronized storage (B4) appear from left to right.}
+\label{fig:benchmark}
+\end{figure*}
+
+Figure~\ref{fig:benchmark} shows both latency measures and the variation across repeats. With five repeats, the reported intervals reflect a small set of runs on one machine. The experiment used no Linux hardware counter measurements.
+
+\subsection{Historical Replay}
+% Evidence: results/replay/*.log and paired *_digest_check.json reports.
+The replay matrix ran both storage modes at five bar limits from 250 to 10,000. Each case ran once. All ten offline digest checks passed. At the largest workload, both modes checked 20,668 common applied indexes without a mismatch. The replay logs record 20,000 market events and 667 applied orders in each mode. Figure~\ref{fig:replay} shows elapsed time, which includes replay-client work and waiting for outcomes. At 10,000 bars, memory-only mode took 759.96 s and synchronized mode took 1,325.75 s. These single observations describe workload scaling for the recorded runs.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.92\textwidth]{figures/replay_scaling.png}
+\caption{Elapsed time (left) and effective throughput on a logarithmic axis (right) for memory-only Raft and Raft with synchronized storage. Each point is one replay run. Throughput counts the initialization command, applied market events, and applied orders.}
+\label{fig:replay}
+\end{figure*}

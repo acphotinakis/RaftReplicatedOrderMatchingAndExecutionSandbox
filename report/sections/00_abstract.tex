@@ -1,5 +1,7 @@
 \begin{abstract}
-% - State the distributed systems problem: replicating an order-matching and portfolio state machine with strong consistency and fault tolerance.
-% - Summarize the core approach: a 3-node Raft consensus cluster coupled with a deterministic Central Limit Order Book and integer-only accounting.
-% - Highlight key findings: bit-for-bit state parity across leader failures and crash recovery, plus throughput/latency trade-offs between network replication and synchronous disk flushing.
+Agreement on a replicated log is only one requirement for consistent order execution. Replicas must also compute identical fills, balances, and retry outcomes from that log. This project implements a fixed three-node Raft cluster coupled to a deterministic limit order book and integer portfolio ledger. All 16 evaluated scenarios passed across core, simulated, file recovery, and real-process tests. An offline checker found no digest disagreements at the common applied indexes it examined. In the collected loopback benchmarks, Raft with synchronized storage completed a median of 33.21 operations per second at an offered rate of 100 and exhibited substantial queueing. macOS crash and recovery tests exercised the synchronization protocol, while physical media durability remains unverified.
 \end{abstract}
+
+\begin{IEEEkeywords}
+Raft, replicated state machines, deterministic execution, crash recovery, fault injection
+\end{IEEEkeywords}

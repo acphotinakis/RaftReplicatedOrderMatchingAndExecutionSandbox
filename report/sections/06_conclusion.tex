@@ -1,4 +1,10 @@
 \section{Conclusions}\label{sec:conclusions}
-% - Synthesize what the project demonstrated: Raft consensus coupled with a deterministic integer-only matching engine guarantees identical replicated state across leader failures and restarts.
-% - Summarize the key systems trade-off observed: synchronous WAL durability is the dominant cost compared to in-memory consensus replication.
-% - Outline scope boundaries and future work: log compaction via snapshotting, Linux physical durability certification, dynamic cluster membership, and richer order types.
+
+The observed runs show that a fixed Raft cluster can preserve agreement on both the log and the resulting order book and portfolio state through the tested failures. Ordered application makes each replica derive the same fills from the same prefix, while the replicated session table protects a retry from repeating an economic mutation. Comparing histories at common indexes makes this claim testable even when replicas make progress at different speeds.
+
+Synchronized Raft with the tested offered load fell behind its arrival schedule. The large difference between intended and service tail latency shows why a performance evaluation needs to account for waiting as well as request execution. A matched-rate load sweep and timed recovery experiments would quantify the cost and duration of those effects more directly.
+
+The evaluation is limited to a fixed three-node cluster, a single instrument, loopback transport, and the tested crash-recovery model. It leaves physical media durability to a reference Linux experiment, and the bounded model result leaves larger configurations open. Further work includes log compaction and snapshot installation, an operational recovery study with measured interruption and catch-up times, and richer market and portfolio behavior.
+
+\paragraph{Drafting method}
+The manuscript draft used the scientific-writing workflow described in \cite{Kassis2026ScientificAgentSkills} to organize evidence and distinguish recorded results from their interpretation.

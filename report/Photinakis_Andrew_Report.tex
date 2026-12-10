@@ -3,6 +3,8 @@
 % --- Typography & Math Packages ---
 \usepackage{amsmath,booktabs,tabularx}
 \usepackage{microtype}
+\usepackage{graphicx,tikz}
+\usetikzlibrary{arrows.meta,positioning}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
 \usepackage{fancyhdr}
@@ -33,15 +35,15 @@
 \begin{document}
 
 % --- Title & Author ---
-\title{Deterministic Order Matching and Portfolio Execution\\over Raft Consensus}
+\title{Deterministic Order Matching and Portfolio Execution over Raft Consensus}
 
 \author{
   \IEEEauthorblockN{Andrew Photinakis}
   \IEEEauthorblockA{Department of Computer Science\\
-  Golisano College of Computing and Information Sciences\\
-  Rochester Institute of Technology\\
-  Rochester, New York, USA\\
-  acp7795@rit.edu}
+    Golisano College of Computing and Information Sciences\\
+    Rochester Institute of Technology\\
+    Rochester, New York, USA\\
+    acp7795@rit.edu}
 }
 
 \maketitle
@@ -56,9 +58,6 @@
 \input{sections/06_conclusion.tex}
 
 % --- Bibliography ---
-% Temporary \nocite{*} so BibTeX builds cleanly while section prose is scaffolded;
-% replace with in-text \cite{...} calls as sections are drafted.
-\nocite{*}
 \bibliographystyle{IEEEtran}
 \bibliography{IEEEabrv,research-library}
 
