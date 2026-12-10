@@ -197,6 +197,9 @@ pub enum MarketCommand {
         /// Optional normalized trace JSONL file.
         #[arg(long)]
         trace: Option<PathBuf>,
+        /// Optional maximum number of bars to replay from the Parquet dataset.
+        #[arg(long)]
+        max_bars: Option<usize>,
         /// Deterministic PRNG seed for client retry jitter.
         #[arg(long, default_value_t = 1)]
         rng_seed: u64,

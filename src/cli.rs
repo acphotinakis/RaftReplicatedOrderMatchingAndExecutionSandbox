@@ -403,6 +403,7 @@ pub fn run(command: MarketCommand) -> Result<(), Box<dyn Error>> {
             strategy_config,
             manifest,
             trace,
+            max_bars,
             rng_seed,
         } => {
             let cluster_cfg = ClusterConfig::from_toml_file(&cluster_config)?;
@@ -445,7 +446,10 @@ pub fn run(command: MarketCommand) -> Result<(), Box<dyn Error>> {
                 );
             } else {
                 let bars_path = format!("data/raw/bars/{}_bars.parquet", market_cfg.symbol);
-                let bars = load_closed_bars_from_parquet(Path::new(&bars_path))?;
+                let mut bars = load_closed_bars_from_parquet(Path::new(&bars_path))?;
+                if let Some(limit) = max_bars {
+                    bars.truncate(limit);
+                }
                 println!(
                     "Running lockstep replay: symbol={}, bars={}, sma={}/{}, qty={}, durability={}",
                     market_cfg.symbol,

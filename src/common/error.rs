@@ -1,10 +1,10 @@
 //! Typed errors for the shared contract layer: canonical command encoding
-//! (m00-t02), bounded price/quantity constructors, and digest records.
+//! , bounded price/quantity constructors, and digest records.
 //!
 //! Every variant is deterministic by construction: it carries only decoded
 //! values and byte offsets, never pointers, addresses, or host-specific text.
 //! `apply` reuses these errors as its rejection reasons so that one invalid
-//! input maps to the same outcome on every replica (execution-model §5.1).
+//! input maps to the same outcome on every replica.
 
 use thiserror::Error;
 
