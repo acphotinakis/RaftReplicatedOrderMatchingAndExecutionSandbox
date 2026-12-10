@@ -1,0 +1,14 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running tests/raft_commit.rs (target/debug/build/raft_replicated_order_matching_and_execution_sandbox/c89feb7f126c8c4d/out/raft_commit-c89feb7f126c8c4d)
+
+running 7 tests
+test follower_commit_bounded_by_verified_request_end ... ok
+test leader_noop_advances_prior_term_prefix_and_delivers_in_order ... ok
+test no_dependent_send_or_self_quorum_credit_before_persistence_completion ... ok
+test step_down_suppresses_client_success_even_with_inflight_apply ... ok
+test delayed_apply_remains_contiguous_without_duplicate_inflight_delivery ... ok
+test non_leader_propose_returns_not_leader_without_mutating_log ... ok
+test current_term_commitment_rule_blocks_direct_prior_term_commit ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

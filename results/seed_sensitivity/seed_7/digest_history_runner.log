@@ -1,0 +1,2 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running `target/debug/check-digest-history --input tests/fixtures/digest_history/valid_3node.jsonl --output results/seed_sensitivity/seed_7/digest_history_check.json`

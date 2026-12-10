@@ -1,0 +1,13 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running tests/end_to_end.rs (target/debug/build/raft_replicated_order_matching_and_execution_sandbox/b41b71e3fda1805f/out/end_to_end-b41b71e3fda1805f)
+
+running 6 tests
+test f01_golden_reference_replay_three_nodes_converge ... ok
+test f02_crash_before_append_retries_safely ... ok
+test f08_f14_supporting_stale_leader_stepdown_and_quorum_loss ... ok
+test f06_f07_crash_after_apply_before_reply_and_network_response_loss ... ok
+test f11_f15_follower_catchup_and_full_cluster_cold_restart ... ok
+test f04_f05_crash_after_sync_and_after_majority_replication ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.79s
+

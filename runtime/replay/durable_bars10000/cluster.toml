@@ -1,0 +1,27 @@
+durability_mode = "durable"
+election_timeout_min_ticks = 10
+election_timeout_max_ticks = 20
+tick_interval_ms = 50
+max_frame_bytes = 1048576
+max_inbound_queue = 256
+max_outbound_queue = 256
+max_digest_history = 100000
+evidence_mode = true
+
+[[nodes]]
+id = 1
+peer_addr = "127.0.0.1:51411"
+client_addr = "127.0.0.1:51414"
+data_dir = "runtime/replay/durable_bars10000/node-1"
+
+[[nodes]]
+id = 2
+peer_addr = "127.0.0.1:51412"
+client_addr = "127.0.0.1:51415"
+data_dir = "runtime/replay/durable_bars10000/node-2"
+
+[[nodes]]
+id = 3
+peer_addr = "127.0.0.1:51413"
+client_addr = "127.0.0.1:51416"
+data_dir = "runtime/replay/durable_bars10000/node-3"

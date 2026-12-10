@@ -3,7 +3,7 @@ set -euo pipefail
 
 export PATH="/opt/homebrew/bin:$HOME/.cargo/bin:$PATH"
 
-BENCH_DIR="${1:-results/baseline_2026-12-09/benchmarks}"
+BENCH_DIR="${1:-results/baseline_2026-12-10/benchmarks}"
 REPLAY_DIR="${2:-results/replay}"
 FIG_DIR="${3:-results/figures}"
 REPORT_FIG_DIR="report/figures"

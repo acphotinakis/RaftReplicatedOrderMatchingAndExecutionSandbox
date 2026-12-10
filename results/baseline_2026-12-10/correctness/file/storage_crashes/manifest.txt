@@ -1,0 +1,12 @@
+seed=42
+os=Darwin
+sync_primitive=macos-f-fullfsync-non-reference-platform
+durability_label=non-durable
+scenarios_verified=7
+verified=F03_append_before_sync
+verified=F03_F13_torn_tail
+verified=sync_failpoint_error
+verified=truncate_failpoint_crash
+verified=rename_failpoint_hardstate
+verified=F16_mid_log_corruption
+verified=platform_durability_label

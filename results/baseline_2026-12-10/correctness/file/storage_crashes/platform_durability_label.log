@@ -1,0 +1,5 @@
+scenario=platform_durability_label
+os=macos
+durability_label=non-durable
+g3_certifiable=false
+verified_g3_certifiable=false

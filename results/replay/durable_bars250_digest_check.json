@@ -1,0 +1,35 @@
+{
+  "verdict": "PASS",
+  "files_read": [
+    "runtime/replay/durable_bars250/node-1/digest-1.log",
+    "runtime/replay/durable_bars250/node-2/digest-1.log",
+    "runtime/replay/durable_bars250/node-3/digest-1.log"
+  ],
+  "total_records": 1561,
+  "streams": [
+    {
+      "node": 1,
+      "incarnation": 1,
+      "first_index": 1,
+      "last_index": 520,
+      "record_count": 520
+    },
+    {
+      "node": 2,
+      "incarnation": 1,
+      "first_index": 1,
+      "last_index": 520,
+      "record_count": 520
+    },
+    {
+      "node": 3,
+      "incarnation": 1,
+      "first_index": 1,
+      "last_index": 521,
+      "record_count": 521
+    }
+  ],
+  "max_common_index": 520,
+  "common_indexes_checked": 520,
+  "violations": []
+}

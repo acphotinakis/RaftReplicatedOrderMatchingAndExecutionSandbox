@@ -1,0 +1,149 @@
+[2026-12-10T20:04:38Z INFO  raft_replicated_order_matching_and_execution_sandbox (main)] Starting rromes v0.1.0
+Running lockstep replay: symbol=SPY, bars=1000, sma=5/20, qty=10, durability=non-durable
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: Genesis applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6827500 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #1 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6825600 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #2 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6861100 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #3 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6863700 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #4 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6865600 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #5 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6861900 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #6 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6864900 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #7 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6864300 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #8 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6866500 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #9 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6864600 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #10 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6866600 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #11 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6864300 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #12 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6862900 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #13 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6864400 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #14 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6864200 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #15 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6861600 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #16 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6860000 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #17 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6857900 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #18 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6859900 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #19 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6858400 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #20 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6861800 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #21 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6859000 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #22 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6859600 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #23 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6858500 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #24 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6859801 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #25 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6857200 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #26 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6858300 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #27 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6854900 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #28 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6858000 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #29 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6855800 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #30 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6859499 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #31 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6847700 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #32 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6860350 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #33 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6859000 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #34 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6835700 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #35 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6824700 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #36 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6822300 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #37 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6821800 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #38 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6824400 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #39 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6816879 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #40 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6809400 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #41 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6819200 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #42 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6814700 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #43 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6810700 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #44 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6809200 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #45 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6808400 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #46 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6812250 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #47 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6801301 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #48 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6806050 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #49 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6834600 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #50 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6836000 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #51 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6831800 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #52 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6836450 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #53 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6831500 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #54 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6835700 client=2
+[2026-12-10T20:04:38Z INFO  rromes::replay::driver (main)] replay: order #55 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6832724 client=2
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: order #56 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6834600 client=2
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: order #57 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6832600 client=2
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: order #58 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6831600 client=2
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: order #59 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6830102 client=2
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: order #60 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6831500 client=2
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: order #61 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6829300 client=2
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: order #62 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6829000 client=2
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: order #63 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6826000 client=2
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: order #64 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6828900 client=2
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: order #65 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6825792 client=2
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: order #66 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6827700 client=2
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: order #67 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6827400 client=2
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: order #68 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: submitting order side=Buy qty=10 price=6829000 client=2
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: order #69 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: submitting order side=Sell qty=10 price=6847900 client=2
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: order #70 applied (ApplyResponse { duplicate: false, outcome: Ok(BookResult { fills: [] }) })
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: order not submitted (NoNextBar)
+[2026-12-10T20:04:39Z INFO  rromes::replay::driver (main)] replay: complete (market_events=2000, orders_applied=70, not_submitted=1)
+Replay complete: market_events_applied=2000, orders_applied=70, not_submitted=1
+real 1.15
+user 0.01
+sys 0.07

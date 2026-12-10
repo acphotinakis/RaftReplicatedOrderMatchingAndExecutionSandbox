@@ -1,0 +1,35 @@
+{
+  "verdict": "PASS",
+  "files_read": [
+    "runtime/replay/memory_only_bars1000/node-1/digest-1.log",
+    "runtime/replay/memory_only_bars1000/node-2/digest-1.log",
+    "runtime/replay/memory_only_bars1000/node-3/digest-1.log"
+  ],
+  "total_records": 6214,
+  "streams": [
+    {
+      "node": 1,
+      "incarnation": 1,
+      "first_index": 1,
+      "last_index": 2071,
+      "record_count": 2071
+    },
+    {
+      "node": 2,
+      "incarnation": 1,
+      "first_index": 1,
+      "last_index": 2071,
+      "record_count": 2071
+    },
+    {
+      "node": 3,
+      "incarnation": 1,
+      "first_index": 1,
+      "last_index": 2072,
+      "record_count": 2072
+    }
+  ],
+  "max_common_index": 2071,
+  "common_indexes_checked": 2071,
+  "violations": []
+}

@@ -1,0 +1,3 @@
+   Compiling raft_replicated_order_matching_and_execution_sandbox v0.1.0 (/Users/acphotinakis/dev/raft_replicated_order_matching_and_execution_sandbox)
+    Finished `bench` profile [optimized] target(s) in 0.59s
+     Running scripts/bench/matcher.rs (target/release/build/raft_replicated_order_matching_and_execution_sandbox/3e86238ff3214110/out/matcher-3e86238ff3214110)

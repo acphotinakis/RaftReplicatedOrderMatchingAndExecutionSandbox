@@ -1,0 +1,7 @@
+scenario=truncate_failpoint_crash
+os=macos
+durability_label=non-durable
+g3_certifiable=false
+child_exit=44
+dependent_sends_released=false
+recovered_entries=1

@@ -1,0 +1,2 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running `target/debug/check-digest-history --input tests/fixtures/digest_history/valid_3node.jsonl --output results/baseline_2026-12-10/correctness/digest_history_check.json`

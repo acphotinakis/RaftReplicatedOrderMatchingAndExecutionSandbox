@@ -1,0 +1,15 @@
+[15:04:32] Building raft_replicated_order_matching_and_execution_sandbox binary...
+[15:04:32] Using binary: target/debug/raft_replicated_order_matching_and_execution_sandbox
+[15:04:32] Runtime directory: /var/folders/xd/qyf7ywsj1fs1yxy0kd754jsc0000gn/T//rromes_failover.Y7wmqi/cluster (durability=durable)
+[15:04:32] Allocated peer ports: 59081,59082,59083 | client ports: 59084,59085,59086
+[15:04:32] Wrote cluster config: /var/folders/xd/qyf7ywsj1fs1yxy0kd754jsc0000gn/T//rromes_failover.Y7wmqi/cluster/cluster.toml
+[15:04:32] Spawned node-1 (pid=66961, log=/var/folders/xd/qyf7ywsj1fs1yxy0kd754jsc0000gn/T//rromes_failover.Y7wmqi/cluster/node-1.log)
+[15:04:32] Spawned node-2 (pid=66963, log=/var/folders/xd/qyf7ywsj1fs1yxy0kd754jsc0000gn/T//rromes_failover.Y7wmqi/cluster/node-2.log)
+[15:04:32] Spawned node-3 (pid=66965, log=/var/folders/xd/qyf7ywsj1fs1yxy0kd754jsc0000gn/T//rromes_failover.Y7wmqi/cluster/node-3.log)
+3-node cluster running (runtime=/var/folders/xd/qyf7ywsj1fs1yxy0kd754jsc0000gn/T//rromes_failover.Y7wmqi/cluster, ports=59081,59082,59083)
+[15:04:33] Client endpoints: node-1=127.0.0.1:59084 node-2=127.0.0.1:59085 node-3=127.0.0.1:59086
+[15:04:33] Logs: /var/folders/xd/qyf7ywsj1fs1yxy0kd754jsc0000gn/T//rromes_failover.Y7wmqi/cluster/node-{1,2,3}.log
+[15:04:33] Inspect status: target/debug/raft_replicated_order_matching_and_execution_sandbox cluster-status --cluster-config /var/folders/xd/qyf7ywsj1fs1yxy0kd754jsc0000gn/T//rromes_failover.Y7wmqi/cluster/cluster.toml
+Cluster smoke verified; shutting down child PIDs cleanly.
+[15:04:33] Stopping cluster nodes (66961 66963 66965)...
+[15:04:33] Preserved cluster state and logs in: /var/folders/xd/qyf7ywsj1fs1yxy0kd754jsc0000gn/T//rromes_failover.Y7wmqi/cluster
