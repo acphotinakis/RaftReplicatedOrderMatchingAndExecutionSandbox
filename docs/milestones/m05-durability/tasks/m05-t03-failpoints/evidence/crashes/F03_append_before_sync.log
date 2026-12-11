@@ -1,8 +1,0 @@
-scenario=F03_append_before_sync
-os=macos
-durability_label=non-durable
-g3_certifiable=false
-child_exit=42
-dependent_sends_released=false
-recovered_entries=2
-commit_index=0

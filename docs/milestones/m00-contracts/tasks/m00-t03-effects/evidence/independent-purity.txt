@@ -1,5 +1,0 @@
-$ rg -n \b(tokio|async|await|SystemTime|Instant|f32|f64)\b|std::(fs|net|io|time)|Utc::now|rand::|getrandom|thread_rng src/raft src/execution src/common/rng.rs
-exit=1
-
-Reserved modules exported or compiled: []
-PASS: no forbidden imports/types and no runtime placeholder modules compiled.

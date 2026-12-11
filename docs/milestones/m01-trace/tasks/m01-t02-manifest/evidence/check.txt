@@ -1,5 +1,0 @@
-$ cargo check
-    Checking raft_replicated_order_matching_and_execution_sandbox v0.1.0 (/Users/acphotinakis/dev/raft_replicated_order_matching_and_execution_sandbox)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.31s
-
-exit=0

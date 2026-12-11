@@ -1,9 +1,0 @@
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
-     Running tests/cluster_simulation.rs (target/debug/build/raft_replicated_order_matching_and_execution_sandbox/de274ad626a562b5/out/cluster_simulation-de274ad626a562b5)
-deliberate_observer_mismatch_fails: test
-f10_unreliable_transport_converges_with_observer_parity: test
-f14_quorum_loss_halts_commit_and_apply: test
-genesis_and_market_events_replicate_with_per_index_digest_parity: test
-retry_after_lost_response_and_leader_failover_executes_once: test
-
-5 tests, 0 benchmarks

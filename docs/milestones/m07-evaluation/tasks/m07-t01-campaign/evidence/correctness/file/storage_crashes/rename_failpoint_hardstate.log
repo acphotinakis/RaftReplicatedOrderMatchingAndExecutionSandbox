@@ -1,7 +1,0 @@
-scenario=rename_failpoint_hardstate
-os=macos
-durability_label=non-durable
-g3_certifiable=false
-child_exit=45
-dependent_sends_released=false
-retained_term=1

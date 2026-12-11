@@ -1,6 +1,0 @@
- M docs/milestones/m03-raft-core/tasks/m03-t03-commit-apply/PLAN.md
- M src/raft/replication.rs
- M tests/raft_replication.rs
-?? docs/milestones/m03-raft-core/tasks/m03-t03-commit-apply/REPORT.md
-?? docs/milestones/m03-raft-core/tasks/m03-t03-commit-apply/evidence/
-?? tests/raft_commit.rs

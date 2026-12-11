@@ -1,8 +1,0 @@
-11205c01b681834397c23de37139656361258d6d
-M  Cargo.lock
-M  Cargo.toml
-AM docs/milestones/m01-trace/tasks/m01-t02-manifest/REPORT.md
-M  src/market/mod.rs
-AM src/market/trace.rs
-AM tests/trace_manifest.rs
-?? docs/milestones/m01-trace/tasks/m01-t02-manifest/evidence/

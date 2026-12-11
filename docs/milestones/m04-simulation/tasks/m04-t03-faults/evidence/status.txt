@@ -1,3 +1,0 @@
-?? docs/milestones/m04-simulation/tasks/m04-t03-faults/REPORT.md
-?? docs/milestones/m04-simulation/tasks/m04-t03-faults/evidence/
-?? tests/simulation_faults.rs

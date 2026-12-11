@@ -1,9 +1,0 @@
-scenario=F03_F13_torn_tail
-os=macos
-durability_label=non-durable
-g3_certifiable=false
-child_exit=43
-dependent_sends_released=false
-truncated_torn_tail=true
-truncated_bytes=15
-recovered_entries=1

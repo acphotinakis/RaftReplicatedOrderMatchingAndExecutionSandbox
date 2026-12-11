@@ -1,2 +1,0 @@
-$ rg \b(tokio|async|await|SystemTime|f32|f64)\b|std::(fs|net)|Utc::now src/raft src/execution
-exit=1

@@ -1,8 +1,0 @@
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
-     Running unittests src/lib.rs (target/debug/build/raft_replicated_order_matching_and_execution_sandbox/ef83d83d3d1d2d61/out/rromes-ef83d83d3d1d2d61)
-
-running 1 test
-test execution::state::tests::exhausted_session_does_not_wrap_or_replace_cache ... ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
-

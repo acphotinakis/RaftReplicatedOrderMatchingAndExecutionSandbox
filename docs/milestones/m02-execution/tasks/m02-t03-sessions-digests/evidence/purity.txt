@@ -1,3 +1,0 @@
-$ rg -n 'tokio|std::net|std::fs|SystemTime|Utc::now|\\bf32\\b|\\bf64\\b|\\basync\\b|\\bawait\\b' src/execution src/raft
-
-exit=1 (1 = no matches)
