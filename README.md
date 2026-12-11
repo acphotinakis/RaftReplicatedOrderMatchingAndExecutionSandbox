@@ -79,6 +79,49 @@ cargo run --bin raft_replicated_order_matching_and_execution_sandbox -- quotes -
 cargo run --bin raft_replicated_order_matching_and_execution_sandbox -- plot --help
 ```
 
+To generate experiment charts from saved results (`results/baseline_2026-12-10/benchmarks` and `results/replay`) and market-data plots:
+
+```bash
+# Benchmark and replay scaling charts (runs with included results/)
+cargo run --bin generate-figures -- \
+  --benchmarks results/baseline_2026-12-10/benchmarks \
+  --replay results/replay \
+  --out results/figures
+
+# Historical SPY bars plot (runs with included data/raw/bars/SPY_bars.parquet)
+cargo run --bin raft_replicated_order_matching_and_execution_sandbox -- plot \
+  --symbol SPY \
+  --data-type bars \
+  --input-file data/raw/bars/SPY_bars.parquet \
+  --output-file results/figures/spy_bars.png
+
+# Quote, trade, and tape-walk plots (require fetched data/parquet/ quote/trade files)
+cargo run --bin raft_replicated_order_matching_and_execution_sandbox -- plot \
+  --symbol SPY \
+  --data-type quotes \
+  --input-file data/parquet/quotes/symbol=SPY/date=2024-01-03/quotes.parquet \
+  --start-time 09:30:00 --end-time 10:00:00 \
+  --output-file results/figures/spy_quotes_nbbo.png
+
+cargo run --bin raft_replicated_order_matching_and_execution_sandbox -- plot \
+  --symbol SPY \
+  --data-type trades \
+  --input-file data/parquet/trades/symbol=SPY/date=2024-01-03/trades.parquet \
+  --start-time 09:30:00 --end-time 10:00:00 \
+  --output-file results/figures/spy_trades_profile.png
+
+cargo run --bin raft_replicated_order_matching_and_execution_sandbox -- plot \
+  --symbol SPY \
+  --data-type tape-walk \
+  --input-file data/parquet/quotes/symbol=SPY/date=2024-01-03/quotes.parquet \
+  --secondary-file data/parquet/trades/symbol=SPY/date=2024-01-03/trades.parquet \
+  --start-time 09:30:00 --end-time 09:35:00 \
+  --output-file results/figures/spy_tape_walk.png
+
+# Generate all experiment + market-data figures at once
+bash scripts/generate_figures.sh
+```
+
 Market-data ingestion and plotting can use floating-point data. Replicated matching and accounting use integer prices and quantities. Exact tick normalization requires preserved decimal input; a floating-point value cannot recover precision already lost during ingestion.
 
 ## Development
