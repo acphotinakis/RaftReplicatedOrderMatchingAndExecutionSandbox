@@ -82,5 +82,5 @@ To inspect a failover, read the case log for a leader crash after application an
 During a healthy run, node logs print \texttt{Node <id> started}, the replay driver prints \texttt{Replay complete} with applied market-event, applied-order, and unsubmitted-order counts, and the offline digest verifier writes \texttt{"verdict": "PASS"} into its JSON report. Two startup errors are common when running manually:
 \begin{itemize}
   \item \texttt{AlreadyInitialized}: fresh initialization returns this error if the target node directory already exists; pass a fresh runtime directory or clean the old one first.
-  \item \texttt{RetryBudgetExhausted}: replay returns this error after 64 submission attempts without a definitive reply. This can happen before the initial election and no-op commit or during sustained quorum loss; the election timeout is \texttt{500}--\texttt{1,000\,ms}, so wait until a node log reports applying the initial no-op before starting replay.
+  \item \texttt{RetryBudgetExhausted}: replay returns this error after 64 submission attempts without a definitive reply. This can happen before the initial election and no-op commit or during sustained quorum loss. Because the election timeout is \texttt{500}--\texttt{1,000\,ms}, wait until a node log reports applying the initial no-op before starting replay.
 \end{itemize}
