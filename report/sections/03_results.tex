@@ -3,7 +3,7 @@
 \subsection{Fault Injection and State Agreement}
 % Evidence: collected baseline and seed sensitivity campaign manifests and
 % digest_history_check.json files. Scenario descriptions: experiment specification.
-The fault campaign combined direct protocol tests, a deterministic simulator, file recovery tests, and tests of separate node processes over loopback TCP. Table~\ref{tab:faults} describes the scenarios and their evidence layers. The seed-42 baseline and the campaigns using seeds 7 and 99 each recorded 16 passing scenarios. The campaigns include a clean reference run. Changing the campaign seed probes the seeded parts of the suite, while scripted process and file cases provide controlled crash boundaries.
+The fault campaign combined direct protocol tests, a deterministic simulator, file recovery tests, and tests of separate node processes over loopback TCP. Table~\ref{tab:faults} describes the scenarios and their evidence layers. The three campaign runs, labeled with seeds 42, 7, and 99, each reported 16 passing scenarios, including a clean reference run. Each manifest assigns scenario verdicts from the corresponding evidence group's status. The simulation tests use their own fixed seed, and the Rust storage tests do not read the exported crash-seed variable.
 
 \begin{table}[!t]
 \caption{Correctness campaign outcomes at each evidence layer.}
@@ -29,7 +29,7 @@ For the process retry cases, a lost response or a crash before the reply did not
 \subsection{Bounded Model Checking and Durability}
 % Evidence: results/tlc_formal/{tool-provenance.txt,tlc-check.log,tlc-negative.log}
 % and the matching model configuration at the provenance revision.
-The earlier evaluation deferred formal verification. A later TLC 2.19 run completed a breadth-first search of a bounded TLA+ model with three nodes, at most two terms and two log entries, one client and command, at most two messages in flight, and a crash bound of one. TLC reported 129,334,539 distinct states, a search depth of 69, an empty queue, and no invariant errors. The negative control terminated during setup because TLC could not locate its configuration, so it did not demonstrate invariant violation detection. The completed run checks the stated invariants within the finite model. Correspondence with every Rust execution and unbounded liveness remain open.
+The earlier evaluation deferred formal verification. A later TLC 2.19 run completed a breadth-first search of a bounded TLA+ model with three nodes, at most two terms and two log entries, one client and command, and a crash bound of one. The model's state-space constraint allowed at most two messages in flight. TLC checked type safety, election safety, log matching, leader completeness, state-machine safety, log monotonicity, apply order, and effectively-once execution. It reported 129,334,539 distinct states, a search depth of 69, an empty queue, and no invariant errors, with a small nonzero fingerprint-collision estimate (0.0033 estimated from observed fingerprints; 0.0083 calculated optimistic). The negative control terminated during setup because TLC could not locate its configuration, so it did not demonstrate invariant violation detection. The completed run checks the stated invariants within the finite model. Correspondence with every Rust execution and unbounded liveness remain open.
 
 On the Apple M5 Pro evaluation host (macOS, Darwin 25.6.0), the crash-recovery protocol tests passed using \texttt{F\_FULLFSYNC}. The campaign classifies these runs as non-durable for physical media certification. That certification requires a Linux reference run using \texttt{fdatasync} with verified drive write-cache flushing. Log compaction and snapshot installation were deferred.
 
@@ -54,7 +54,7 @@ Raft and synced WAL & 100 & 33.21 & 2.00 s \\
 \end{tabularx}
 \end{table}
 
-Intended latency measures from the scheduled arrival to the outcome, including time waiting to issue the operation. Service latency measures from actual issue to outcome. The Raft mode with synchronized storage ran below its offered rate in all five repeats. Its median per-repeat service p99 was about 39.02 ms, compared with about 2.00 s for intended p99. The gap shows the contribution of waiting under the offered schedule. The throughput and latency values in Table~\ref{tab:bench} describe different offered rates. They show the cost of the tested synchronized configuration, while a matched-rate sweep would be needed to separate synchronization cost from queueing and estimate a capacity curve.
+Intended latency measures from the scheduled arrival to the outcome, including time waiting to issue the operation. Service latency measures from actual issue to outcome. The Raft mode with synchronized storage ran below its offered rate in all five repeats. Across five repeats, the median per-repeat p99 was about 39.02 ms from issue to outcome and about 2.00 s from scheduled arrival to outcome; the latter includes the wait before issue. The throughput and latency values in Table~\ref{tab:bench} describe different offered rates. They show the cost of the tested synchronized configuration, while a matched-rate sweep would be needed to separate synchronization cost from queueing and estimate a capacity curve.
 
 \begin{figure*}[!t]
 \centering
@@ -67,7 +67,7 @@ Figure~\ref{fig:benchmark} shows both latency measures and the variation across 
 
 \subsection{Historical Replay}
 % Evidence: results/replay/*.log and paired *_digest_check.json reports.
-The replay matrix ran both storage modes at five bar limits from 250 to 10,000. Each case ran once. All ten offline digest checks passed. At the largest workload, both modes checked 20,668 common applied indexes without a mismatch. The replay logs record 20,000 market events and 667 applied orders in each mode. Figure~\ref{fig:replay} shows elapsed time, which includes replay-client work and waiting for outcomes. At 10,000 bars, memory-only mode took 759.96 s and synchronized mode took 1,325.75 s. These single observations describe workload scaling for the recorded runs.
+The replay matrix ran both storage modes at five bar limits from 250 to 10,000. Each case ran once. All ten offline digest checks passed. At the largest workload, both modes checked 20,668 common applied indexes without a mismatch. The replay logs record 20,000 market events and 667 applied orders in each mode. Figure~\ref{fig:replay} shows elapsed time, which includes replay-client work and waiting for outcomes. At 10,000 bars, memory-only mode took 759.96 s and synchronized mode took 1,325.75 s. With one run per configuration, the measurements show the observed scaling but cannot estimate run-to-run variation.
 
 \begin{figure*}[!t]
 \centering
