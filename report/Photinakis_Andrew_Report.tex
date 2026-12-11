@@ -39,7 +39,8 @@
     numbersep=6pt,
     xleftmargin=1.6em,
     framexleftmargin=1.6em,
-    frame=tb
+    frame=tb,
+    literate={–}{{-}}1 {—}{{---}}1 {≤}{{<=}}1 {§}{{\S}}1 {·}{{\textperiodcentered}}1
 }
 \lstset{style=mystyle}
 
@@ -94,5 +95,10 @@
 % --- Bibliography ---
 \bibliographystyle{IEEEtran}
 \bibliography{IEEEabrv,research-library}
+
+% --- Appendix: Core Source Code ---
+\onecolumn
+\appendix
+\input{sections/07_appendix_code.tex}
 
 \end{document}

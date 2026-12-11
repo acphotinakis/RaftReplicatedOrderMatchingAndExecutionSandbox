@@ -4,9 +4,10 @@ GLOB ?= **/*.parquet
 LOG_FILE ?= row_counts.log
 
 .DEFAULT_GOAL := help
-.PHONY: help test-rust data-count-rows submission clean
+.PHONY: help test-rust data-count-rows appendix submission clean
 SUBMISSION_NAME ?= Photinakis_Andrew_Submission
 SUBMISSION_ZIP ?= $(SUBMISSION_NAME).zip
+APPENDIX_SCOPE ?= core
 
 
 define QUERY
@@ -36,8 +37,12 @@ data-count-rows:
 	@duckdb -c "$$QUERY" 
 	@echo "Row counts logged to $(LOG_FILE)"
 
-## submission: Build report PDF and package submission zip
-submission:
+## appendix: Generate report/sections/07_appendix_code.tex (APPENDIX_SCOPE=core|all)
+appendix:
+	@python3 scripts/generate_appendix.py --scope "$(APPENDIX_SCOPE)"
+
+## submission: Generate appendix, build report PDF, and package submission zip
+submission: appendix
 	@$(MAKE) -C report
 	@rm -rf .submission_stage "$(SUBMISSION_ZIP)"
 	@mkdir -p ".submission_stage/$(SUBMISSION_NAME)/data/raw/bars" ".submission_stage/$(SUBMISSION_NAME)/report"
