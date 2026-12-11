@@ -217,7 +217,7 @@ pub fn run(command: MarketCommand) -> Result<(), Box<dyn Error>> {
             output_file,
         } => match data_type.to_lowercase().as_str() {
             "bars" => {
-                let plot_bars = PlotBars::new(symbol, input_file, data_type)?;
+                let plot_bars = PlotBars::new(symbol, input_file, data_type, output_file)?;
                 plot_bars.plot_bars()?;
             }
             "quotes" | "nbbo" => {

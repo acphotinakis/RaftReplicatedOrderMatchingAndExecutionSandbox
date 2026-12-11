@@ -20,6 +20,8 @@ pub struct PlotBars {
     pub input_dir: PathBuf,
     /// Type of dataset (e.g. "bars").
     pub data_type: String,
+    /// Optional explicit output PNG path.
+    pub output_file: Option<PathBuf>,
 }
 
 impl PlotBars {
@@ -28,6 +30,7 @@ impl PlotBars {
         symbol: String,
         input_dir: PathBuf,
         data_type: String,
+        output_file: Option<PathBuf>,
     ) -> Result<Self, Box<dyn Error>> {
         if symbol.is_empty() {
             return Err(MarketError::InvalidConfig("symbol must not be empty".into()).into());
@@ -36,6 +39,7 @@ impl PlotBars {
             symbol,
             input_dir,
             data_type,
+            output_file,
         })
     }
 
@@ -133,12 +137,22 @@ impl PlotBars {
 
         println!("Loaded {} bars for {}", bars.len(), self.symbol);
 
-        let parent_dir = file_path
-            .parent()
-            .unwrap_or_else(|| std::path::Path::new("."));
-
-        // 2. Place the chart file into that same directory
-        let output_filename = parent_dir.join(format!("{}_close_volume.png", self.symbol));
+        let output_filename = match &self.output_file {
+            Some(path) => {
+                if let Some(parent) = path.parent()
+                    && !parent.as_os_str().is_empty()
+                {
+                    std::fs::create_dir_all(parent)?;
+                }
+                path.clone()
+            }
+            None => {
+                let parent_dir = file_path
+                    .parent()
+                    .unwrap_or_else(|| std::path::Path::new("."));
+                parent_dir.join(format!("{}_close_volume.png", self.symbol))
+            }
+        };
         let root = BitMapBackend::new(&output_filename, (1200, 800)).into_drawing_area();
         root.fill(&WHITE)?;
 
