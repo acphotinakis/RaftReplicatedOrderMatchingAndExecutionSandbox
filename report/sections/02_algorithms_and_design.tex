@@ -6,7 +6,11 @@ Each node starts as a follower. When its randomized election timer expires, it i
 
 A leader appends a client's canonical command bytes to its log and replicates them over TCP. Append requests carry the previous entry's index and term. A follower rejects a mismatched prefix, allowing the leader to backtrack and retry. Once the prefix matches, the follower can replace its conflicting uncommitted suffix. The leader directly advances commitment using a majority-replicated entry from its current term, which also commits preceding entries in that prefix. It appends a no-op after election so this rule can establish a current-term commitment barrier even without a new client order.
 
-In the synchronized mode, persistent term and vote updates, suffix truncations, and log appends complete in that order when they occur in the same batch. The node waits for the matching storage completion before releasing any dependent vote or append response or counting its own new entry toward a quorum. A storage error halts the node. On restart, the adapter loads term and vote and validates the checksummed write-ahead log (WAL). It can discard an incomplete final record under the crash model. Complete records with invalid checksums cause startup refusal. A fresh node process reconstructs application state by replaying the prefix as Raft establishes commitment again.
+Election safety limits each term to one elected leader through intersecting majorities and votes persisted before acknowledgment, while log matching preserves a common prefix through checks of the previous entry's index and term. State-machine safety rules out applying different commands at the same index: the current-term commitment rule protects the committed prefix across elections, and replicas apply that prefix in order \cite{Ongaro2014Raft}.
+
+In the synchronized mode, persistent term and vote updates, suffix truncations, and log appends complete in that order when they occur in the same batch. The node waits for the matching storage completion before releasing any dependent vote or append response or counting its own new entry toward a quorum. A storage error halts the node.
+
+To update hard state atomically, the adapter writes the term and vote to a temporary file, synchronizes it, renames it over the active file, and synchronizes the parent directory. On restart, the adapter loads the hard state and scans the length-framed write-ahead log (WAL), checking each complete record's CRC32C checksum. Under the crash model, recovery can truncate an incomplete trailing record at the end of the validated prefix, while a corrupt complete record causes startup refusal. A fresh node process reconstructs application state by replaying the prefix as Raft establishes commitment again.
 
 \subsection{Deterministic Execution and Retries}
 
@@ -15,6 +19,8 @@ The first application command initializes the instrument, accounts, starting bal
 The book ranks bids from highest to lowest and asks from lowest to highest. Within a price level it uses the committed log index and an ordinal to break ties. An arriving order crosses compatible resting orders at the resting price and leaves any unfilled remainder on the book. The ledger reserves cash for resting buys and shares for resting sells. Fills update cash, positions, and reservations together. Prices and cash use integer ticks of \$0.0001, and one lot represents one share. Checked arithmetic and a validation step precede economic mutations. Clocks, floating-point arithmetic, and host randomness play no part in matching.
 
 Each client sends one logical request at a time and retries with the same client identifier, request sequence, and canonical payload. The replicated session table stores the latest sequence, payload digest, and outcome. Repeating the latest request returns its cached result without repeating a fill or balance change. Reusing that sequence with a different payload is rejected, as are stale sequences and gaps. This adapts Raft's client session approach to effectively-once logical execution \cite{Ongaro2014Thesis}. Figure~\ref{fig:flow} shows when a leader can return an applied outcome.
+
+Suppose the leader commits and applies a buy order, then crashes before replying. After a timeout, the client sends the same client ID, sequence number, and encoded order payload to the new leader. When the retry reaches application, the committed prefix has already established the original session entry. The matching sequence and payload digest return the cached outcome without executing the order again, as shown in Figure~\ref{fig:retry-flow}.
 
 \subsection{Block, State, and Sequence Diagrams}
 
@@ -75,6 +81,28 @@ Each client sends one logical request at a time and retries with the same client
 \end{tikzpicture}
 \caption{Order submission with synchronized storage. The leader and one follower form a majority. Followers apply after learning the commit index.}
 \label{fig:flow}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=1cm,y=0.5cm,font=\footnotesize,>=Latex,
+ note/.style={draw,fill=white,rounded corners,align=center,inner sep=2pt}]
+\node at (0,0.4) {Client};
+\node at (2.9,0.4) {Original leader};
+\node at (5.8,0.4) {New leader};
+\draw[densely dashed] (0,0) -- (0,-8);
+\draw[densely dashed] (2.9,0) -- (2.9,-3.6);
+\draw[densely dashed] (5.8,-4) -- (5.8,-8);
+\draw[->] (0,-1) -- node[above]{submit buy order} (2.9,-1);
+\node[note] at (2.9,-2.1) {Commit and apply\\cache session outcome};
+\node[note] at (2.9,-3.6) {Crash before reply};
+\node[note,anchor=east] at (5.8,-4.7) {Elected, applies committed prefix};
+\draw[->] (0,-5.9) -- node[above]{retry same ID, sequence, and payload} (5.8,-5.9);
+\node[note,anchor=east] at (5.8,-6.6) {Session match on apply};
+\draw[->] (5.8,-8) -- node[above]{return cached outcome} (0,-8);
+\end{tikzpicture}
+\caption{Retry after a leader crashes before replying. The matching session entry prevents a second execution of the buy order.}
+\label{fig:retry-flow}
 \end{figure}
 
 Figure~\ref{fig:architecture} shows how each driver connects a pure Raft core and a pure execution engine to network, storage, and timing services. The driver interprets effects and submits their completions as explicit inputs. The simulator replaces those services with scheduled events, allowing the same transitions to run under repeatable faults.

@@ -2,7 +2,7 @@
 //!
 //! This module defines the frozen pure interfaces shared by consensus
 //! implementations:
-//! 
+//!
 //! - [`RaftCore`] - Pure step interface consumed by the effect coordinator
 //! - [`Input`] - Logical inputs to a single owner
 //! - [`CoreStatus`] - Read-only safety metadata
@@ -108,7 +108,6 @@ pub enum Input {
     /// Storage failure; permanently halt this owner and release no effects.
     PersistFailed(PersistToken),
 }
-
 
 /// Pure step interface implemented by consensus cores and deterministic fixtures.
 ///
