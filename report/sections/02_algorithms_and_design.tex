@@ -59,7 +59,7 @@ Suppose the leader commits and applies a buy order, then crashes before replying
     \draw[->] (f) -- node[above]{timeout} (c);
     \draw[->] (c) -- node[above]{majority} (l);
     \draw[->] (c) to[bend left=34] node[below]{valid leader} (f);
-    \draw[->] (l) to[bend left=46] node[below]{higher term} (f);
+    \draw[->] (l) to[bend right=40] node[above]{higher term} (f);
   \end{tikzpicture}
   \caption{Raft roles. A candidate also steps down on a higher term and starts a new election if its election timer expires.}
   \label{fig:roles}

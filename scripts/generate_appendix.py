@@ -109,7 +109,7 @@ def build_appendix(scope: str) -> str:
                 rs_files.extend(sort_rs_files(list(subdir.rglob("*.rs"))))
         if not rs_files:
             continue
-        lines.extend(["", rf"\subsection{{{heading}}}"])
+        lines.extend(["", r"\filbreak", rf"\subsection{{{heading}}}"])
         for path in rs_files:
             lines.append(listing_line(path.relative_to(ROOT)))
 

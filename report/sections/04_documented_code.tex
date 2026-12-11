@@ -25,9 +25,10 @@ The consensus and execution cores contain no socket, filesystem, or wall-clock c
 
 Contract tests inject wrong or duplicate persistence completions, delayed application acknowledgments, and leadership changes. Execution tests check priority, reservation accounting, and retry behavior. Recovery fixtures distinguish incomplete log tails from complete corrupt records. The real-process tests add socket, storage, and restart behavior to the core and simulation tests. The offline verifier also exercises adverse fixtures, including histories whose final hashes agree after an earlier divergence.
 
-The crate enables \texttt{\#![warn(missing\_docs)]}. Use \texttt{cargo doc --no-deps} to generate API documentation, \texttt{cargo fmt --check} to check formatting, and \texttt{cargo clippy --all-targets} to run lints. The excerpt below shows the consensus core's \texttt{Reply} enum with shortened doc comments.
+The crate enables \texttt{\#![warn(missing\_docs)]}. Use \texttt{cargo doc --no-deps} to generate API documentation, \texttt{cargo fmt --check} to check formatting, and \texttt{cargo clippy --all-targets} to run lints. Figure~\ref{fig:reply-enum} shows a condensed excerpt of the consensus core's \texttt{Reply} enum with shortened doc comments.
 
-\begin{lstlisting}[language=Rust, caption={Condensed excerpt of the consensus core's \texttt{Reply} enum (with shortened doc comments).}]
+\begin{figure}[!b]
+\begin{lstlisting}[language=Rust]
 /// Client result; applied outcomes require
 /// matching completion evidence.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -47,5 +48,8 @@ pub enum Reply {
     },
 }
 \end{lstlisting}
+\caption{Condensed excerpt of the consensus core's \texttt{Reply} enum (with shortened doc comments).}
+\label{fig:reply-enum}
+\end{figure}
 
 When evidence mode is enabled, each node appends one JSON-lines record per applied entry to its digest log. Each record stores \texttt{node}, \texttt{incarnation}, \texttt{index}, \texttt{term}, \texttt{d\_log}, \texttt{d\_state}, and \texttt{component\_digests} (covering the order book, open orders, fills, accounts, sessions, and market state). The offline checker uses these records to compare replicas across restarts. Appendix~\ref{sec:appendix-code} reproduces the full source code for the core consensus, execution, storage, node runtime, and replay modules; supporting ingestion, plotting, transport, simulation, strategy, CLI, and test modules reside in the accompanying submission archive.
