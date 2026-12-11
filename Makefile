@@ -4,7 +4,9 @@ GLOB ?= **/*.parquet
 LOG_FILE ?= row_counts.log
 
 .DEFAULT_GOAL := help
-.PHONY: help test-rust data-count-rows clean
+.PHONY: help test-rust data-count-rows submission clean
+SUBMISSION_NAME ?= Photinakis_Andrew_Submission
+SUBMISSION_ZIP ?= $(SUBMISSION_NAME).zip
 
 
 define QUERY
@@ -33,6 +35,20 @@ test-rust:
 data-count-rows:
 	@duckdb -c "$$QUERY" 
 	@echo "Row counts logged to $(LOG_FILE)"
+
+## submission: Build report PDF and package submission zip
+submission:
+	@$(MAKE) -C report
+	@rm -rf .submission_stage "$(SUBMISSION_ZIP)"
+	@mkdir -p ".submission_stage/$(SUBMISSION_NAME)/data/raw/bars" ".submission_stage/$(SUBMISSION_NAME)/report"
+	@cp Cargo.toml Cargo.lock rustfmt.toml README.md Makefile ".submission_stage/$(SUBMISSION_NAME)/"
+	@cp -R src tests config scripts tools results ".submission_stage/$(SUBMISSION_NAME)/"
+	@cp data/raw/bars/SPY_bars.parquet ".submission_stage/$(SUBMISSION_NAME)/data/raw/bars/"
+	@cp report/build/Photinakis_Andrew_Report/Photinakis_Andrew_Report.pdf ".submission_stage/$(SUBMISSION_NAME)/report/Photinakis_Andrew_Report.pdf"
+	@find .submission_stage \( -name '.DS_Store' -o -name '__pycache__' -o -name '.pytest_cache' -o -name '*.pyc' \) -exec rm -rf {} +
+	@cd .submission_stage && zip -rq "../$(SUBMISSION_ZIP)" "$(SUBMISSION_NAME)"
+	@rm -rf .submission_stage
+	@ls -lh "$(SUBMISSION_ZIP)"
 
 ## clean: Remove generated Repomix output files
 clean:
