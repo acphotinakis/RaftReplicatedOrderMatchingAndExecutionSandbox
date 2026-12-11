@@ -11,7 +11,7 @@ The Rust library separates consensus, execution, storage, transport, replay, and
 \toprule
 Component & Responsibility and key contract \\
 \midrule
-Consensus & A transition accepts a tick, peer message, proposal, or completion. It returns work to persist, send, apply, or respond with. Log indexes and terms determine prefix consistency. \\
+Consensus & A transition accepts a tick, peer message, proposal, or completion. It returns actions to persist, send, apply, or reply. Log indexes and terms determine prefix consistency. \\
 Effect coordinator & Releases effects in queue order and waits for the matching storage token. One application delivery may be outstanding. A reply requires the corresponding application outcome and eligible leadership. \\
 Execution & Price-ordered book sides and log-index priority determine fills. Portfolio and session updates use checked integers and typed rejection outcomes. \\
 Runtime and storage & The Tokio driver handles network and timer events. The WAL adapter checks framing and checksums and reports completion only after the selected synchronization policy succeeds. \\
@@ -21,7 +21,7 @@ Verification & The simulator schedules delivery and faults using a supplied seed
 \end{tabularx}
 \end{table}
 
-The consensus and execution cores contain no socket, filesystem, or wall-clock calls. Consensus receives logical ticks and uses a seeded pseudo-random generator for election timeouts. The execution core consumes committed commands and uses ordered collections or explicit sorting for observable state. Canonical SHA-256 digests cover the replicated state and key components such as the book, fills, accounts, and sessions. Stable ordering in the encoding makes these digests comparable across nodes and process restarts.
+The consensus and execution cores make no socket, filesystem, or wall-clock calls. Consensus advances on logical ticks with a seeded PRNG for election timeouts, while execution consumes committed commands into ordered collections or explicitly sorted structures. Canonical SHA-256 digests cover the full replicated state (book, fills, accounts, and sessions) using stable encoding order so hashes match across nodes and restarts.
 
 Contract tests inject wrong or duplicate persistence completions, delayed application acknowledgments, and leadership changes. Execution tests check priority, reservation accounting, and retry behavior. Recovery fixtures distinguish incomplete log tails from complete corrupt records. The real-process tests add socket, storage, and restart behavior to the core and simulation tests. The offline verifier also exercises adverse fixtures, including histories whose final hashes agree after an earlier divergence.
 
@@ -52,4 +52,4 @@ pub enum Reply {
 \label{fig:reply-enum}
 \end{figure}
 
-When evidence mode is enabled, each node appends one JSON-lines record per applied entry to its digest log. Each record stores \texttt{node}, \texttt{incarnation}, \texttt{index}, \texttt{term}, \texttt{d\_log}, \texttt{d\_state}, and \texttt{component\_digests} (covering the order book, open orders, fills, accounts, sessions, and market state). The offline checker uses these records to compare replicas across restarts. Appendix~\ref{sec:appendix-code} reproduces the full source code for the core consensus, execution, storage, node runtime, and replay modules; supporting ingestion, plotting, transport, simulation, strategy, CLI, and test modules reside in the accompanying submission archive.
+When evidence mode is enabled, each node appends one JSON-lines record per applied entry to its digest log. Each record stores \texttt{node}, \texttt{incarnation}, \texttt{index}, \texttt{term}, \texttt{d\_log}, \texttt{d\_state}, and \texttt{component\_digests} (covering the order book, open orders, fills, accounts, sessions, and market state). The offline checker uses these records to compare replicas across restarts. Appendix~\ref{sec:appendix-code} reproduces the core consensus, execution, storage, node runtime, and replay modules. Supporting ingestion, plotting, transport, simulation, strategy, CLI, and test modules reside in the accompanying submission archive.
