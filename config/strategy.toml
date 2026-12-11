@@ -1,4 +1,4 @@
-# Integer 5/20 SMA crossover strategy configuration (m06-t02).
+# Integer 5/20 SMA crossover strategy configuration (replay-runtime).
 short_window = 5
 long_window = 20
 order_qty_lots = 10

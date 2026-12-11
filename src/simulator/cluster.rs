@@ -3,7 +3,7 @@
 //! `GlobalObserver`, and `RetryingClient`.
 //!
 //! All simulation evidence produced by this module is **non-durable** (`Sim`
-//! evidence class, `experiments.md` §9.1) and never establishes physical `G3`.
+//! evidence class) and never establishes physical crash durability.
 
 use std::collections::BTreeMap;
 
@@ -28,7 +28,7 @@ use crate::{
     },
 };
 
-/// Evidence label for all simulated cluster runs (`experiments.md` §9.1).
+/// Evidence label for all simulated cluster runs.
 pub const SIM_DURABILITY_CLASS: &str = "non-durable";
 
 const COMPONENT_NAMES: [&str; 6] = ["book", "orders", "fills", "accounts", "sessions", "market"];
@@ -650,7 +650,7 @@ impl SimulatedCluster {
             }
         }
 
-        // Observe node-level Raft invariants R1, R6, R9 after draining effects.
+        // Observe node-level Raft invariants (election safety, term monotonicity, commit monotonicity) after draining effects.
         if let Some(node) = self.nodes.get(&node_id)
             && !node.crashed
             && let Some(coord) = node.coordinator.as_ref()

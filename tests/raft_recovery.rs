@@ -1,4 +1,4 @@
-//! Integration tests for m05-t02: conservative EOF-short crash recovery,
+//! Integration tests for storage-recovery: conservative EOF-short crash recovery,
 //! staged initialization handling, corruption refusal, and zero-commit restart.
 
 use std::collections::BTreeMap;

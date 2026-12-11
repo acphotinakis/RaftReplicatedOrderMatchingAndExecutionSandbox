@@ -1,6 +1,6 @@
 //! Retrying client state machine for idempotent Raft command submission.
 //!
-//! Implements the client retry protocol in `execution-model.md` §10:
+//! Implements the client retry protocol:
 //! - Each logical request is encoded once into canonical bytes with `(client_id, request_sequence)`.
 //! - Retries on `NotLeader`, `Retryable`, or response loss/timeout reuse the exact same bytes.
 //! - Only a definitive apply-stage [`ApplyResponse`] advances `next_sequence`.
@@ -83,7 +83,7 @@ struct PendingRequest {
     target_index: usize,
 }
 
-/// Single-outstanding-request retrying client (`D-09`, `execution-model.md` §10).
+/// Single-outstanding-request retrying client.
 ///
 /// Holds at most one in-flight [`Request`] at a time. Each request is encoded
 /// exactly once into canonical bytes, and every retry resends those identical
@@ -148,7 +148,7 @@ impl RetryingClient {
         self.pending.is_none()
     }
 
-    /// Returns the recorded attempt history for `G4` / `F07` auditability.
+    /// Returns the recorded attempt history for retry and effectively-once auditability.
     pub fn history(&self) -> &[ClientAttempt] {
         &self.history
     }
@@ -185,7 +185,7 @@ impl RetryingClient {
     /// Records the first attempt in the history, marks the request as pending,
     /// and returns the chosen `target` node together with the same `bytes` that
     /// were passed in. Those exact bytes are reused for every subsequent retry
-    /// (`m06-t02`).
+    /// (`replay-runtime`).
     ///
     /// # Errors
     ///

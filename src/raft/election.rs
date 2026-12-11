@@ -325,7 +325,7 @@ impl ElectionCore {
                     self.votes.clear();
                     self.reset_timer(&mut ready);
                 }
-                // Prefix validation and append response are owned by m03-t02.
+                // Prefix validation and append responses are handled by log replication.
             }
             Rpc::AppendResponse { .. } => {
                 if higher {

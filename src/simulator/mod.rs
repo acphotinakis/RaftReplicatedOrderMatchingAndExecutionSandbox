@@ -137,7 +137,7 @@ impl<E> EventScheduler<E> {
         })
     }
 
-    /// Formats a standard seed-replay reproduction hint (`experiments.md` §7.1).
+    /// Formats a standard seed-replay reproduction hint.
     pub fn reproduction_hint(test_target: &str, seed: u64) -> String {
         format!("Reproduce with: cargo test --test {test_target} -- --seed 0x{seed:016X}")
     }

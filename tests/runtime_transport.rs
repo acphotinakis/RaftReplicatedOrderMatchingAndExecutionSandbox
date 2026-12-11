@@ -1,6 +1,6 @@
-//! Integration tests for `m06-t01`: bounded wire framing, peer identity validation,
+//! Integration tests for `node-runtime`: bounded wire framing, peer identity validation,
 //! queue limits, digest sink contracts, runtime failpoints, cluster TOML config,
-//! and pinned `m04` simulation-vs-production ordering/digest parity.
+//! and pinned `simulation` simulation-vs-production ordering/digest parity.
 
 use std::collections::BTreeMap;
 use std::net::SocketAddr;
@@ -47,7 +47,7 @@ fn temp_test_dir(label: &str) -> PathBuf {
         .expect("clock")
         .as_nanos();
     let dir = std::env::temp_dir().join(format!(
-        "rromes_m06_t01_{label}_{}_{}",
+        "rromes_runtime_t01_{label}_{}_{}",
         std::process::id(),
         nanos
     ));
@@ -817,8 +817,8 @@ data_dir = "runtime/node-3"
 }
 
 #[tokio::test]
-async fn replay_pinned_m04_history_production_vs_simulation_parity() {
-    // 1. Run a pinned m04 SimulatedCluster history and capture final state digest & outcomes.
+async fn replay_pinned_simulation_history_production_vs_simulation_parity() {
+    // 1. Run a pinned simulation SimulatedCluster history and capture final state digest & outcomes.
     let commands = vec![
         (1u64, 1u64, sample_genesis()),
         (
@@ -1013,7 +1013,7 @@ async fn replay_pinned_m04_history_production_vs_simulation_parity() {
         let latest = st.digests_at_last_applied.expect("digest at last_applied");
         assert_eq!(
             latest.state_digest, sim_state_digest,
-            "node {id} production state_digest diverged from pinned m04 simulation!"
+            "node {id} production state_digest diverged from pinned simulation simulation!"
         );
         let hist = rt
             .digests_from(1, target_applied as usize)

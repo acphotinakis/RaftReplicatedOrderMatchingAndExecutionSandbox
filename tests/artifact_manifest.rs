@@ -1,4 +1,4 @@
-//! Integration tests for `m07-t03` artifact manifest schema validation
+//! Integration tests for `artifact-validation` artifact manifest schema validation
 //! (`experiments.md` §8) and `scripts/verify_artifacts.sh`.
 
 use std::fs;
@@ -33,7 +33,7 @@ fn hex_sha256(bytes: &[u8]) -> String {
 fn sample_manifest(artifact_path: &Path, artifact_sha: &str) -> Value {
     let dummy_sha = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
     json!({
-        "run_id": "run-test-m07-t03",
+        "run_id": "run-test-artifact-validation",
         "schema_version": "2.0.0",
         "git_commit": "03da5a3",
         "git_dirty": false,

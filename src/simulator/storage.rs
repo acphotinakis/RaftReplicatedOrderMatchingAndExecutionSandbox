@@ -1,7 +1,7 @@
 //! Deterministic in-memory storage adapter modeling written vs. synchronized
 //! images, crash recovery, torn tails, and separately labeled corruption.
 //!
-//! Follows `architecture.md` §8.3 and §8.6: synchronized bytes survive a modeled
+//! Synchronized bytes survive a modeled
 //! crash, unsynchronized bytes may be lost, survive intact, or leave a torn
 //! trailing suffix, and corruption is an explicit fault that refuses startup.
 

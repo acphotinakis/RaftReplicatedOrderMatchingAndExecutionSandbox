@@ -1,4 +1,4 @@
-//! Subprocess crash-boundary and failpoint integration tests for m05-t03
+//! Subprocess crash-boundary and failpoint integration tests for storage-failpoints
 //! (`raft-design.md` §9, `experiments.md` F03/F13/F16).
 
 use std::env;

@@ -1,5 +1,5 @@
-//! Benchmark harness for `B3` (`m06` memory-only 3-node Raft cluster over TCP)
-//! and `B4` (`m06` durable 3-node Raft cluster over TCP).
+//! Benchmark harness for `B3` (`runtime` memory-only 3-node Raft cluster over TCP)
+//! and `B4` (`runtime` durable 3-node Raft cluster over TCP).
 
 #[path = "common.rs"]
 mod common;

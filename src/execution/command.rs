@@ -1,6 +1,6 @@
 //! Versioned canonical command codec for the replicated execution core.
 //!
-//! # Frozen v1 byte schema (frozen 2026-11-18 by m00-t02; ADR 0001 row 3)
+//! # Frozen v1 byte schema (frozen 2026-11-18 by shared-contract; ADR 0001 row 3)
 //!
 //! All integers are **fixed-width big-endian**. Enum tags and booleans are one
 //! byte. Byte strings carry a `u32` length prefix. Every field is always

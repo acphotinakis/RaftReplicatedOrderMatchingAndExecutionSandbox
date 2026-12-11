@@ -1,4 +1,4 @@
-//! Pure RPC metadata only. Wire encoding and transport are deferred to m06.
+//! Pure RPC metadata; wire encoding and transport reside in the runtime.
 
 use super::core::LogEntry;
 

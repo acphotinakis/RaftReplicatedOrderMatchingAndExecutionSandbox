@@ -1,5 +1,5 @@
 //! Benchmark harness for `B1` (pure in-memory `AppState::apply`) and
-//! `B2` (single-node `AppState::apply` + `m05` durable WAL adapter, no consensus).
+//! `B2` (single-node `AppState::apply` + `storage` durable WAL adapter, no consensus).
 
 #[path = "common.rs"]
 mod common;

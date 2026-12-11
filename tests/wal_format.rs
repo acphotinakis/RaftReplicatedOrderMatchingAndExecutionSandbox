@@ -1,4 +1,4 @@
-//! Integration tests for m05-t01: bounded CRC32C WAL records, atomic HardState,
+//! Integration tests for wal-format: bounded CRC32C WAL records, atomic HardState,
 //! staged-directory fresh initialization, PersistToken ordering, and memory adapter.
 
 use std::collections::BTreeMap;

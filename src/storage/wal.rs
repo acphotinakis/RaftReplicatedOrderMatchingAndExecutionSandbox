@@ -1,4 +1,4 @@
-//! Bounded, CRC32C-checksummed Write-Ahead Log (WAL) records (`raft-design.md` §10.2–10.3).
+//! Bounded, CRC32C-checksummed Write-Ahead Log (WAL) records.
 //!
 //! Record layout (big-endian):
 //! `magic:u32 | schema_version:u16 | record_type:u8 (=1) | entry_kind:u8 |`
@@ -315,7 +315,7 @@ impl<S: StorageIo> WalFile<S> {
     }
 
     /// Physically truncates the WAL at the byte offset of `from_index` and
-    /// synchronizes the file (`raft-design.md` §10.3).
+    /// synchronizes the file.
     pub fn truncate_from(&mut self, io: &mut S, from_index: u64) -> Result<(), StorageError> {
         if from_index == 0 {
             return Err(StorageError::InvalidTruncateIndex {

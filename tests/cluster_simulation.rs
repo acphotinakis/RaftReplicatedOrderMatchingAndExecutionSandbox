@@ -1,4 +1,4 @@
-//! Integration tests for m04-t02: 3-node simulated cluster wiring, retrying
+//! Integration tests for cluster-simulation: 3-node simulated cluster wiring, retrying
 //! client idempotency, deliberate observer mismatch failure, F10 transport
 //! faults, and F14 quorum-loss progress prohibition (all non-durable).
 

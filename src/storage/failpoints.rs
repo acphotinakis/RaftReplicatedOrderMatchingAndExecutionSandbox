@@ -1,5 +1,5 @@
 //! Storage-level failpoint injection (`append` / `sync` / `truncate` / `rename`)
-//! for crash-boundary and I/O-error testing (`raft-design.md` §9, `experiments.md` F03/F13/F16).
+//! for crash-boundary and I/O-error testing.
 
 use std::io;
 use std::path::Path;
@@ -100,7 +100,7 @@ pub struct PlatformDurabilityReport {
     pub os: &'static str,
     /// Durability classification from the underlying [`StorageIo`].
     pub durability: DurabilityLabel,
-    /// Whether this platform/adapter can certify `G3` durability.
+    /// Whether this platform/adapter can certify physical crash durability.
     pub g3_certifiable: bool,
 }
 

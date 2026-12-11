@@ -1,5 +1,4 @@
-//! Deterministic order-matching and portfolio state machine (stubs for
-//! `faults`, `metrics`, `validation` land in m02/m04).
+//! Deterministic order-matching and portfolio state machine.
 
 /// Deterministic price-time matching book.
 pub mod book;

@@ -1,4 +1,4 @@
-//! Bounded length-prefixed TCP peer transport with identity validation (`D-05`, `m06-t01`).
+//! Bounded length-prefixed TCP peer transport with identity validation (`D-05`, `node-runtime`).
 
 pub mod wire;
 

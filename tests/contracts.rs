@@ -1,4 +1,4 @@
-//! m00-t02 contract tests: shared command/outcome contracts.
+//! shared-contract contract tests: shared command/outcome contracts.
 //!
 //! The golden byte vectors in this file are **authored directly from the
 //! frozen v1 schema** documented in `src/execution/command.rs` (u16 schema

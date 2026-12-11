@@ -1,4 +1,4 @@
-//! Integer 5/20 SMA crossover strategy (`execution-model.md` §11, `m06-t02`).
+//! Integer 5/20 SMA crossover strategy.
 //!
 //! Uses integer-only checked arithmetic (`long_window * sum_short > short_window * sum_long`),
 //! enforces explicit warmup until `long_window` closed bars have arrived, never

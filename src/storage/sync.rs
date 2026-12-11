@@ -1,4 +1,4 @@
-//! File and directory synchronization adapter (`raft-design.md` §9.3).
+//! File and directory synchronization adapter.
 //!
 //! Linux (`fdatasync`/`fsync` on files plus `fsync` on parent directories after
 //! create/rename) is the reference durable platform. On macOS, `fcntl(F_FULLFSYNC)`
@@ -14,8 +14,8 @@ use std::path::Path;
 /// Explicit durability classification for a storage adapter or platform sync primitive.
 ///
 /// Only Linux `fdatasync`/`fsync` + directory `fsync` is the reference durable
-/// primitive for G3 claims (`raft-design.md` §9.3). Weaker platforms, macOS
-/// non-reference runs, and memory-only adapters (`B3`) are labeled non-durable.
+/// primitive for physical durability claims. Weaker platforms, macOS
+/// non-reference runs, and memory-only adapters are labeled non-durable.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DurabilityLabel {
     /// Reference durable synchronization primitive (`fdatasync`/`fsync` + dir `fsync` on Linux).
@@ -25,7 +25,7 @@ pub enum DurabilityLabel {
     },
     /// Non-durable synchronization (either non-reference platform or memory-only adapter).
     NonDurable {
-        /// Reason this adapter cannot certify G3 durability.
+        /// Reason this adapter cannot certify physical crash durability.
         reason: &'static str,
     },
 }

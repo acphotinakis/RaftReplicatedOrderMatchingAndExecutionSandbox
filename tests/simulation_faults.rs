@@ -1,4 +1,4 @@
-//! Increment A of m04-t03: Deterministic fault-matrix tests (`F01, F02,
+//! Increment A of fault-simulation: Deterministic fault-matrix tests (`F01, F02,
 //! F05–F10, F12, F14`) with fixed seeds, replayable histories, and global
 //! observer checks (`R1`–`R11`, `A1`–`A8`).
 //!

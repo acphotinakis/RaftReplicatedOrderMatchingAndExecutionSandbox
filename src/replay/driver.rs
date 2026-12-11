@@ -1,6 +1,6 @@
-//! Lockstep cluster replay driver (`execution-model.md` §10–11, `m06-t02`).
+//! Lockstep cluster replay driver.
 //!
-//! Distinct from `m01`'s pure `market::replay::BarReplay` iterator: this module
+//! Unlike the pure `market::replay::BarReplay` iterator: this module
 //! drives `Genesis` and normalized trace/bar payloads through two distinct
 //! `RetryingClient` identities (`publisher` and `strategy`), enforcing
 //! apply-stage waits and identical canonical bytes on every retry.
@@ -77,7 +77,7 @@ pub enum ReplayDriverError {
     #[error("bar replay error: {0}")]
     Bar(#[from] BarError),
 
-    /// Publisher and strategy client IDs must be distinct (`execution-model.md` §11).
+    /// Publisher and strategy client IDs must be distinct.
     #[error("publisher_id and strategy_client_id must be distinct (both were {0})")]
     DuplicateClientIdentity(u64),
 

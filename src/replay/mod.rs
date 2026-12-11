@@ -1,4 +1,4 @@
-//! Cluster replay driver and lockstep submission loop (`m06-t02`).
+//! Cluster replay driver and lockstep submission loop (`replay-runtime`).
 
 pub mod driver;
 

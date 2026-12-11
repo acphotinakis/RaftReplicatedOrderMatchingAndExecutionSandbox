@@ -1,8 +1,8 @@
-//! Explicit non-durable in-memory persistence-port adapter (`B3` baseline).
+//! Explicit non-durable in-memory persistence-port adapter (memory-only baseline).
 //!
 //! Supports the logical `PersistToken` completion contract without disk
 //! synchronization. Explicitly labeled [`DurabilityLabel::NonDurable`] and can
-//! never certify `G3` durability (`raft-design.md` §9.3).
+//! never certify physical crash durability.
 
 use crate::raft::{HardState, LogEntry, PersistBatch, PersistToken};
 

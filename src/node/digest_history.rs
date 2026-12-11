@@ -1,4 +1,4 @@
-//! Per-applied-index digest sink and inspection history (`architecture.md` §8.5, `m06-t01`).
+//! Per-applied-index digest sink and inspection history.
 
 use std::collections::VecDeque;
 use std::fs::{File, OpenOptions};
@@ -11,7 +11,7 @@ use thiserror::Error;
 use crate::common::DigestRecord;
 use crate::raft::State;
 
-/// Summary metadata returned by `DigestHistory()` (`architecture.md` §8.5).
+/// Summary metadata returned by `DigestHistory()`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DigestHistorySummary {
     /// Lowest applied index currently retained (0 if empty).
@@ -30,7 +30,7 @@ pub struct DigestHistorySummary {
     pub evidence_mode: bool,
 }
 
-/// Snapshot returned by `Status()` (`architecture.md` §8.5).
+/// Snapshot returned by `Status()`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NodeStatus {
     /// Local node ID.

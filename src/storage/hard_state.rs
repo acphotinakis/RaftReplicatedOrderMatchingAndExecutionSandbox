@@ -1,4 +1,4 @@
-//! Atomic, checksummed `HardState` persistence (`raft-design.md` §10.1).
+//! Atomic, checksummed `HardState` persistence.
 //!
 //! Layout (22 bytes, big-endian):
 //! `schema_version:u16 | current_term:u64 | voted_for:u64 (0 = none) | crc32c:u32`

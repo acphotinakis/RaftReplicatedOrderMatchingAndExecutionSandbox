@@ -161,7 +161,7 @@ pub enum MarketCommand {
         output_file: Option<PathBuf>,
     },
 
-    /// Start a single Raft cluster node runtime (`D-16`, `m06-t02`).
+    /// Start a single Raft cluster node runtime.
     Node {
         /// Path to cluster TOML configuration.
         #[arg(long, default_value = "config/cluster.toml")]
@@ -180,7 +180,7 @@ pub enum MarketCommand {
         init_fresh: bool,
     },
 
-    /// Run lockstep trace/bar replay with the integer 5/20 SMA strategy (`D-16`, `m06-t02`).
+    /// Run lockstep trace/bar replay with the integer 5/20 SMA strategy.
     Replay {
         /// Path to cluster TOML configuration.
         #[arg(long, default_value = "config/cluster.toml")]
@@ -205,7 +205,7 @@ pub enum MarketCommand {
         rng_seed: u64,
     },
 
-    /// Inspect node configuration, storage, or digest history (`D-16`, `m06-t02`).
+    /// Inspect node configuration, storage, or digest history.
     Inspect {
         /// Path to cluster TOML configuration.
         #[arg(long, default_value = "config/cluster.toml")]

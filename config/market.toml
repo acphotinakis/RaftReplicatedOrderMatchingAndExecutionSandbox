@@ -1,4 +1,4 @@
-# Market and Genesis initialization configuration (m06-t02).
+# Market and Genesis initialization configuration (replay-runtime).
 symbol = "SPY"
 price_scale_exp = -4
 max_price = 10000000

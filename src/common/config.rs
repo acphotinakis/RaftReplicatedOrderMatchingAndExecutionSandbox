@@ -1,4 +1,4 @@
-//! Cluster TOML configuration and durability-mode contracts (`m06-t01`).
+//! Cluster TOML configuration and durability-mode contracts (`node-runtime`).
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -20,10 +20,10 @@ pub const CLUSTER_NODE_COUNT: usize = 3;
 /// Persistence durability mode selected by cluster configuration.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum DurabilityMode {
-    /// Disk-backed WAL and hard-state with platform sync (`B4` / production).
+    /// Disk-backed WAL and hard-state with platform sync (durable production mode).
     #[serde(rename = "durable")]
     Durable,
-    /// Non-durable in-memory storage (`B3` baseline; cannot claim physical G3).
+    /// Non-durable in-memory storage (cannot claim physical crash durability).
     #[serde(rename = "memory-only")]
     MemoryOnly,
 }

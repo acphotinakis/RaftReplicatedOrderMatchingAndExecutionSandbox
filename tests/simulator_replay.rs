@@ -1,4 +1,4 @@
-//! Integration tests for m04-t01: seeded event scheduler, simulated network
+//! Integration tests for event-scheduler: seeded event scheduler, simulated network
 //! and storage adapters, and the global invariant observer.
 
 use std::collections::BTreeMap;

@@ -1,6 +1,6 @@
-//! Offline common-index digest history checker (`m07-t01`, `experiments.md` §7.2).
+//! Offline common-index digest history checker (`fault-campaign`, `experiments.md` §7.2).
 //!
-//! Consumes `m04`/`m06` `DigestRecord` histories (JSONL from `DigestSink` or JSON arrays),
+//! Consumes `simulation`/`runtime` `DigestRecord` histories (JSONL from `DigestSink` or JSON arrays),
 //! verifies contiguous per-incarnation index ranges, term monotonicity, and canonical
 //! term/log/state/component digest equality at every common applied index.
 

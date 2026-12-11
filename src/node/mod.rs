@@ -1,4 +1,4 @@
-//! Single-owner Raft node runtime loop, failpoints, and inspection (`m06-t01`).
+//! Single-owner Raft node runtime loop, failpoints, and inspection (`node-runtime`).
 
 pub mod digest_history;
 
@@ -28,7 +28,7 @@ use digest_history::{DigestHistorySummary, DigestSink, DigestSinkError, NodeStat
 
 const COMPONENT_NAMES: [&str; 6] = ["book", "orders", "fills", "accounts", "sessions", "market"];
 
-/// Named runtime failpoints for deterministic crash-boundary testing (`m06-t01`).
+/// Named runtime failpoints for deterministic crash-boundary testing (`node-runtime`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum RuntimeFailpoint {
     /// Fires right before persisting a batch that appends log entries.
@@ -294,7 +294,7 @@ impl<P: PersistencePort> NodeOwner<P> {
         Ok(())
     }
 
-    /// Drains all currently eligible effects in strict `raft-design.md` §9.2 order:
+    /// Drains all currently eligible effects in strict order:
     /// `Persist` -> `PersistCompleted` -> `Send` -> `Apply` (+ `DigestSink::record`) -> `Respond`.
     pub fn drain_effects<F>(&mut self, mut send_fn: F) -> Result<usize, NodeError>
     where
@@ -505,7 +505,7 @@ impl<P: PersistencePort> NodeOwner<P> {
         Ok(processed)
     }
 
-    /// Inspection endpoint `Status()` (`architecture.md` §8.5).
+    /// Inspection endpoint `Status()`.
     pub fn status(&self) -> NodeStatus {
         let core = self.coordinator.core();
         let cs = core.status();
@@ -540,7 +540,7 @@ impl<P: PersistencePort> NodeOwner<P> {
         }
     }
 
-    /// Inspection endpoint `DigestsFrom(index, count)` (`architecture.md` §8.5).
+    /// Inspection endpoint `DigestsFrom(index, count)`.
     pub fn digests_from(
         &self,
         from_index: u64,
@@ -549,7 +549,7 @@ impl<P: PersistencePort> NodeOwner<P> {
         self.digest_sink.digests_from(from_index, count)
     }
 
-    /// Inspection endpoint `DigestHistory()` (`architecture.md` §8.5).
+    /// Inspection endpoint `DigestHistory()`.
     pub fn digest_history(&self) -> DigestHistorySummary {
         self.digest_sink.summary()
     }

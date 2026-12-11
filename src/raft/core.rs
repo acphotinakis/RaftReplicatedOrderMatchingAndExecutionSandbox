@@ -1,4 +1,4 @@
-//! Pure transition contracts. Election and replication algorithms belong to m03.
+//! Pure transition contracts for the Raft consensus core.
 //!
 //! This module defines the frozen pure interfaces shared by consensus
 //! implementations:

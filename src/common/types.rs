@@ -137,7 +137,7 @@ pub struct DigestRecord {
     pub node_id: u64,
     /// `D_log` at this prefix, 32 raw SHA-256 bytes.
     pub log_digest: [u8; 32],
-    /// `D_state = SHA-256(D_book || ... || D_market)`, or all-zero when no
+    /// `D_state = SHA-256(D_book ||... || D_market)`, or all-zero when no
     /// state exists yet (empty prefix).
     pub state_digest: [u8; 32],
     /// Canonical component-name/hash pairs, ordered by UTF-8 name bytes.

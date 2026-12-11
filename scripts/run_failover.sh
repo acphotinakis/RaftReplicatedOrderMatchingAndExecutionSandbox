@@ -120,4 +120,4 @@ fi
     done
 } > "$OUTPUT_DIR/failover_manifest.txt"
 
-echo "m06-t03 failover run complete (scenario=$SCENARIO, durability=$DURABILITY_LABEL, output=$OUTPUT_DIR)"
+echo "Failover run complete (scenario=$SCENARIO, durability=$DURABILITY_LABEL, output=$OUTPUT_DIR)"

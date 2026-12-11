@@ -1,4 +1,4 @@
-//! Durable and in-memory Raft storage adapters (`raft-design.md` §9–§10).
+//! Durable and in-memory Raft storage adapters.
 //!
 //! Effectful filesystem and synchronization code lives here, outside `src/raft/`
 //! and `src/execution/` to preserve pure-core isolation.
@@ -228,7 +228,7 @@ impl NodeStorage<OsStorageIo> {
 }
 
 impl<S: StorageIo> NodeStorage<S> {
-    /// Explicit staged-directory fresh initialization (`raft-design.md` §10.4, ADR 0001).
+    /// Explicit staged-directory fresh initialization.
     ///
     /// 1. Refuses if `parent_dir/node_dir_name` already exists (no implicit reset).
     /// 2. Cleans up any leftover sibling staging directory if the final dir does not exist.

@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TLA_SPEC="$ROOT_DIR/scripts/tla/raft.tla"
 TLA_CFG="$ROOT_DIR/scripts/tla/raft.cfg"
 TLC_JAR="$ROOT_DIR/tools/tla2tools.jar"
-OUT_DIR="$ROOT_DIR/docs/milestones/m04-simulation/tasks/m04-t03-faults/evidence/formal"
+OUT_DIR="$ROOT_DIR/output/tlc_formal"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in

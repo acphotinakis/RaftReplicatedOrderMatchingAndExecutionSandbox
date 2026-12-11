@@ -1,5 +1,5 @@
 //! Shared workload, open-loop timing, histogram/CI, and platform provenance helpers
-//! for `m07-t02` baselines `B1`–`B4` (`experiments.md` §3–4, §7; `limitations.md` §4.4).
+//! for `benchmark` baselines `B1`–`B4` (`experiments.md` §3–4, §7; `limitations.md` §4.4).
 
 use std::collections::BTreeMap;
 use std::fs;

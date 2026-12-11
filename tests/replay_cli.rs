@@ -1,4 +1,4 @@
-//! Integration tests for `m06-t02`: integer 5/20 SMA crossover, warmup,
+//! Integration tests for `replay-runtime`: integer 5/20 SMA crossover, warmup,
 //! no-lookahead isolation, integer overflow, final `NoNextBar`, two-client
 //! lockstep replay with stable retry keys, TOML configs, and CLI parsing
 //! preserving existing ingestion/plot commands (`D-16`).

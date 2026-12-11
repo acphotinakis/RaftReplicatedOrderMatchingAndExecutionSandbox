@@ -1,8 +1,8 @@
-# Fixed 3-node Raft cluster runtime configuration (m06-t01).
+# Fixed 3-node Raft cluster runtime configuration (node-runtime).
 #
 # durability_mode:
 #   "durable"     -> disk WAL + hardstate with platform sync (F_FULLFSYNC / fsync)
-#   "memory-only" -> non-durable in-memory B3 baseline (no physical G3 claim)
+#   "memory-only" -> non-durable in-memory baseline (no physical durability claim)
 
 durability_mode = "durable"
 election_timeout_min_ticks = 10

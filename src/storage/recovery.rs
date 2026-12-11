@@ -1,4 +1,4 @@
-//! Conservative crash recovery for Raft `hardstate` and WAL (`raft-design.md` §10.4–10.5).
+//! Conservative crash recovery for Raft `hardstate` and WAL.
 //!
 //! Enforces the accepted EOF-short-only tail policy:
 //! - Missing node directory, missing `hardstate`, or missing WAL refuses startup
@@ -36,7 +36,7 @@ pub struct RecoveryOutcome<S: StorageIo = OsStorageIo> {
 
 impl<S: StorageIo> RecoveryOutcome<S> {
     /// Constructs a follower [`ReplicationCore`] from the recovered state with
-    /// `commit_index = 0` and `last_applied = 0` (`raft-design.md` §10.4 step 4).
+    /// `commit_index = 0` and `last_applied = 0`.
     ///
     /// Never invents commitment from surviving log entries; commitment must be
     /// relearned via Raft protocol messages.
