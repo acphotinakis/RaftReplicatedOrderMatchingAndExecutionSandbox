@@ -1,9 +1,73 @@
 TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)
-Running breadth-first search Model-Checking with fp 0 and seed 8955933976775926134 with 18 workers on 18 cores with 10923MB heap and 64MB offheap memory [pid: 85098] (Mac OS X 26.6.2 aarch64, Homebrew 25.0.5.0.3 x86_64, MSBDiskFPSet, DiskStateQueue).
-Error: TLC threw an unexpected exception.
-This was probably caused by an error in the spec or model.
-See the User Output or TLC Console for clues to what happened.
-The exception was a tlc2.tool.ConfigFileException
-: TLC encountered the following error when trying to read the configuration file /var/folders/xd/qyf7ywsj1fs1yxy0kd754jsc0000gn/T//tlc-meta.fuYpNh/raft-negative.cfg:
-File not found.
-Finished in 00s at (2026-12-10 16:37:49)
+Running breadth-first search Model-Checking with fp 37 and seed -7461460015384664469 with 18 workers on 18 cores with 10923MB heap and 64MB offheap memory [pid: 60004] (Mac OS X 26.6.2 aarch64, Homebrew 25.0.5.0.3 x86_64, MSBDiskFPSet, DiskStateQueue).
+Parsing file /Users/acphotinakis/dev/raft_replicated_order_matching_and_execution_sandbox/scripts/tla/raft.tla
+Parsing file /private/var/folders/xd/qyf7ywsj1fs1yxy0kd754jsc0000gn/T/Naturals.tla
+Parsing file /private/var/folders/xd/qyf7ywsj1fs1yxy0kd754jsc0000gn/T/Sequences.tla
+Parsing file /private/var/folders/xd/qyf7ywsj1fs1yxy0kd754jsc0000gn/T/FiniteSets.tla
+Parsing file /private/var/folders/xd/qyf7ywsj1fs1yxy0kd754jsc0000gn/T/TLC.tla
+Semantic processing of module Naturals
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module TLC
+Semantic processing of module raft
+Starting... (2026-12-10 22:34:46)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-10 22:34:46.
+Error: Invariant DeliberateFalseInvariant is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ executedCount = (n1 :> (c1 :> <<0>>) @@ n2 :> (c1 :> <<0>>) @@ n3 :> (c1 :> <<0>>))
+/\ messages = {}
+/\ matchIndex = ( n1 :> (n1 :> 0 @@ n2 :> 0 @@ n3 :> 0) @@
+  n2 :> (n1 :> 0 @@ n2 :> 0 @@ n3 :> 0) @@
+  n3 :> (n1 :> 0 @@ n2 :> 0 @@ n3 :> 0) )
+/\ log = (n1 :> <<>> @@ n2 :> <<>> @@ n3 :> <<>>)
+/\ crashCount = 0
+/\ sessionLastSeq = (n1 :> (c1 :> 0) @@ n2 :> (c1 :> 0) @@ n3 :> (c1 :> 0))
+/\ appliedLog = (n1 :> <<>> @@ n2 :> <<>> @@ n3 :> <<>>)
+/\ state = (n1 :> "Follower" @@ n2 :> "Follower" @@ n3 :> "Follower")
+/\ lastApplied = (n1 :> 0 @@ n2 :> 0 @@ n3 :> 0)
+/\ commitIndex = (n1 :> 0 @@ n2 :> 0 @@ n3 :> 0)
+/\ currentTerm = (n1 :> 0 @@ n2 :> 0 @@ n3 :> 0)
+/\ nextIndex = ( n1 :> (n1 :> 1 @@ n2 :> 1 @@ n3 :> 1) @@
+  n2 :> (n1 :> 1 @@ n2 :> 1 @@ n3 :> 1) @@
+  n3 :> (n1 :> 1 @@ n2 :> 1 @@ n3 :> 1) )
+/\ votesGranted = (n1 :> {} @@ n2 :> {} @@ n3 :> {})
+/\ votedFor = (n1 :> "Nil" @@ n2 :> "Nil" @@ n3 :> "Nil")
+/\ committedHistory = {}
+
+State 2: <Timeout line 77, col 5 to line 90, col 92 of module raft>
+/\ executedCount = (n1 :> (c1 :> <<0>>) @@ n2 :> (c1 :> <<0>>) @@ n3 :> (c1 :> <<0>>))
+/\ messages = { [ term |-> 1,
+    type |-> "RequestVote",
+    from |-> n1,
+    to |-> n2,
+    lastLogIndex |-> 0,
+    lastLogTerm |-> 0 ],
+  [ term |-> 1,
+    type |-> "RequestVote",
+    from |-> n1,
+    to |-> n3,
+    lastLogIndex |-> 0,
+    lastLogTerm |-> 0 ] }
+/\ matchIndex = ( n1 :> (n1 :> 0 @@ n2 :> 0 @@ n3 :> 0) @@
+  n2 :> (n1 :> 0 @@ n2 :> 0 @@ n3 :> 0) @@
+  n3 :> (n1 :> 0 @@ n2 :> 0 @@ n3 :> 0) )
+/\ log = (n1 :> <<>> @@ n2 :> <<>> @@ n3 :> <<>>)
+/\ crashCount = 0
+/\ sessionLastSeq = (n1 :> (c1 :> 0) @@ n2 :> (c1 :> 0) @@ n3 :> (c1 :> 0))
+/\ appliedLog = (n1 :> <<>> @@ n2 :> <<>> @@ n3 :> <<>>)
+/\ state = (n1 :> "Candidate" @@ n2 :> "Follower" @@ n3 :> "Follower")
+/\ lastApplied = (n1 :> 0 @@ n2 :> 0 @@ n3 :> 0)
+/\ commitIndex = (n1 :> 0 @@ n2 :> 0 @@ n3 :> 0)
+/\ currentTerm = (n1 :> 1 @@ n2 :> 0 @@ n3 :> 0)
+/\ nextIndex = ( n1 :> (n1 :> 1 @@ n2 :> 1 @@ n3 :> 1) @@
+  n2 :> (n1 :> 1 @@ n2 :> 1 @@ n3 :> 1) @@
+  n3 :> (n1 :> 1 @@ n2 :> 1 @@ n3 :> 1) )
+/\ votesGranted = (n1 :> {n1} @@ n2 :> {} @@ n3 :> {})
+/\ votedFor = (n1 :> n1 @@ n2 :> "Nil" @@ n3 :> "Nil")
+/\ committedHistory = {}
+
+2 states generated, 2 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 2.
+Finished in 00s at (2026-12-10 22:34:46)
