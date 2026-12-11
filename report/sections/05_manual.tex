@@ -2,67 +2,85 @@
 
 \subsection{Build and Inspect}
 
-Use a Rust toolchain with edition 2024 support, Cargo, Bash, and a machine that permits local TCP connections. Run the following from the project checkout. Historical replay requires a local bar dataset configured for the market and strategy settings. Fetching new data requires Alpaca credentials in the environment or an ignored environment file. The default SPY replay reads a file named \texttt{SPY\_bars.parquet} from the raw bars directory \texttt{data/raw/bars/}.
+Use a Rust toolchain with edition 2024 support, Cargo, Bash, and a machine that permits local TCP connections. Run the following from the project checkout. Historical replay requires a local bar dataset configured for the market and strategy settings. Fetching new data requires Alpaca credentials in the environment or an ignored environment file. The default SPY replay reads \texttt{data/raw/bars/SPY\_bars.parquet}. That dataset, the TOML files under \texttt{config/}, and the saved \texttt{results/} artifacts are included in the submission so replay, digest checking, and inspection run without Alpaca credentials.
 
-\begin{verbatim}
+\begin{lstlisting}[language=bash, numbers=none, xleftmargin=0pt, framexleftmargin=0pt]
 cargo build
 cargo test
 app=raft_replicated_order_matching_\
 and_execution_sandbox
 cargo run --bin "$app" -- list
 cargo run --bin "$app" -- replay --help
-\end{verbatim}
+\end{lstlisting}
 
 The \texttt{list} command lists the available market data commands. The \texttt{plot} command renders historical bars, quotes, or trades from a local file. For example, the following renders a Parquet bar file for SPY.
 
-\begin{verbatim}
+\begin{lstlisting}[language=bash, numbers=none, xleftmargin=0pt, framexleftmargin=0pt]
 cargo run --bin "$app" -- plot \
   --symbol SPY \
   --data-type bars \
-  --input-file SPY_bars.parquet \
+  --input-file data/raw/bars/SPY_bars.parquet \
   --output-file spy.png
-\end{verbatim}
+\end{lstlisting}
 
 \subsection{Start a Cluster and Replay}
 
 In a first terminal, start three node processes in a fresh runtime directory. In a second terminal, wait for a node log to report that the initial no-op was applied, then run the replay driver against the generated cluster configuration. The driver initializes the execution state, submits the trace in order, and prints applied event and order counts.
 
-\begin{verbatim}
+\begin{lstlisting}[language=bash, numbers=none, xleftmargin=0pt, framexleftmargin=0pt]
 bash scripts/run_cluster.sh \
   --runtime-dir runtime/demo \
   --durability durable
-\end{verbatim}
-\begin{verbatim}
+\end{lstlisting}
+\begin{lstlisting}[language=bash, numbers=none, xleftmargin=0pt, framexleftmargin=0pt]
 app=raft_replicated_order_matching_\
 and_execution_sandbox
 cfg=runtime/demo/cluster.toml
 cargo run --bin "$app" -- replay \
   --cluster-config "$cfg" \
   --max-bars 250
-\end{verbatim}
+\end{lstlisting}
 
 Stop the launcher with Ctrl-C after replay and allow it to shut down the nodes. Compare the resulting histories offline. The report contains a verdict, the common indexes checked, the ranges observed for each node, and any violations.
 
-\begin{verbatim}
+\begin{lstlisting}[language=bash, numbers=none, xleftmargin=0pt, framexleftmargin=0pt]
 d=runtime/demo
 cargo run --bin check-digest-history -- \
   --input "$d"/node-1/digest-1.log \
           "$d"/node-2/digest-1.log \
           "$d"/node-3/digest-1.log \
   --output "$d"/digest-check.json
-\end{verbatim}
+\end{lstlisting}
+
+\subsection{Configuration Parameters}
+
+Cluster, market, and strategy behavior are controlled by three TOML configuration files. The cluster configuration sets \texttt{durability\_mode} (\texttt{durable} or \texttt{memory-only}), randomized election bounds (\texttt{10}--\texttt{20} ticks at \texttt{50\,ms} per tick, or \texttt{500}--\texttt{1,000\,ms}), frame and queue limits, and \texttt{evidence\_mode} for per-index digest logging. The market configuration defines the symbol (\texttt{SPY}), integer price scale ($10^{-4}$ USD ticks), spread and price-collar parameters, and initial account balances (\texttt{1,000,000,000} cash ticks and \texttt{1,000} share lots per configured client). The strategy configuration sets the short and long moving-average windows (\texttt{5} and \texttt{20} bars), fixed order quantity (\texttt{10} lots), strategy client identifier, and short-selling flag.
 
 \subsection{Reproduce Failure and Performance Tests}
 
-The failover script runs real-process crash and retry scenarios and records the resulting test logs. The full fault campaign also runs core, simulation, and file tests and emits a manifest of observed verdicts. The benchmark script produces individual repeat measurements and a summary for the four configurations in Table~\ref{tab:bench}.
+The failover script runs real-process crash and retry scenarios and records the resulting test logs. The full fault campaign also runs core, simulation, and file tests and emits a manifest of observed verdicts. The benchmark script produces individual repeat measurements and a summary for the four configurations in Table~\ref{tab:bench} using workload seed \texttt{42}, \texttt{20} warm-up operations, and \texttt{100} measured operations at \texttt{100\,ops/s} across \texttt{5} repeats (reporting medians and 95\% intervals over repeat outcomes). To inspect a node's committed log entries and state directly, use the \texttt{inspect} subcommand:
 
-\begin{verbatim}
+\begin{lstlisting}[language=bash, numbers=none, xleftmargin=0pt, framexleftmargin=0pt]
+cargo run --bin "$app" -- inspect \
+  --cluster-config "$cfg" \
+  --node-id 1 --from-index 1 --count 20
+\end{lstlisting}
+
+\begin{lstlisting}[language=bash, numbers=none, xleftmargin=0pt, framexleftmargin=0pt]
 bash scripts/run_failover.sh \
   --output output/failover
 bash scripts/run_fault_campaign.sh \
   --output output/correctness
 bash scripts/run_benchmarks.sh \
   --output output/benchmarks
-\end{verbatim}
+\end{lstlisting}
 
 To inspect a failover, read the case log for a leader crash after application and before reply. Check that a retry on the replacement leader returns the existing outcome and that portfolio effects occur once. The report PDF builds with \texttt{make -C report} using a TeX installation with \texttt{latexmk} and TikZ.
+
+\subsection{Troubleshooting and Expected Output}
+
+During a healthy run, node logs print \texttt{Node <id> started}, the replay driver prints \texttt{Replay complete} with applied bar and order counts, and the offline digest verifier writes \texttt{"verdict": "PASS"} into its JSON report. Two startup errors are common when running manually:
+\begin{itemize}
+  \item \texttt{AlreadyInitialized}: raised when launching a cluster with fresh initialization against an existing runtime directory; pass a new runtime directory or clean the old one first.
+  \item \texttt{RetryBudgetExhausted}: raised if \texttt{replay} is invoked immediately before the cluster finishes its initial \texttt{500}--\texttt{1,000\,ms} leader election and no-operation commit; wait roughly two seconds after starting the nodes before launching replay.
+\end{itemize}

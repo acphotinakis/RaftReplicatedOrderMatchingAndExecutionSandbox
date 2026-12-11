@@ -274,7 +274,7 @@ manifest = {
     "config_files": config_files,
     "workload": {
         "manifest_id": "m07-t01-fault-campaign",
-        "manifest_sha256": sha256_file("docs/specs/experiments.md"),
+        "manifest_sha256": sha256_file("docs/specs/experiments.md") if os.path.exists("docs/specs/experiments.md") else sha256_file("tests/end_to_end.rs"),
         "total_commands": 16,
     },
     "experiment": {

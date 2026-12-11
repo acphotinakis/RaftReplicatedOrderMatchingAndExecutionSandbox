@@ -24,3 +24,28 @@ Verification & The simulator schedules delivery and faults using a supplied seed
 The consensus and execution cores contain no socket, filesystem, or wall-clock calls. Consensus receives logical ticks and uses a seeded pseudo-random generator for election timeouts. The execution core consumes committed commands and uses ordered collections or explicit sorting for observable state. Canonical SHA-256 digests cover the replicated state and key components such as the book, fills, accounts, and sessions. Stable ordering in the encoding makes these digests comparable across nodes and process restarts.
 
 Contract tests inject wrong or duplicate persistence completions, delayed application acknowledgments, and leadership changes. Execution tests check priority, reservation accounting, and retry behavior. Recovery fixtures distinguish incomplete log tails from complete corrupt records. The real-process tests add socket, storage, and restart behavior to the core and simulation tests. The offline verifier also exercises adverse fixtures, including histories whose final hashes agree after an earlier divergence.
+
+To keep the boundary between pure state machines and runtime drivers self-documenting, the crate enables \texttt{\#![warn(missing\_docs)]} and verifies documentation, formatting, and lints with \texttt{cargo doc --no-deps}, \texttt{cargo fmt --check}, and \texttt{cargo clippy --all-targets}. Below is the documented \texttt{Reply} enum emitted by the consensus core when responding to client proposals:
+
+\begin{lstlisting}[language=Rust]
+/// Client result; applied outcomes require
+/// matching completion evidence.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Reply {
+    /// Request reached a nonleader.
+    NotLeader,
+    /// Leadership changed; client may retry.
+    Retryable,
+    /// Applied result tied to log position.
+    Applied {
+        /// Completed index.
+        index: u64,
+        /// Admission term.
+        proposal_term: u64,
+        /// Exact application-produced outcome.
+        outcome: Outcome,
+    },
+}
+\end{lstlisting}
+
+When evidence mode is enabled, each node appends one JSON-lines record per applied entry to its digest log. Each record stores \texttt{node}, \texttt{incarnation}, \texttt{index}, \texttt{term}, \texttt{d\_log}, \texttt{d\_state}, and \texttt{component\_digests} (covering the order book, open orders, fills, accounts, sessions, and market state), allowing offline verification across replicas and restarts.

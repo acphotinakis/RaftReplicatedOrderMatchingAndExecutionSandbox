@@ -11,6 +11,37 @@
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
 \usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\lstdefinelanguage{Rust}{
+    morekeywords=[1]{pub,enum,struct,fn,let,mut,impl,match,if,else,for,while,loop,return,use,mod,type,trait,where,const,static,as,in,ref,self,Self,crate,super,true,false},
+    morekeywords=[2]{u8,u16,u32,u64,usize,i8,i16,i32,i64,isize,bool,String,Option,Result,Vec,Outcome,Reply},
+    sensitive=true,
+    morecomment=[l]{//},
+    morecomment=[l]{///},
+    morecomment=[s]{/*}{*/},
+    morestring=[b]"
+}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{gray!6},
+    commentstyle=\color{green!45!black}\itshape,
+    keywordstyle=\color{blue!75!black}\bfseries,
+    keywordstyle=[2]\color{teal!70!black},
+    numberstyle=\tiny\color{gray},
+    stringstyle=\color{orange!80!black},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    numbers=left,
+    numbersep=6pt,
+    xleftmargin=1.6em,
+    framexleftmargin=1.6em,
+    frame=tb
+}
+\lstset{style=mystyle}
 
 % --- Page Layout & Spacing Adjustments ---
 \raggedbottom
