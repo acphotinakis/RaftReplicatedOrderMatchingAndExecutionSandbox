@@ -1,4 +1,4 @@
-//! Contract tests for `benchmark` benchmarks `B1`–`B4` (`experiments.md` §3–4, §7; `limitations.md` §4.4).
+//! Contract tests for `benchmark` baselines `B1`-`B4`.
 
 use std::fs;
 use std::path::{Path, PathBuf};

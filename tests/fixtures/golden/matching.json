@@ -1,5 +1,5 @@
 {
-  "description": "Hand calculated from execution-model section 5; numbers are ticks and lots.",
+  "description": "Hand calculated from deterministic CLOB matching rules; numbers are ticks and lots.",
   "priority": {
     "inputs": [
       {"index":1,"account":11,"side":"sell","price":101,"quantity":3},

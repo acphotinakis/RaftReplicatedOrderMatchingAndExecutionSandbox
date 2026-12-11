@@ -89,7 +89,7 @@ impl PersistencePort for MemoryStorage {
             });
         }
 
-        // Follow §9.2 logical order: hard_state -> truncate_from -> append.
+        // Follow logical persistence order: hard_state -> truncate_from -> append.
         if let Some(hs) = batch.hard_state {
             self.hard_state = Some(hs);
             self.trace.push(MemoryPersistStep::HardState);

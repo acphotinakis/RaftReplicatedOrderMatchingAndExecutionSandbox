@@ -53,7 +53,7 @@ pub enum CommandError {
 
     /// A Genesis payload declares the same `client_id` twice; duplicates
     /// would make apply non-deterministic because the session table keys on
-    /// `client_id` (frozen v1 schema, §2).
+    /// `client_id` (frozen v1 schema).
     #[error("genesis declares duplicate client id")]
     InvalidGenesisAccounts,
 

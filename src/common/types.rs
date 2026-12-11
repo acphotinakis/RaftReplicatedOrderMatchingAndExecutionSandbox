@@ -12,7 +12,7 @@ use std::{collections::BTreeMap, fmt};
 use crate::common::error::CommandError;
 
 // ---------------------------------------------------------------------------
-// Configured bounds (frozen for v1; execution-model §6, ADR 0001 row 3)
+// Configured bounds (frozen for v1)
 // ---------------------------------------------------------------------------
 
 /// Accepted MVP price scale: `price_scale_exp = -4`, so 1 tick = 10^-4 USD.
@@ -101,7 +101,7 @@ bounded_newtype!(
 // ---------------------------------------------------------------------------
 
 /// Computes `SHA-256(domain_label || schema_version BE u16 || encoding)`
-/// exactly as execution-model §9.1 prescribes for every component digest.
+/// consistently for every component digest.
 pub fn canonical_digest(domain_label: &str, schema_version: u16, encoding: &[u8]) -> [u8; 32] {
     use sha2::{Digest, Sha256};
 
@@ -112,7 +112,7 @@ pub fn canonical_digest(domain_label: &str, schema_version: u16, encoding: &[u8]
     hasher.finalize().into()
 }
 
-/// Plain `SHA-256` over one buffer (used for log-prefix chains, §9.2).
+/// Plain `SHA-256` over one buffer (used for log-prefix chains).
 pub fn sha256(bytes: &[u8]) -> [u8; 32] {
     use sha2::{Digest, Sha256};
     let mut hasher = Sha256::new();
@@ -120,7 +120,7 @@ pub fn sha256(bytes: &[u8]) -> [u8; 32] {
     hasher.finalize().into()
 }
 
-/// Shared pure per-prefix inspection record (architecture §8.5).
+/// Shared pure per-prefix inspection record.
 ///
 /// Hashes are replica-comparable; node and incarnation are provenance only.
 /// Component names are ordered lexicographically by their UTF-8 bytes, never

@@ -1,4 +1,4 @@
-//! Offline common-index digest history checker (`fault-campaign`, `experiments.md` §7.2).
+//! Offline common-index digest history checker.
 //!
 //! Consumes `simulation`/`runtime` `DigestRecord` histories (JSONL from `DigestSink` or JSON arrays),
 //! verifies contiguous per-incarnation index ranges, term monotonicity, and canonical
@@ -18,7 +18,7 @@ use thiserror::Error;
 #[derive(Debug, Parser)]
 #[command(
     name = "check-digest-history",
-    about = "Offline common-index Raft digest history verifier (experiments.md §7.2)"
+    about = "Offline common-index Raft digest history verifier"
 )]
 struct Cli {
     /// Input digest history file(s) or directory(ies) containing .jsonl/.log/.json files.

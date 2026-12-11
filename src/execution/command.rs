@@ -1,10 +1,10 @@
 //! Versioned canonical command codec for the replicated execution core.
 //!
-//! # Frozen v1 byte schema (frozen 2026-11-18 by shared-contract; ADR 0001 row 3)
+//! # Frozen v1 byte schema (frozen v1 schema)
 //!
 //! All integers are **fixed-width big-endian**. Enum tags and booleans are one
 //! byte. Byte strings carry a `u32` length prefix. Every field is always
-//! present, in schema order (§9.1). Sequence: `u32` count followed by its
+//! present, in schema order. Sequence: `u32` count followed by its
 //! elements in the defined order.
 //!
 //! ## `Request` envelope
@@ -26,19 +26,19 @@
 //! | `0x03` | `SubmitOrder` |
 //!
 //! Any other tag decodes to `CommandError::UnknownCommandTag`. `CancelOrder`
-//! is deferred (§12) and gets no v1 tag: it ships with a schema bump.
+//! is deferred and gets no v1 tag: it ships with a schema bump.
 //!
 //! ## `Genesis` body
 //!
 //! | field | width |
 //! |---|---|
-//! | `instrument: bytes` (u32 length prefix, ≤ 32 bytes) | 4 + n |
+//! | `instrument: bytes` (u32 length prefix, <= 32 bytes) | 4 + n |
 //! | `price_scale_exp: i8` (must equal -4) | 1 |
-//! | `accounts_count: u32` (≤ 64), then `client_id: u64`, `cash: i64`, `position: i64` per account | 4 + 24·n |
+//! | `accounts_count: u32` (<= 64), then `client_id: u64`, `cash: i64`, `position: i64` per account | 4 + 24*n |
 //! | `market_publisher: u64` | 8 |
 //! | `external_account: u64` | 8 |
-//! | `max_price: i64` (> 0, ≤ 1e12 ticks) | 8 |
-//! | `max_quantity: i64` (> 0, ≤ 1e12 lots) | 8 |
+//! | `max_price: i64` (> 0, <= 1e12 ticks) | 8 |
+//! | `max_quantity: i64` (> 0, <= 1e12 lots) | 8 |
 //!
 //! Genesis accounts encode in the *defined* (submitted) order; duplicate
 //! client ids are rejected by the decoder because the session table keys on
@@ -50,7 +50,7 @@
 //! |---|---|
 //! | `trace_seq: u64` | 8 |
 //! | `event_ts_ns: i64` (data only, never orders) | 8 |
-//! | `body_tag: u8` — Quote = `0x01`, Trade = `0x02` | 1 |
+//! | `body_tag: u8` -- Quote = `0x01`, Trade = `0x02` | 1 |
 //! | Quote: `bid_px: i64`, `bid_qty: i64`, `ask_px: i64`, `ask_qty: i64` (a side with qty 0 is absent; both 0 clears liquidity) | 32 |
 //! | Trade: `px: i64`, `qty: i64` | 16 |
 //!
@@ -58,16 +58,16 @@
 //!
 //! | field | width |
 //! |---|---|
-//! | `side: u8` — Buy = `0x01`, Sell = `0x02` | 1 |
+//! | `side: u8` -- Buy = `0x01`, Sell = `0x02` | 1 |
 //! | `limit_px: i64` (> 0) | 8 |
 //! | `qty: i64` (> 0) | 8 |
 //!
-//! # Deduplication and outcome records (§4)
+//! # Deduplication and outcome records
 //!
 //! The session table maps `client_id -> { last_seq, payload_digest, outcome }`
 //! with `payload_digest = SHA-256(request bytes)` (plain hash over the whole
-//! encoded envelope). `dedupe_decision` implements §4's five-row table in
-//! pure logic; it consumes no state — the caller owns the session table.
+//! encoded envelope). `dedupe_decision` implements five-row table in
+//! pure logic; it consumes no state -- the caller owns the session table.
 //! Same-key/different-payload (`KeyConflict`) and sequence failures are
 //! *not* cacheable: [`OutcomeRecord::is_cacheable`] encodes exactly which
 //! outcomes may be stored as a session's cached outcome.
@@ -87,7 +87,7 @@
 //! requires an explicit schema extension, not a change to these v1 bytes.
 //!
 //! The digest `D_state` is not computed here (it needs live book state);
-//! [`crate::common::types::canonical_digest`] provides the §9.1 primitive and
+//! [`crate::common::types::canonical_digest`] provides the primitive and
 //! every consumer must use it so labels, version placement and byte order can
 //! never diverge between milestones.
 
@@ -139,7 +139,7 @@ const REJ_STALE_SEQUENCE: u8 = 0x0F;
 const REJ_SEQUENCE_GAP: u8 = 0x10;
 const REJ_SEQUENCE_EXHAUSTED: u8 = 0x11;
 
-/// Stage at which a definitive status was produced (execution-model §10.1).
+/// Stage at which a definitive status was produced.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub enum OutcomeStage {
@@ -281,7 +281,7 @@ impl OutcomeRecord {
 
     /// True only for a new apply-stage execution result, including executed
     /// validation rejections. Admission, replay and key/sequence failures never
-    /// replace the session cache (execution-model §4).
+    /// replace the session cache.
     pub fn is_cacheable(&self) -> bool {
         self.validate().is_ok()
             && self.stage == OutcomeStage::Apply
@@ -362,7 +362,7 @@ impl OutcomeRecord {
     }
 }
 
-/// One order in the book or an aggressor (§5.2, §8).
+/// One order in the book or an aggressor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct OrderId {
     /// Log index of the entry that placed (or last rest) the order.
@@ -372,7 +372,7 @@ pub struct OrderId {
     pub ordinal: u32,
 }
 
-/// One deterministic fill (§5.4, §8).
+/// One deterministic fill.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Fill {
     /// `FillId = (index, k)` of the aggressor entry that produced this fill.
@@ -389,7 +389,7 @@ pub struct Fill {
     pub qty: i64,
 }
 
-/// Genesis account declaration (§2).
+/// Genesis account declaration.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GenesisAccount {
     /// Client id owning this balance.
@@ -402,27 +402,27 @@ pub struct GenesisAccount {
     pub position: i64,
 }
 
-/// `Genesis` command payload (§2). Must be the first applied command.
+/// `Genesis` command payload. Must be the first applied command.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Genesis {
-    /// Instrument name bytes (e.g. b"SPY"), ≤ 32 bytes.
+    /// Instrument name bytes (e.g. b"SPY"), <= 32 bytes.
     pub instrument: Vec<u8>,
     /// Decimal price scale; must equal -4 in v1.
     pub price_scale_exp: i8,
     /// Initial account balances in defined order.
     pub accounts: Vec<GenesisAccount>,
-    /// Only client allowed to send `MarketEvent` (§3.2).
+    /// Only client allowed to send `MarketEvent`.
     pub market_publisher: u64,
     /// Counterparty for external market liquidity; starts zero, unconstrained.
     pub external_account: u64,
-    /// Genesis-configured max order price in ticks (stateful bound, §3.2).
+    /// Genesis-configured max order price in ticks (stateful bound, ).
     pub max_price: i64,
-    /// Genesis-configured max order size in lots (stateful bound, §3.2).
+    /// Genesis-configured max order size in lots (stateful bound, ).
     pub max_quantity: i64,
 }
 
 /// Market quote snapshot: a side with `*_qty == 0` is absent; both zero
-/// clears external liquidity (§2, §5.3).
+/// clears external liquidity.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Quote {
     /// Best bid in ticks (ignored when `bid_qty == 0`).
@@ -435,7 +435,7 @@ pub struct Quote {
     pub ask_qty: i64,
 }
 
-/// Last-trade reference update; never matches in the MVP (§5.3).
+/// Last-trade reference update; never matches in the MVP.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Trade {
     /// Trade price in ticks (reference data only).
@@ -453,12 +453,12 @@ pub enum MarketEventBody {
     Trade(Trade),
 }
 
-/// `MarketEvent` command payload (§2). Sent only by `market_publisher`.
+/// `MarketEvent` command payload. Sent only by `market_publisher`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MarketEvent {
     /// Strictly increasing trace position; a regression is rejected in apply.
     pub trace_seq: u64,
-    /// Trace timestamp in ns. Data only — never drives ordering (§5.1).
+    /// Trace timestamp in ns. Data only -- never drives ordering.
     pub event_ts_ns: i64,
     /// Quote or trade body.
     pub body: MarketEventBody,
@@ -469,18 +469,18 @@ pub struct MarketEvent {
 pub enum Side {
     /// Buy limit (GTC).
     Buy,
-    /// Sell limit (GTC), no short selling (§3.2).
+    /// Sell limit (GTC), no short selling.
     Sell,
 }
 
-/// `SubmitOrder` command payload: a GTC limit order (§2, D-11).
+/// `SubmitOrder` command payload: a GTC limit order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SubmitOrder {
     /// Aggressor side.
     pub side: Side,
-    /// Limit price in ticks; must be > 0 and ≤ Genesis `max_price`.
+    /// Limit price in ticks; must be > 0 and <= Genesis `max_price`.
     pub limit_px: i64,
-    /// Size in lots; must be > 0 and ≤ Genesis `max_quantity`.
+    /// Size in lots; must be > 0 and <= Genesis `max_quantity`.
     pub qty: i64,
 }
 
@@ -489,16 +489,16 @@ pub struct SubmitOrder {
 /// carries no v1 tag.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Command {
-    /// First-applied initialization command (§2).
+    /// First-applied initialization command.
     Genesis(Genesis),
-    /// External market liquidity or reference update (§2, §5.3).
+    /// External market liquidity or reference update.
     MarketEvent(MarketEvent),
-    /// Client GTC limit order (§2, D-11).
+    /// Client GTC limit order.
     SubmitOrder(SubmitOrder),
 }
 
-/// One client request envelope (§2). The encoded byte sequence *is* the
-/// idempotent payload: retries must send these exact bytes (§4, D-09), and
+/// One client request envelope. The encoded byte sequence *is* the
+/// idempotent payload: retries must send these exact bytes, and
 /// `payload_digest = SHA-256(bytes)` is computed by apply, never re-derived
 /// from fields.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -507,14 +507,14 @@ pub struct Request {
     pub schema_version: u16,
     /// Owning client; pairs with `request_sequence` as the idempotency key.
     pub client_id: u64,
-    /// Per-client strictly advancing sequence number (§4).
+    /// Per-client strictly advancing sequence number.
     pub request_sequence: u64,
     /// The command payload.
     pub command: Command,
 }
 
 impl Request {
-    /// Builds an envelope and runs **stateless** validation (§3.1): version,
+    /// Builds an envelope and runs **stateless** validation: version,
     /// tag range, positive order price/quantity, quote window checks. Fails
     /// with the same typed error a replica would produce in apply.
     pub fn new(
@@ -541,7 +541,7 @@ impl Request {
         })
     }
 
-    /// Encodes the envelope canonically (BE, fixed width, §9.1). The same
+    /// Encodes the envelope canonically (BE, fixed width, ). The same
     /// logical request always yields byte-identical output, which is what
     /// makes byte-identical retries and `SHA-256(payload)` dedup work.
     pub fn encode(&self) -> Vec<u8> {
@@ -554,7 +554,7 @@ impl Request {
     }
 
     /// Decodes and validates an envelope: unknown tags, truncated fields,
-    /// trailing bytes and every §3.1 stateless check are rejected.
+    /// trailing bytes and every stateless check are rejected.
     pub fn decode(bytes: &[u8]) -> Result<Self, CommandError> {
         let (request, consumed) = Self::decode_inner(bytes)?;
         if consumed != bytes.len() {
@@ -584,7 +584,7 @@ impl Request {
     }
 
     /// Payload digest for replicated deduplication: `SHA-256` over the full
-    /// encoded envelope (§4). Canonical bytes, so every replica computes the
+    /// encoded envelope. Canonical bytes, so every replica computes the
     /// same 32 bytes from the log entry alone.
     pub fn payload_digest(&self) -> [u8; 32] {
         crate::common::types::sha256(&self.encode())
@@ -619,22 +619,22 @@ impl Command {
     }
 }
 
-// --- replicated request deduplication (execution-model §4) ------------------
+// --- replicated request deduplication ------------------
 
-/// Upper bound of the per-client request sequence (§4): `i64::MAX` as a
+/// Upper bound of the per-client request sequence: `i64::MAX` as a
 /// `u64`. A session whose committed sequence has reached this value cannot
 /// advance again; advancing further is `CommandError::SequenceExhausted`, a
-/// typed no-wrap rejection (ADR 0001), never a silent u64 wrap.
+/// typed no-wrap rejection, never a silent u64 wrap.
 pub const MAX_REQUEST_SEQUENCE: u64 = i64::MAX as u64;
 
 /// A replicated session-table row: `client_id -> { last_seq, payload_digest,
-/// outcome }` (execution-model §4). `last_seq = 0` means the client has no
+/// outcome }`. `last_seq = 0` means the client has no
 /// committed request yet.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SessionState {
     /// Highest committed `request_sequence` for this client (0 = none).
     pub last_seq: u64,
-    /// `SHA-256` of the canonical envelope that produced `last_seq` (§4).
+    /// `SHA-256` of the canonical envelope that produced `last_seq`.
     pub payload_digest: [u8; 32],
 }
 
@@ -647,7 +647,7 @@ impl SessionState {
 
     /// Computes the next legal sequence for this session with checked
     /// arithmetic. Reaching `last_seq == [`MAX_REQUEST_SEQUENCE`]` (or any
-    /// wrap) is rejected with [`CommandError::SequenceExhausted`] — the
+    /// wrap) is rejected with [`CommandError::SequenceExhausted`] -- the
     /// sequence never wraps around to small values.
     pub fn next_sequence(&self) -> Result<u64, CommandError> {
         let next = self
@@ -659,8 +659,7 @@ impl SessionState {
     }
 }
 
-/// Pure decision procedure for one request against one session row (§4's
-/// five-row table). Consumes no mutable state: the caller owns the session
+/// Pure decision procedure for one request against one session row (/// five-row table). Consumes no mutable state: the caller owns the session
 /// table and applies the decision (only row 1 mutates: it executes, then
 /// stores the offered `(sequence, digest, outcome)`).
 ///
@@ -680,7 +679,7 @@ pub enum DedupeDecision {
     RejectedKeyConflict,
     /// `offered < last_seq`: `Rejected(StaleSequence)`. Not cached.
     RejectedStaleSequence,
-    /// `offered > last_seq + 1`: `Rejected(SequenceGap)` — or, when
+    /// `offered > last_seq + 1`: `Rejected(SequenceGap)` -- or, when
     /// `last_seq` is already at [`MAX_REQUEST_SEQUENCE`] and there is no
     /// `last_seq + 1`, `Rejected(SequenceExhausted)`. Not cached.
     RejectedSequenceGap,
@@ -718,7 +717,7 @@ pub fn rejection_for_decision(
     }
 }
 
-/// Applies §4's table to one offered request. Pure: the caller records row
+/// Applies table to one offered request. Pure: the caller records row
 /// 1's `(sequence, digest, outcome)` itself after executing.
 pub fn dedupe_decision(
     session: &SessionState,
@@ -805,7 +804,7 @@ fn write_i64(out: &mut Vec<u8>, value: i64) {
     out.extend_from_slice(&value.to_be_bytes());
 }
 
-/// Appends a `u32`-length-prefixed byte string (§9.1: every byte string
+/// Appends a `u32`-length-prefixed byte string (: every byte string
 /// carries a big-endian length prefix and is always present).
 fn write_bytes(out: &mut Vec<u8>, bytes: &[u8]) {
     write_u32(out, bytes.len() as u32);
@@ -1039,7 +1038,7 @@ fn decode_command(bytes: &[u8], tag: u8, off: usize) -> Result<(Command, usize),
     }
 }
 
-// --- stateless validation (§3.1) --------------------------------------------
+// --- stateless validation --------------------------------------------
 
 fn validate_genesis(g: &Genesis) -> Result<(), CommandError> {
     if g.price_scale_exp != PRICE_SCALE_EXP {

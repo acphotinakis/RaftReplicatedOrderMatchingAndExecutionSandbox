@@ -1,5 +1,5 @@
 //! Integration tests for `fault-campaign` offline common-index digest history checker
-//! and fault campaign CLI contracts (`experiments.md` §7.2, §8, §9.1).
+//! and fault campaign CLI contracts.
 
 use std::fs;
 use std::path::{Path, PathBuf};

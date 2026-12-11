@@ -1,7 +1,7 @@
 //! End-to-end 3-node process-lifecycle and failover tests (`process-failover`).
 //!
-//! Certifies Process rows `F01, F02, F04, F05, F06, F07, F11, F15` of
-//! `experiments.md` §9.1 and provides supporting `F08`/`F14` re-observations.
+//! Certifies Process rows `F01, F02, F04, F05, F06, F07, F11, F15` and
+//! provides supporting `F08`/`F14` re-observations.
 //! Uses `node-runtime` `RuntimeFailpoint`s (never sleep timing for after-apply/before-reply),
 //! durable `NodeStorage` (WAL + hardstate), bounded TCP `PeerTransport` on
 //! dynamically allocated ephemeral ports, and `RetryingClient`.

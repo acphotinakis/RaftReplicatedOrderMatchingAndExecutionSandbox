@@ -3,7 +3,7 @@
 //! The golden byte vectors in this file are **authored directly from the
 //! frozen v1 schema** documented in `src/execution/command.rs` (u16 schema
 //! version, u64 ids/sequences, one-byte tags, big-endian fixed-width
-//! integers, u32 length prefixes) — they were NOT produced by `encode()`.
+//! integers, u32 length prefixes) -- they were NOT produced by `encode()`.
 //! They pin cross-system wire compatibility: any encoder change that alters
 //! the byte layout fails here without touching the encoder itself.
 
@@ -538,7 +538,7 @@ mod tests {
         ));
     }
 
-    // --- §4 deduplication: KeyConflict / sequences / exhaustion ---------------
+    // --- deduplication: KeyConflict / sequences / exhaustion ---------------
 
     #[test]
     fn equal_key_different_payload_is_key_conflict_not_cached() {

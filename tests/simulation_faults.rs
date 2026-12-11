@@ -1,9 +1,9 @@
 //! Increment A of fault-simulation: Deterministic fault-matrix tests (`F01, F02,
-//! F05–F10, F12, F14`) with fixed seeds, replayable histories, and global
-//! observer checks (`R1`–`R11`, `A1`–`A8`).
+//! F05-F10, F12, F14`) with fixed seeds, replayable histories, and global
+//! observer checks (`R1`-`R11`, `A1`-`A8`).
 //!
 //! All evidence produced by this target is **non-durable** (`Sim` evidence
-//! class under `experiments.md` §9.1) and never establishes physical `G3`.
+//! class) and never establishes physical durability.
 
 use std::collections::BTreeMap;
 

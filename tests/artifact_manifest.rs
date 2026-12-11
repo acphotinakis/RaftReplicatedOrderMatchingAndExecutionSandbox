@@ -1,5 +1,5 @@
 //! Integration tests for `artifact-validation` artifact manifest schema validation
-//! (`experiments.md` §8) and `scripts/verify_artifacts.sh`.
+//! and `scripts/verify_artifacts.sh`.
 
 use std::fs;
 use std::path::{Path, PathBuf};

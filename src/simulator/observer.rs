@@ -2,7 +2,7 @@
 //!
 //! Consumes `DigestRecord` histories per node and incarnation, verifies
 //! cross-node parity at every shared applied index, and checks Raft safety
-//! invariants `R1`–`R11` and application/portfolio invariants `A1`–`A8`
+//! invariants `R1`-`R11` and application/portfolio invariants `A1`-`A8`
 //! wherever the relevant state is observed.
 
 use std::collections::BTreeMap;
@@ -206,7 +206,7 @@ pub enum ObserverViolation {
         token: PersistToken,
     },
 
-    /// A1–A8: Economic, order-book, or session invariant failed.
+    /// A1-A8: Economic, order-book, or session invariant failed.
     #[error("{invariant} violated: {detail}")]
     ApplicationInvariant {
         /// Invariant identifier (`A1`..`A8`).
@@ -602,7 +602,7 @@ impl GlobalObserver {
         Ok(())
     }
 
-    /// A1–A8: Checks application, portfolio, order-book, and session invariants
+    /// A1-A8: Checks application, portfolio, order-book, and session invariants
     /// on `state` for `node_id` (plus `A7` on any `recent_fills`).
     pub fn observe_app_state(
         &mut self,
@@ -650,7 +650,7 @@ fn compare_digest_records(a: &DigestRecord, b: &DigestRecord) -> Result<(), Obse
     Ok(())
 }
 
-/// Checks A1–A8 against an `AppState` snapshot, optional prior session sequences, and fills.
+/// Checks A1-A8 against an `AppState` snapshot, optional prior session sequences, and fills.
 pub fn check_app_invariants(
     state: &AppState,
     prev_sessions: Option<&BTreeMap<u64, u64>>,

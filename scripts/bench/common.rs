@@ -1,5 +1,5 @@
 //! Shared workload, open-loop timing, histogram/CI, and platform provenance helpers
-//! for `benchmark` baselines `B1`–`B4` (`experiments.md` §3–4, §7; `limitations.md` §4.4).
+//! for `benchmark` baselines `B1`-`B4`.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -15,7 +15,7 @@ use rromes::execution::command::{
 };
 use serde::Serialize;
 
-/// Benchmark baseline identifier (`B1`–`B4`).
+/// Benchmark baseline identifier (`B1`-`B4`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "UPPERCASE")]
 #[allow(dead_code)]
@@ -26,7 +26,7 @@ pub enum BaselineId {
     B4,
 }
 
-/// Generated deterministic workload shared identically across B1–B4.
+/// Generated deterministic workload shared identically across B1-B4.
 #[allow(dead_code)]
 pub struct BenchmarkWorkload {
     pub seed: u64,
@@ -43,7 +43,7 @@ pub struct BenchmarkWorkload {
     pub initial_position_per_account: i64,
 }
 
-/// Builds the deterministic `W4`-style workload with identical accounts and commands for B1–B4.
+/// Builds the deterministic `W4`-style workload with identical accounts and commands for B1-B4.
 pub fn build_benchmark_workload(
     seed: u64,
     warmup_ops: usize,

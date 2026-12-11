@@ -194,7 +194,7 @@ pub trait PersistencePort {
     /// Reports whether this adapter uses the reference durable primitive.
     fn durability(&self) -> DurabilityLabel;
 
-    /// Executes `batch` in strict §9.2 order:
+    /// Executes `batch` in strict persistence order:
     /// `hard_state` atomic write+sync -> `truncate_from` + sync -> `append` + sync.
     ///
     /// Returns `Ok(batch.token)` only after all required steps succeed.
@@ -375,7 +375,7 @@ impl<S: StorageIo> PersistencePort for NodeStorage<S> {
             });
         }
 
-        // Strict §9.2 order:
+        // Strict persistence order:
         // 1a. hard_state atomic write + sync
         if let Some(hs) = batch.hard_state {
             write_hard_state_atomic(&mut self.io, &self.node_dir, hs)?;

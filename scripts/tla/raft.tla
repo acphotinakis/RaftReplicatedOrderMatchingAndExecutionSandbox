@@ -287,7 +287,7 @@ Symmetry == Permutations(Nodes)
 StateConstraint == Cardinality(messages) <= 2
 
 \* ---------------------------------------------------------------------------
-\* Safety Invariants (raft-design.md §11, execution-model.md §7)
+\* Safety Invariants (Raft consensus and execution accounting)
 \* ---------------------------------------------------------------------------
 
 TypeOK ==
