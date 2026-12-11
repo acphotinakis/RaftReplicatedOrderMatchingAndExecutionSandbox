@@ -35,7 +35,6 @@ On the Apple M5 Pro evaluation host (macOS, Darwin 25.6.0), the crash-recovery p
 
 \subsection{Controlled Performance Baselines}
 % Evidence: results/baseline_2026-12-10/benchmarks/b{1,2,3,4}.json.
-% Endpoint values in the earlier docs/report.md come from a separate run.
 The collected benchmarks used the same seeded command workload and initial accounts in each configuration. Each configuration ran five repeats with 20 warm-up and 100 measured operations per repeat. The execution-only and local-WAL modes ran on one node. Both Raft modes used three nodes and loopback TCP. CPU placement and frequency were uncontrolled. The benchmark reports record the same final state digest across configurations.
 
 \begin{table}[!t]
